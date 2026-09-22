@@ -79,9 +79,10 @@ func TestCreateAndCheckStrictDiff(t *testing.T) {
 		t.Fatalf("unexpected create body %s", rec.Body.String())
 	}
 
-	wrong := domain.Palette[0]
+	palette := domain.DefaultLimits().Palette
+	wrong := palette[0]
 	if wrong == created.Display[1] {
-		wrong = domain.Palette[1]
+		wrong = palette[1]
 	}
 	checkBody, _ := json.Marshal(map[string]any{
 		"answer": []string{created.Display[0], wrong, created.Display[2]},

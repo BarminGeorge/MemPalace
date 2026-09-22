@@ -9,6 +9,7 @@
   }
 
   function buildNumbers(area, length, onChange) {
+    const digits = MP.NUM_DIGITS || 2; // decimal width of one item (from numbersDomain).
     let values = new Array(length).fill('');
     const wrap = document.createElement('div');
     wrap.className = 'seq';
@@ -17,10 +18,11 @@
       const inp = document.createElement('input');
       inp.className = 'num';
       inp.inputMode = 'numeric';
+      inp.maxLength = digits;
       inp.placeholder = `${i + 1}`;
       inp.setAttribute('aria-label', `position ${i + 1}`);
       inp.addEventListener('input', () => {
-        inp.value = inp.value.replace(/[^0-9]/g, '').slice(0, 2);
+        inp.value = inp.value.replace(/[^0-9]/g, '').slice(0, digits);
         values[i] = inp.value;
         onChange();
       });

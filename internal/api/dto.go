@@ -5,52 +5,43 @@ import (
 	"errors"
 
 	"github.com/gin-gonic/gin"
-	"github.com/gin-gonic/gin/binding"
-	"github.com/go-playground/validator/v10"
+
+	"mempalace/internal/domain"
 )
 
+// CreateRoundRequest mirrors the JSON body. Range validation is manual
+// (not struct tags) because the ranges come from runtime config.
 type CreateRoundRequest struct {
-	Type        string `json:"type" binding:"required,oneof=numbers colors cards"`
-	Length      int    `json:"length" binding:"required,min=3,max=15"`
-	MemorizeSec int    `json:"memorize_sec" binding:"required,min=3,max=120"`
+	Type        string `json:"type"`
+	Length      int    `json:"length"`
+	MemorizeSec int    `json:"memorize_sec"`
 }
 
-func (r *CreateRoundRequest) Bind(c *gin.Context) error {
+func (r *CreateRoundRequest) Bind(c *gin.Context, limits domain.Limits) error {
 	if err := decodeStrict(c, r); err != nil {
 		return err
 	}
-	if err := binding.Validator.ValidateStruct(r); err != nil {
-		return errors.New(createValidationMessage(err))
+	if err := domain.Type(r.Type).Validate(); err != nil {
+		return err
+	}
+	if err := limits.ValidateLength(r.Length); err != nil {
+		return err
+	}
+	if err := limits.ValidateMemorizeSec(r.MemorizeSec); err != nil {
+		return err
 	}
 	return nil
 }
 
-func createValidationMessage(err error) string {
-	var errs validator.ValidationErrors
-	if errors.As(err, &errs) {
-		for _, fe := range errs {
-			switch fe.Field() {
-			case "Type":
-				return "type must be numbers|colors|cards"
-			case "Length":
-				return "length must be 3..15"
-			case "MemorizeSec":
-				return "memorize_sec must be 3..120"
-			}
-		}
-	}
-	return "invalid JSON body"
-}
-
 type CheckRequest struct {
-	Answer []string `json:"answer" binding:"required"`
+	Answer []string `json:"answer"`
 }
 
 func (r *CheckRequest) Bind(c *gin.Context) error {
 	if err := decodeStrict(c, r); err != nil {
 		return err
 	}
-	if err := binding.Validator.ValidateStruct(r); err != nil {
+	if len(r.Answer) == 0 {
 		return errors.New("answer must be an array")
 	}
 	return nil

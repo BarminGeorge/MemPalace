@@ -1,9 +1,9 @@
 'use strict';
 // Recall page: consumes the memorize handoff (roundId + type + length),
 // mounts the matching input builder, posts the answer for checking.
-(function () {
+(async function () {
   MP.guardBfcache();
-
+  await MP.getConfig(); // deck/palette/digits match server rules before mount.
   const handoff = MP.take(MP.KEYS.RECALL);
   if (!handoff || !handoff.roundId || !handoff.type || !handoff.length) {
     location.replace('/setup.html');

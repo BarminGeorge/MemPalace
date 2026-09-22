@@ -20,21 +20,22 @@ type CheckResult struct {
 }
 
 type Service struct {
-	store RoundStore
-	rand  domain.Rand
-	idGen IDGen
-	now   func() time.Time
+	store  RoundStore
+	rand   domain.Rand
+	idGen  IDGen
+	now    func() time.Time
+	limits domain.Limits
 }
 
-func New(store RoundStore, rand domain.Rand, idGen IDGen) *Service {
-	return &Service{store: store, rand: rand, idGen: idGen, now: time.Now}
+func New(store RoundStore, rand domain.Rand, idGen IDGen, limits domain.Limits) *Service {
+	return &Service{store: store, rand: rand, idGen: idGen, now: time.Now, limits: limits.Sanitized()}
 }
 
 func (s *Service) CreateRound(typ domain.Type, length, memSec int) (domain.Round, error) {
-	if err := domain.ValidateRoundParams(typ, length, memSec); err != nil {
+	if err := s.limits.ValidateRoundParams(typ, length, memSec); err != nil {
 		return domain.Round{}, errors.Join(ErrValidation, err)
 	}
-	sequence, err := domain.Generate(typ, length, s.rand)
+	sequence, err := s.limits.Generate(typ, length, s.rand)
 	if err != nil {
 		return domain.Round{}, errors.Join(ErrValidation, err)
 	}
@@ -60,7 +61,7 @@ func (s *Service) CheckRound(id string, answer []string) (CheckResult, error) {
 	if round.Checked() {
 		return CheckResult{}, ErrNotFound
 	}
-	if err := domain.ValidateAnswer(round.Type, answer, round.Length); err != nil {
+	if err := s.limits.ValidateAnswer(round.Type, answer, round.Length); err != nil {
 		return CheckResult{}, errors.Join(ErrValidation, err)
 	}
 	diff := domain.Diff(round.Expected, answer)

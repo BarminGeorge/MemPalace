@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-	"time"
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -22,6 +22,7 @@ func main() {
 	slog.SetDefault(logger)
 
 	cfg := infra.Load()
+	logger.Info("config loaded", "source", cfg.Source)
 	ctx := context.Background()
 
 	var store service.RoundStore
@@ -36,14 +37,14 @@ func main() {
 			os.Exit(1)
 		}
 		defer pool.Close()
-		if err := runMigrations(ctx, pool); err != nil {
+		if err := runMigrations(ctx, pool, cfg.MigrationsDir); err != nil {
 			logger.Error("migrations failed", "err", err)
 			os.Exit(1)
 		}
 		repo := postgres.New(pool, cfg.RoundTTL)
 		store = repo
 		checkHealth = func() bool { return repo.Ping(ctx) == nil }
-		infra.StartJanitor(ctx, pool, cfg.RoundTTL, logger)
+		infra.StartJanitor(ctx, pool, cfg.RoundTTL, cfg.CleanupInterval, logger)
 		logger.Info("using postgres store")
 	} else {
 		logger.Info("DATABASE_URL empty: using in-memory store")
@@ -52,9 +53,9 @@ func main() {
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      api.NewMux(service.New(store, infra.CryptoRand{}, infra.UUIDv7Gen{}), checkHealth, cfg.WebDir),
-		ReadTimeout:  10 * time.Second,
-		WriteTimeout: 10 * time.Second,
+		Handler:      api.NewMux(service.New(store, infra.CryptoRand{}, infra.UUIDv7Gen{}, cfg.Limits), checkHealth, cfg.WebDir, cfg.Limits),
+		ReadTimeout:  cfg.ReadTimeout,
+		WriteTimeout: cfg.WriteTimeout,
 	}
 	logger.Info("listening", "port", cfg.Port)
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -63,8 +64,13 @@ func main() {
 	}
 }
 
-func runMigrations(ctx context.Context, pool *pgxpool.Pool) error {
-	for _, path := range []string{"migrations/0001_rounds.sql", "../../migrations/0001_rounds.sql"} {
+func runMigrations(ctx context.Context, pool *pgxpool.Pool, dir string) error {
+	candidates := []string{
+		filepath.Join(dir, "0001_rounds.sql"),
+		// Dev fallback: `go run ./cmd/server` from the repo root's cmd/server dir.
+		filepath.Join("..", "..", dir, "0001_rounds.sql"),
+	}
+	for _, path := range candidates {
 		sql, err := os.ReadFile(path)
 		if err != nil {
 			continue

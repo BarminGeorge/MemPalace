@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"mempalace/internal/api"
+	"mempalace/internal/domain"
 	"mempalace/internal/infra"
 	"mempalace/internal/service"
 )
@@ -38,6 +39,10 @@ func init() {
 }
 
 func newMuxWith(rand *fakeRand, ids *fakeIDs) http.Handler {
+	return newMuxWithLimits(rand, ids, domain.DefaultLimits())
+}
+
+func newMuxWithLimits(rand *fakeRand, ids *fakeIDs, limits domain.Limits) http.Handler {
 	store := infra.NewMemoryStore(time.Hour)
-	return api.NewMux(service.New(store, rand, ids), func() bool { return true }, "../../web")
+	return api.NewMux(service.New(store, rand, ids, limits), func() bool { return true }, "../../web", limits)
 }

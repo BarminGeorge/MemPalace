@@ -36,7 +36,7 @@ func TestStaticAssets(t *testing.T) {
 	for _, path := range []string{
 		"/styles.css",
 		"/css/base.css", "/css/steps.css", "/css/controls.css", "/css/board.css",
-		"/js/core.js", "/js/storage.js", "/js/net.js", "/js/deck.js", "/js/ui.js",
+		"/js/core.js", "/js/storage.js", "/js/net.js", "/js/deck.js", "/js/ui.js", "/js/config.js",
 		"/js/pages/setup.js", "/js/pages/memorize.js",
 		"/js/pages/recall.js", "/js/pages/recall-numbers.js",
 		"/js/pages/recall-colors.js", "/js/pages/recall-cards.js",

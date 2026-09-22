@@ -1,9 +1,9 @@
 'use strict';
 // Result page: consumes the check response, renders expected vs actual
 // with per-position highlighting. Next replays the saved settings.
-(function () {
+(async function () {
   MP.guardBfcache();
-
+  await MP.getConfig(); // chip rendering matches server palette/deck.
   const result = MP.take(MP.KEYS.RESULT);
   if (!result || !result.expected || !result.actual || !result.diff) {
     location.replace('/setup.html');

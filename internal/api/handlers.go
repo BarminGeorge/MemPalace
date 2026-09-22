@@ -9,10 +9,10 @@ import (
 	"mempalace/internal/service"
 )
 
-func handleCreate(svc *service.Service) gin.HandlerFunc {
+func handleCreate(svc *service.Service, limits domain.Limits) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var req CreateRoundRequest
-		if err := req.Bind(c); err != nil {
+		if err := req.Bind(c, limits); err != nil {
 			writeErr(c, http.StatusBadRequest, err.Error())
 			return
 		}

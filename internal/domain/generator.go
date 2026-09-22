@@ -2,7 +2,6 @@ package domain
 
 import (
 	"fmt"
-	"regexp"
 	"strconv"
 )
 
@@ -10,48 +9,32 @@ type Rand interface {
 	Intn(n int) int
 }
 
-const numbersDomain = 100
-
-const deckSize = 52
-
-var Palette = []string{"red", "blue", "green", "yellow", "purple", "orange"}
-
-var paletteSet = map[string]bool{
-	"red": true, "blue": true, "green": true,
-	"yellow": true, "purple": true, "orange": true,
-}
-
-var cardCodePattern = regexp.MustCompile(`^(10|[2-9JQKA])[SHDC]$`)
-
-var cardRanks = []string{"2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"}
-
-var cardSuits = []string{"S", "H", "D", "C"}
-
-func Generate(typ Type, length int, rand Rand) ([]string, error) {
+// Generate builds a random sequence for the exercise type within the limits.
+func (l Limits) Generate(typ Type, length int, rand Rand) ([]string, error) {
 	if err := typ.Validate(); err != nil {
 		return nil, err
 	}
-	if err := ValidateLength(length); err != nil {
+	if err := l.ValidateLength(length); err != nil {
 		return nil, err
 	}
 	switch typ {
 	case TypeNumbers:
 		out := make([]string, length)
 		for i := range out {
-			out[i] = strconv.Itoa(rand.Intn(numbersDomain))
+			out[i] = strconv.Itoa(rand.Intn(l.NumbersDomain))
 		}
 		return out, nil
 	case TypeColors:
 		out := make([]string, length)
 		for i := range out {
-			out[i] = Palette[rand.Intn(len(Palette))]
+			out[i] = l.Palette[rand.Intn(len(l.Palette))]
 		}
 		return out, nil
 	case TypeCards:
-		if length > deckSize {
-			return nil, fmt.Errorf("length exceeds 52-card deck")
+		if length > l.DeckSize() {
+			return nil, fmt.Errorf("length exceeds %d-card deck", l.DeckSize())
 		}
-		deck := fullDeck()
+		deck := l.FullDeck()
 		for i := len(deck) - 1; i > 0; i-- {
 			j := rand.Intn(i + 1)
 			deck[i], deck[j] = deck[j], deck[i]
@@ -62,10 +45,11 @@ func Generate(typ Type, length int, rand Rand) ([]string, error) {
 	}
 }
 
-func fullDeck() []string {
-	deck := make([]string, 0, deckSize)
-	for _, suit := range cardSuits {
-		for _, rank := range cardRanks {
+// FullDeck returns every rank+suit combination in a stable order.
+func (l Limits) FullDeck() []string {
+	deck := make([]string, 0, l.DeckSize())
+	for _, suit := range l.CardSuits {
+		for _, rank := range l.CardRanks {
 			deck = append(deck, rank+suit)
 		}
 	}
@@ -89,7 +73,7 @@ func AllEqual(diff []bool) bool {
 	return true
 }
 
-func ValidateAnswer(typ Type, answer []string, wantLen int) error {
+func (l Limits) ValidateAnswer(typ Type, answer []string, wantLen int) error {
 	if err := typ.Validate(); err != nil {
 		return err
 	}
@@ -100,23 +84,26 @@ func ValidateAnswer(typ Type, answer []string, wantLen int) error {
 	case TypeNumbers:
 		for _, item := range answer {
 			n, err := strconv.Atoi(item)
-			if err != nil || n < 0 || n >= numbersDomain {
-				return fmt.Errorf("numbers answer must be 0..99")
+			if err != nil || n < 0 || n >= l.NumbersDomain {
+				return fmt.Errorf("numbers answer must be 0..%d", l.NumbersMax())
 			}
 		}
 		return nil
 	case TypeColors:
+		set := l.paletteSet()
 		for _, item := range answer {
-			if !paletteSet[item] {
-				return fmt.Errorf("colors answer must be from red,blue,green,yellow,purple,orange")
+			if !set[item] {
+				return fmt.Errorf("colors answer must be from %s", joinList(l.Palette))
 			}
 		}
 		return nil
 	case TypeCards:
+		pattern := l.cardPattern()
 		seen := make(map[string]bool, len(answer))
 		for _, item := range answer {
-			if !cardCodePattern.MatchString(item) {
-				return fmt.Errorf("cards answer must be rank 2..10,J,Q,K,A + suit S,H,D,C")
+			if !pattern.MatchString(item) {
+				return fmt.Errorf("cards answer must be rank %s + suit %s",
+					joinList(l.CardRanks), joinList(l.CardSuits))
 			}
 			if seen[item] {
 				return fmt.Errorf("cards answer must not contain duplicates")
@@ -127,4 +114,15 @@ func ValidateAnswer(typ Type, answer []string, wantLen int) error {
 	default:
 		return fmt.Errorf("type must be numbers|colors|cards")
 	}
+}
+
+func joinList(items []string) string {
+	out := ""
+	for i, item := range items {
+		if i > 0 {
+			out += ","
+		}
+		out += item
+	}
+	return out
 }

@@ -69,7 +69,7 @@ func (g *fakeIDs) NewID() string {
 }
 
 func TestCreateRound_OK(t *testing.T) {
-	svc := service.New(newFakeStore(), &fakeRand{vals: []int{7, 42, 3, 18, 0}}, &fakeIDs{ids: []string{"id-1"}})
+	svc := service.New(newFakeStore(), &fakeRand{vals: []int{7, 42, 3, 18, 0}}, &fakeIDs{ids: []string{"id-1"}}, domain.DefaultLimits())
 	r, err := svc.CreateRound(domain.TypeNumbers, 5, 10)
 	if err != nil {
 		t.Fatalf("CreateRound: %v", err)
@@ -80,7 +80,7 @@ func TestCreateRound_OK(t *testing.T) {
 }
 
 func TestCreateRound_Validation(t *testing.T) {
-	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}})
+	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, domain.DefaultLimits())
 	if _, err := svc.CreateRound(domain.TypeNumbers, 2, 200); !errors.Is(err, service.ErrValidation) {
 		t.Errorf("want ErrValidation, got %v", err)
 	}
@@ -88,7 +88,7 @@ func TestCreateRound_Validation(t *testing.T) {
 
 func TestCheckRound_SuccessAndDiff(t *testing.T) {
 	store := newFakeStore()
-	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r1"}})
+	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r1"}}, domain.DefaultLimits())
 	r, _ := svc.CreateRound(domain.TypeColors, 3, 10)
 	stored, _ := store.Get(r.ID)
 	stored.Expected = []string{"red", "blue", "green"}
@@ -112,7 +112,7 @@ func TestCheckRound_SuccessAndDiff(t *testing.T) {
 }
 
 func TestCheckRound_NotFound(t *testing.T) {
-	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}})
+	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, domain.DefaultLimits())
 	if _, err := svc.CheckRound("missing", []string{"1", "2", "3"}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("want ErrNotFound, got %v", err)
 	}
@@ -120,7 +120,7 @@ func TestCheckRound_NotFound(t *testing.T) {
 
 func TestCheckRound_LengthMismatch(t *testing.T) {
 	store := newFakeStore()
-	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r2"}})
+	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r2"}}, domain.DefaultLimits())
 	r, _ := svc.CreateRound(domain.TypeNumbers, 3, 10)
 	if _, err := svc.CheckRound(r.ID, []string{"1", "2"}); !errors.Is(err, service.ErrValidation) {
 		t.Errorf("want ErrValidation, got %v", err)

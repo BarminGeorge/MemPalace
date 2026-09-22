@@ -1,8 +1,11 @@
 'use strict';
 // Rendering helpers: sequence tiles/cards/chips and the memorize countdown.
 (function (MP) {
-  // Countdown label: 10 -> "0:10".
-  function fmtTime(s) { return `0:${String(s).padStart(2, '0')}`; }
+  // Countdown label: 7 -> "0:07", 90 -> "1:30". Handles any range.
+  function fmtTime(s) {
+    const m = Math.floor(s / 60);
+    return `${m}:${String(s % 60).padStart(2, '0')}`;
+  }
 
   // Read-only display element for one sequence item.
   // mark: "ok" | "bad" | "" (result highlighting).

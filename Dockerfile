@@ -41,15 +41,18 @@ RUN apk add --no-cache ca-certificates tzdata \
 # Файлы остаются владельцем root и только на чтение/исполнение (п.3):
 # так контейнер остаётся неизменяемым и работает под любым UID (п.2).
 COPY --from=builder /app/server ./server
+COPY appsettings.json ./appsettings.json
 COPY web ./web
 COPY migrations ./migrations
 RUN chmod 755 ./server \
- && chmod -R a=rX ./web ./migrations
+ && chmod -R a=rX ./web ./migrations \
+ && chmod 644 ./appsettings.json
 
 # Только реально нужный порт, носит документирующий характер (п.8)
 EXPOSE 8080
 
-# Только несекретные дефолты; секреты (DATABASE_URL и т.п.) — только через env/secrets при запуске (п.9)
+# Только несекретные дефолты; секреты (DATABASE_URL и т.п.) — только через env/secrets при запуске (п.9).
+# Игровые правила и лимиты — в appsettings.json (в образе), оверрайды — через env.
 ENV PORT=8080 WEB_DIR=web
 
 # Проверка для Docker/Swarm; в Kubernetes использовать livenessProbe на /healthz (п.20).

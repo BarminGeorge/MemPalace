@@ -1,9 +1,11 @@
 'use strict';
 // Setup page: exercise-type tabs + length/time sliders.
-// Hands the settings to memorize.html via sessionStorage, no backend call yet.
+// Slider bounds and defaults come from GET /api/config (env-driven);
+// the static HTML attributes are only first-paint fallbacks.
+// Hands the settings to memorize.html via sessionStorage, no round yet.
 (function () {
-  const form = { type: 'numbers', length: 5, memSec: 10 };
   const $ = MP.$;
+  const form = { type: 'numbers', length: 5, memSec: 10 };
 
   function bindTabs() {
     document.querySelectorAll('.tab').forEach((btn) => {
@@ -33,7 +35,33 @@
     });
   }
 
-  bindTabs();
-  bindSliders();
-  bindStart();
+  // Patch sliders/labels/tabs from server config (ranges + defaults).
+  function applyConfig(cfg) {
+    const len = $('length');
+    len.min = cfg.minLength;
+    len.max = cfg.maxLength;
+    len.value = cfg.defaultLength;
+    form.length = cfg.defaultLength;
+    $('lengthVal').textContent = form.length;
+
+    const mem = $('memSec');
+    mem.min = cfg.minMemorizeSec;
+    mem.max = cfg.maxMemorizeSec;
+    mem.value = cfg.defaultMemorizeSec;
+    form.memSec = cfg.defaultMemorizeSec;
+    $('memVal').textContent = form.memSec + 's';
+
+    const tab = document.querySelector(`.tab[data-type="${cfg.defaultType}"]`);
+    if (tab) tab.click();
+  }
+
+  async function init() {
+    bindTabs();
+    bindSliders();
+    bindStart();
+    const cfg = await MP.getConfig();
+    if (cfg) applyConfig(cfg);
+  }
+
+  init();
 })();

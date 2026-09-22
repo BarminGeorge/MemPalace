@@ -44,7 +44,7 @@ Single deployable. No background jobs except in-process TTL janitor (1 goroutine
 │   ├── infra/                    # adapters
 │   │   ├── postgres/round_pg.go  # implements RoundStore (pgx/stdlib)
 │   │   ├── rand_crypto.go        # implements Rand via crypto/rand
-│   │   ├── config.go             # env: DATABASE_URL, PORT, TTL
+│   │   ├── config.go             # env: PORT, DATABASE_URL, TTL, timeouts, game rules
 │   │   └── janitor.go            # TTL cleanup loop
 │   └── api/                      # HTTP edge, no business logic (gin)
 │       ├── router.go             # gin engine, routes, static mount
@@ -62,7 +62,8 @@ Single deployable. No background jobs except in-process TTL janitor (1 goroutine
 │   │   ├── storage.js          # one-time sessionStorage handoff (save/take/clear)
 │   │   ├── net.js              # postJSON fetch wrapper
 │   │   ├── deck.js             # palette, card codes, fullDeck
-│   │   ├── ui.js               # chip renderer, fmtTime
+│   │   ├── ui.js               # chip renderer, fmtTime (m:ss)
+│   │   ├── config.js           # GET /api/config -> live ranges/palette/deck
 │   │   └── pages/              # one module per page (setup, memorize, result)
 │   │       ├── recall.js           # recall orchestration (mount builder + submit)
 │   │       ├── recall-numbers.js   # numeric inputs builder
@@ -82,7 +83,7 @@ Single deployable. No background jobs except in-process TTL janitor (1 goroutine
 |---|---|---|
 | `domain` | Entities, value validation, generation rules, diff algorithm | DB, HTTP, time, randomness source (takes `Rand` as param) |
 | `service` | Use-cases Create/Check, orchestration, expiry policy, errors `ErrNotFound/ErrValidation` | SQL strings, HTTP codes, HTML |
-| `infra` | SQL, migrations, crypto/rand, env config, janitor | Business decisions (length ranges live in domain) |
+| `infra` | SQL, migrations, crypto/rand, env config, janitor | Business decisions (game rules arrive via domain.Limits) |
 | `api` | JSON DTO, query/path parsing, status codes, EN error messages | Direct DB access, sequence logic |
 | `ui (web/)` | Phases, countdown, slot inputs (cells/color buttons/deck pool), diff highlight | Correct answer knowledge (only from `check` response) |
 
@@ -151,7 +152,20 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
 
 ## 8. Config / ops
 
-- Env: `PORT=8080`, `DATABASE_URL=postgres://...`, `ROUND_TTL=1h`.
+- Config source is `appsettings.json` (copied into the Docker image,
+  live-mounted in compose). `APPSETTINGS` points at another file;
+  without any file the built-in defaults apply (`Source` is logged at startup).
+- Precedence: built-in defaults < `appsettings.json` < env vars (see
+  `.env.example` for the override names). Bad file values warn on stderr and
+  fall back; final `domain.Limits` are sanitized, so the service never breaks.
+- Tunables: length/memorize ranges, setup defaults, `NUMBERS_DOMAIN`,
+  `PALETTE`, `CARD_RANKS/SUITS`, plus ops (`PORT`, `DATABASE_URL`,
+  `ROUND_TTL`, `CLEANUP_INTERVAL`, `HTTP_READ/WRITE_TIMEOUT`, `WEB_DIR`,
+  `MIGRATIONS_DIR`).
+- Rules live in `domain.Limits` (constructed in `infra.Load`, sanitized);
+  `service` validates/generates against it, `GET /api/config` publishes the
+  public subset, and the frontend builds sliders/inputs from it — backend
+  validation and UI can never disagree.
 - `GET /healthz` checks DB ping.
 - Logging: stdlib `log/slog`, one line per request (method, path, ms, status).
 - Tests live in `tests/` (excluded from the Docker image): `tests/unit`

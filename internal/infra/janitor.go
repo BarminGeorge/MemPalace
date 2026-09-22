@@ -8,12 +8,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func StartJanitor(ctx context.Context, pool *pgxpool.Pool, ttl time.Duration, logger *slog.Logger) {
+func StartJanitor(ctx context.Context, pool *pgxpool.Pool, ttl, interval time.Duration, logger *slog.Logger) {
 	if pool == nil {
 		return
 	}
 	go func() {
-		ticker := time.NewTicker(CleanupInterval)
+		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
 		for {
 			select {

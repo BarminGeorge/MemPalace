@@ -7,14 +7,16 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"mempalace/internal/domain"
 	"mempalace/internal/service"
 )
 
-func NewMux(svc *service.Service, checkHealth func() bool, webDir string) http.Handler {
+func NewMux(svc *service.Service, checkHealth func() bool, webDir string, limits domain.Limits) http.Handler {
 	engine := gin.New()
 	engine.Use(gin.Recovery(), requestLogger())
-	engine.POST("/api/rounds", handleCreate(svc))
+	engine.POST("/api/rounds", handleCreate(svc, limits))
 	engine.POST("/api/rounds/:id/check", handleCheck(svc))
+	engine.GET("/api/config", handleConfig(limits))
 	engine.GET("/healthz", handleHealth(checkHealth))
 	engine.GET("/", serveRoot(webDir))
 	engine.NoRoute(serveStatic(webDir))

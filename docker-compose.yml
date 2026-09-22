@@ -22,9 +22,15 @@ services:
       DATABASE_URL: "postgres://mempalace:mempalace@db:5432/mempalace?sslmode=disable"
       ROUND_TTL: "1h"
       WEB_DIR: "web"
+    volumes:
+      # Live appsettings without rebuilding the image.
+      - ./appsettings.json:/app/appsettings.json:ro
     depends_on:
       db:
         condition: service_healthy
+    # Game rules live in appsettings.json (mounted above). Env vars override
+    # individual keys without touching the file — see .env.example:
+    # MIN_LENGTH, MAX_LENGTH, PALETTE, NUMBERS_DOMAIN, ...
 
 volumes:
   pgdata:

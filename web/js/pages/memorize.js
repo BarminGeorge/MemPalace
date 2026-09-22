@@ -2,9 +2,9 @@
 // Memorize page: consumes setup settings, creates a round (POST /api/rounds),
 // shows the sequence with a countdown, then hands roundId to recall.html.
 // The sequence itself stays in page memory and is never stored.
-(function () {
+(async function () {
   MP.guardBfcache();
-
+  await MP.getConfig(); // palette/deck glyphs match server rules before render.
   const settings = MP.take(MP.KEYS.MEMORIZE);
   if (!settings || !settings.type || !settings.length || !settings.memSec) {
     location.replace('/setup.html');
