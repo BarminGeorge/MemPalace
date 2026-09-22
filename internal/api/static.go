@@ -5,35 +5,55 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/gin-gonic/gin"
 )
 
-// serveStatic serves web/ SPA: exact files + fallback to index.html for GET /.
-func serveStatic(webDir string) http.HandlerFunc {
-	if webDir == "" {
-		webDir = "web"
+func serveRoot(webDir string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		servePage(c, filepath.Join(resolveDir(webDir), "setup.html"))
 	}
-	return func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
-			// Block path traversal, serve only known static assets.
-			p := filepath.Clean(strings.TrimPrefix(r.URL.Path, "/"))
-			if strings.Contains(p, "..") {
-				http.NotFound(w, r)
-				return
-			}
-			switch filepath.Ext(p) {
-			case ".js", ".css", ".png", ".ico", ".svg":
-				full := filepath.Join(webDir, p)
-				if st, err := os.Stat(full); err == nil && !st.IsDir() {
-					http.ServeFile(w, r, full)
-					return
-				}
-				http.NotFound(w, r)
-				return
-			default:
-				http.NotFound(w, r)
-				return
-			}
+}
+
+func serveStatic(webDir string) gin.HandlerFunc {
+	dir := resolveDir(webDir)
+	return func(c *gin.Context) {
+		rel := filepath.Clean(strings.TrimPrefix(c.Request.URL.Path, "/"))
+		if strings.Contains(rel, "..") || !allowedAsset(rel) {
+			c.AbortWithStatus(http.StatusNotFound)
+			return
 		}
-		http.ServeFile(w, r, filepath.Join(webDir, "index.html"))
+		full := filepath.Join(dir, rel)
+		info, err := os.Stat(full)
+		if err != nil || info.IsDir() {
+			c.AbortWithStatus(http.StatusNotFound)
+			return
+		}
+		if strings.HasSuffix(rel, ".html") {
+			servePage(c, full)
+			return
+		}
+		c.File(full)
 	}
+}
+
+func resolveDir(webDir string) string {
+	if webDir == "" {
+		return "web"
+	}
+	return webDir
+}
+
+func allowedAsset(rel string) bool {
+	switch filepath.Ext(rel) {
+	case ".html", ".js", ".css", ".png", ".ico", ".svg":
+		return true
+	default:
+		return false
+	}
+}
+
+func servePage(c *gin.Context, path string) {
+	c.Header("Cache-Control", "no-store")
+	c.File(path)
 }

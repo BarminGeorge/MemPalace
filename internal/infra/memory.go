@@ -8,7 +8,6 @@ import (
 	"mempalace/internal/service"
 )
 
-// MemoryStore is an in-process RoundStore with TTL (fallback when no DATABASE_URL).
 type MemoryStore struct {
 	mu     sync.Mutex
 	rounds map[string]domain.Round
@@ -16,44 +15,43 @@ type MemoryStore struct {
 	now    func() time.Time
 }
 
-// NewMemoryStore creates the fallback store.
 func NewMemoryStore(ttl time.Duration) *MemoryStore {
 	return &MemoryStore{rounds: map[string]domain.Round{}, ttl: ttl, now: time.Now}
 }
 
-func (m *MemoryStore) Save(r domain.Round) error {
+func (m *MemoryStore) Save(round domain.Round) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.rounds[r.ID] = r
+	m.rounds[round.ID] = round
 	return nil
 }
 
 func (m *MemoryStore) Get(id string) (domain.Round, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	r, ok := m.rounds[id]
+	round, ok := m.rounds[id]
 	if !ok {
 		return domain.Round{}, service.ErrNotFound
 	}
-	if m.now().Sub(r.CreatedAt) > m.ttl {
+	if m.now().Sub(round.CreatedAt) > m.ttl {
 		delete(m.rounds, id)
 		return domain.Round{}, service.ErrNotFound
 	}
-	if r.Checked() {
+	if round.Checked() {
 		return domain.Round{}, service.ErrNotFound
 	}
-	return r, nil
+	return round, nil
 }
 
 func (m *MemoryStore) MarkChecked(id string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	r, ok := m.rounds[id]
-	if !ok || r.Checked() {
+	round, ok := m.rounds[id]
+	if !ok || round.Checked() {
 		return service.ErrNotFound
 	}
 	now := m.now()
-	r.CheckedAt = &now
-	m.rounds[id] = r
+	round.CheckedAt = &now
+	m.rounds[id] = round
 	return nil
 }

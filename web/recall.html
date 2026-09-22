@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MemPalace — Recall</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="app">
+  <h1>MemPalace</h1>
+  <ol class="steps">
+    <li class="done">Setup</li>
+    <li class="done">Memorize</li>
+    <li class="current">Recall</li>
+    <li>Result</li>
+  </ol>
+
+  <section class="view">
+    <div id="recallArea"></div>
+    <div class="actions">
+      <button id="btnUndo">Undo</button>
+      <button id="btnClear">Clear</button>
+      <button id="btnCheck" class="primary" disabled>Check</button>
+    </div>
+    <p id="recallErr" class="err" hidden></p>
+    <a class="btnlink" href="/setup.html" id="exitLink">Exit to setup</a>
+  </section>
+</main>
+<script src="/common.js"></script>
+<script>
+'use strict';
+(function () {
+  MP.guardBfcache();
+  const handoff = MP.take('mp_recall');
+  if (!handoff || !handoff.roundId || !handoff.type || !handoff.length) {
+    location.replace('/setup.html');
+    return;
+  }
+  const { roundId, type, length } = handoff;
+  const $ = (id) => document.getElementById(id);
+
+  $('exitLink').addEventListener('click', () => MP.clearHandoff());
+
+  let numbers = new Array(length).fill('');
+  let colors = new Array(length).fill('');
+  let cards = new Array(length).fill('');
+  let deck = [];
+
+  function answer() {
+    if (type === 'numbers') return [...numbers];
+    if (type === 'colors') return [...colors];
+    return [...cards];
+  }
+  function refreshCheck() {
+    $('btnCheck').disabled = !answer().every((x) => x !== '');
+  }
+
+  function buildNumbers(area) {
+    const wrap = document.createElement('div');
+    wrap.className = 'seq';
+    for (let i = 0; i < length; i++) {
+      const inp = document.createElement('input');
+      inp.className = 'num';
+      inp.inputMode = 'numeric';
+      inp.placeholder = `${i + 1}`;
+      inp.setAttribute('aria-label', `position ${i + 1}`);
+      inp.addEventListener('input', () => {
+        inp.value = inp.value.replace(/[^0-9]/g, '').slice(0, 2);
+        numbers[i] = inp.value;
+        refreshCheck();
+      });
+      wrap.appendChild(inp);
+    }
+    area.appendChild(wrap);
+    $('btnUndo').onclick = () => {
+      const filled = numbers.map((v, i) => (v !== '' ? i : -1)).filter((x) => x >= 0);
+      const last = filled.pop();
+      if (last !== undefined) {
+        numbers[last] = '';
+        wrap.children[last].value = '';
+        refreshCheck();
+      }
+    };
+    $('btnClear').onclick = () => {
+      numbers = numbers.map(() => '');
+      [...wrap.children].forEach((c) => { c.value = ''; });
+      refreshCheck();
+    };
+  }
+
+  function buildColors(area) {
+    const slots = document.createElement('div');
+    slots.className = 'seq';
+    const btns = document.createElement('div');
+    btns.className = 'colorbtns';
+    function render() {
+      slots.innerHTML = '';
+      colors.forEach((c) => {
+        const d = document.createElement('div');
+        d.className = 'tile' + (c ? '' : ' empty');
+        if (c) d.style.background = c;
+        slots.appendChild(d);
+      });
+      refreshCheck();
+    }
+    MP.PALETTE.forEach((c) => {
+      const b = document.createElement('button');
+      b.style.background = c;
+      b.textContent = c;
+      b.addEventListener('click', () => {
+        const i = colors.indexOf('');
+        if (i >= 0) { colors[i] = c; render(); }
+      });
+      btns.appendChild(b);
+    });
+    area.appendChild(slots);
+    area.appendChild(btns);
+    $('btnUndo').onclick = () => {
+      const filled = colors.map((v, i) => (v !== '' ? i : -1)).filter((x) => x >= 0);
+      const last = filled.pop();
+      if (last !== undefined) { colors[last] = ''; render(); }
+    };
+    $('btnClear').onclick = () => { colors = colors.map(() => ''); render(); };
+    render();
+  }
+
+  function buildCards(area) {
+    deck = MP.fullDeck();
+    const slots = document.createElement('div');
+    slots.className = 'slots';
+    const poolView = document.createElement('div');
+    poolView.className = 'pool';
+    function render() {
+      slots.innerHTML = '';
+      cards.forEach((c, i) => {
+        const b = document.createElement('button');
+        b.className = 'card' + (c ? (MP.isRedSuit(c) ? ' red' : '') : ' empty');
+        b.textContent = c ? MP.prettyCard(c) : `${i + 1}`;
+        b.title = c ? 'return to pool' : `slot ${i + 1}`;
+        b.addEventListener('click', () => {
+          if (!cards[i]) return;
+          deck.push(cards[i]);
+          deck.sort();
+          cards[i] = '';
+          render();
+        });
+        slots.appendChild(b);
+      });
+      poolView.innerHTML = '';
+      deck.forEach((c) => {
+        const b = document.createElement('button');
+        b.className = 'card' + (MP.isRedSuit(c) ? ' red' : '');
+        b.textContent = MP.prettyCard(c);
+        b.addEventListener('click', () => {
+          const s = cards.indexOf('');
+          if (s < 0) return;
+          cards[s] = c;
+          deck = deck.filter((x) => x !== c);
+          render();
+        });
+        poolView.appendChild(b);
+      });
+      refreshCheck();
+    }
+    area.appendChild(slots);
+    area.appendChild(poolView);
+    $('btnUndo').onclick = () => {
+      const filled = cards.map((v, i) => (v !== '' ? i : -1)).filter((x) => x >= 0);
+      const last = filled.pop();
+      if (last !== undefined) {
+        deck.push(cards[last]);
+        deck.sort();
+        cards[last] = '';
+        render();
+      }
+    };
+    $('btnClear').onclick = () => {
+      cards.forEach((c) => { if (c) deck.push(c); });
+      deck.sort();
+      cards = cards.map(() => '');
+      render();
+    };
+    render();
+  }
+
+  const area = $('recallArea');
+  if (type === 'numbers') buildNumbers(area);
+  else if (type === 'colors') buildColors(area);
+  else buildCards(area);
+
+  $('btnCheck').addEventListener('click', async () => {
+    const btn = $('btnCheck');
+    btn.disabled = true;
+    const old = btn.textContent;
+    btn.textContent = 'Checking...';
+    try {
+      const data = await MP.postJSON(`/api/rounds/${roundId}/check`, { answer: answer() });
+      MP.save('mp_result', {
+        type, success: data.success,
+        expected: data.expected, actual: data.actual, diff: data.diff,
+      });
+      location.href = '/result.html';
+    } catch (e) {
+      const el = $('recallErr');
+      el.textContent = e.message;
+      el.hidden = false;
+      btn.textContent = old;
+      refreshCheck();
+    }
+  });
+})();
+</script>
+</body>
+</html>

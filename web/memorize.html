@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MemPalace — Memorize</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="app">
+  <h1>MemPalace</h1>
+  <ol class="steps">
+    <li class="done">Setup</li>
+    <li class="current">Memorize</li>
+    <li>Recall</li>
+    <li>Result</li>
+  </ol>
+
+  <section class="view">
+    <div id="loading">Loading...</div>
+    <div id="play" hidden>
+      <div class="timer"><div id="bar" class="bar"></div></div>
+      <p id="countdown">0:10</p>
+      <div id="showSeq" class="seq"></div>
+      <button id="btnReady" class="primary">I'm ready</button>
+    </div>
+    <div id="loadErr" hidden>
+      <p class="err" id="loadErrText"></p>
+      <a class="btnlink" href="/setup.html">Back to setup</a>
+    </div>
+  </section>
+</main>
+<script src="/common.js"></script>
+<script>
+'use strict';
+(function () {
+  MP.guardBfcache();
+  const settings = MP.take('mp_memorize');
+  if (!settings || !settings.type || !settings.length || !settings.memSec) {
+    location.replace('/setup.html');
+    return;
+  }
+  const $ = (id) => document.getElementById(id);
+  let timer = null;
+  let left = settings.memSec;
+
+  function leaveToRecall(roundId) {
+    clearInterval(timer);
+    MP.save('mp_recall', { roundId, type: settings.type, length: settings.length });
+    MP.save('mp_settings', { type: settings.type, length: settings.length, memSec: settings.memSec });
+    location.href = '/recall.html';
+  }
+
+  async function init() {
+    try {
+      const data = await MP.postJSON('/api/rounds', {
+        type: settings.type, length: settings.length, memorize_sec: settings.memSec,
+      });
+      $('loading').hidden = true;
+      $('play').hidden = false;
+      const seq = $('showSeq');
+      data.display.forEach((item) => seq.appendChild(MP.chip(settings.type, item)));
+      $('countdown').textContent = MP.fmtTime(left);
+      $('bar').style.width = '100%';
+      $('btnReady').onclick = () => leaveToRecall(data.id);
+      timer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) { leaveToRecall(data.id); return; }
+        $('countdown').textContent = MP.fmtTime(left);
+        $('bar').style.width = (100 * left / settings.memSec) + '%';
+      }, 1000);
+    } catch (e) {
+      $('loading').hidden = true;
+      $('loadErr').hidden = false;
+      $('loadErrText').textContent = e.message;
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

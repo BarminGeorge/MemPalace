@@ -5,41 +5,29 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/gin-gonic/gin"
+
 	"mempalace/internal/service"
 )
 
-// NewMux wires routes: POST /api/rounds, POST /api/rounds/{id}/check, GET /healthz, static /.
-func NewMux(svc *service.Service, health func() bool, webDir string) http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/rounds", handleCreate(svc))
-	mux.HandleFunc("POST /api/rounds/{id}/check", handleCheck(svc))
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		if health != nil && !health() {
-			writeErr(w, 503, "db not ready")
-			return
-		}
-		writeJSON(w, 200, map[string]bool{"ok": true})
-	})
-	mux.HandleFunc("GET /", serveStatic(webDir))
-	return withLogging(mux)
+func NewMux(svc *service.Service, checkHealth func() bool, webDir string) http.Handler {
+	engine := gin.New()
+	engine.Use(gin.Recovery(), requestLogger())
+	engine.POST("/api/rounds", handleCreate(svc))
+	engine.POST("/api/rounds/:id/check", handleCheck(svc))
+	engine.GET("/healthz", handleHealth(checkHealth))
+	engine.GET("/", serveRoot(webDir))
+	engine.NoRoute(serveStatic(webDir))
+	return engine
 }
 
-func withLogging(next http.Handler) http.Handler {
-	log := slog.Default()
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+func requestLogger() gin.HandlerFunc {
+	logger := slog.Default()
+	return func(c *gin.Context) {
 		start := time.Now()
-		rec := &statusRecorder{ResponseWriter: w, status: 200}
-		next.ServeHTTP(rec, r)
-		log.Info("request", "method", r.Method, "path", r.URL.Path, "status", rec.status, "ms", time.Since(start).Milliseconds())
-	})
-}
-
-type statusRecorder struct {
-	http.ResponseWriter
-	status int
-}
-
-func (r *statusRecorder) WriteHeader(code int) {
-	r.status = code
-	r.ResponseWriter.WriteHeader(code)
+		c.Next()
+		logger.Info("request",
+			"method", c.Request.Method, "path", c.Request.URL.Path,
+			"status", c.Writer.Status(), "ms", time.Since(start).Milliseconds())
+	}
 }

@@ -2,7 +2,6 @@ package domain
 
 import "fmt"
 
-// Type is the exercise type.
 type Type string
 
 const (
@@ -11,7 +10,6 @@ const (
 	TypeCards   Type = "cards"
 )
 
-// Validate checks the type enum.
 func (t Type) Validate() error {
 	switch t {
 	case TypeNumbers, TypeColors, TypeCards:
@@ -21,15 +19,13 @@ func (t Type) Validate() error {
 	}
 }
 
-// ValidateLength checks length 3..15.
-func ValidateLength(n int) error {
-	if n < 3 || n > 15 {
+func ValidateLength(length int) error {
+	if length < 3 || length > 15 {
 		return fmt.Errorf("length must be 3..15")
 	}
 	return nil
 }
 
-// ValidateMemorizeSec checks memorize_sec 3..120.
 func ValidateMemorizeSec(sec int) error {
 	if sec < 3 || sec > 120 {
 		return fmt.Errorf("memorize_sec must be 3..120")
@@ -37,16 +33,12 @@ func ValidateMemorizeSec(sec int) error {
 	return nil
 }
 
-// ValidateRoundParams validates the full create payload.
-func ValidateRoundParams(t Type, length, memSec int) error {
-	if err := t.Validate(); err != nil {
+func ValidateRoundParams(typ Type, length, memSec int) error {
+	if err := typ.Validate(); err != nil {
 		return err
 	}
 	if err := ValidateLength(length); err != nil {
 		return err
 	}
-	if err := ValidateMemorizeSec(memSec); err != nil {
-		return err
-	}
-	return nil
+	return ValidateMemorizeSec(memSec)
 }

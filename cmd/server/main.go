@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"mempalace/internal/api"
@@ -16,64 +17,60 @@ import (
 )
 
 func main() {
-	log := slog.New(slog.NewTextHandler(os.Stdout, nil))
-	slog.SetDefault(log)
+	gin.SetMode(gin.ReleaseMode)
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	slog.SetDefault(logger)
 
 	cfg := infra.Load()
 	ctx := context.Background()
 
 	var store service.RoundStore
 	var pool *pgxpool.Pool
-	healthy := func() bool { return true }
+	checkHealth := func() bool { return true }
 
 	if cfg.DatabaseURL != "" {
 		var err error
 		pool, err = pgxpool.New(ctx, cfg.DatabaseURL)
 		if err != nil {
-			log.Error("db connect failed", "err", err)
+			logger.Error("db connect failed", "err", err)
 			os.Exit(1)
 		}
 		defer pool.Close()
 		if err := runMigrations(ctx, pool); err != nil {
-			log.Error("migrations failed", "err", err)
+			logger.Error("migrations failed", "err", err)
 			os.Exit(1)
 		}
 		repo := postgres.New(pool, cfg.RoundTTL)
 		store = repo
-		healthy = func() bool { return repo.Ping(ctx) == nil }
-		infra.StartJanitor(ctx, pool, cfg.RoundTTL, log)
-		log.Info("using postgres store")
+		checkHealth = func() bool { return repo.Ping(ctx) == nil }
+		infra.StartJanitor(ctx, pool, cfg.RoundTTL, logger)
+		logger.Info("using postgres store")
 	} else {
-		log.Info("DATABASE_URL empty: using in-memory store")
+		logger.Info("DATABASE_URL empty: using in-memory store")
 		store = infra.NewMemoryStore(cfg.RoundTTL)
 	}
 
-	svc := service.New(store, infra.CryptoRand{}, infra.UUIDv7Gen{})
-	handler := api.NewMux(svc, healthy, cfg.WebDir)
-
-	srv := &http.Server{
+	server := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      handler,
+		Handler:      api.NewMux(service.New(store, infra.CryptoRand{}, infra.UUIDv7Gen{}), checkHealth, cfg.WebDir),
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,
 	}
-	log.Info("listening", "port", cfg.Port)
-	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-		log.Error("server failed", "err", err)
+	logger.Info("listening", "port", cfg.Port)
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		logger.Error("server failed", "err", err)
 		os.Exit(1)
 	}
 }
 
 func runMigrations(ctx context.Context, pool *pgxpool.Pool) error {
-	// 0001 only — 0002 is a v2 placeholder and must NOT be applied.
-	sql, err := os.ReadFile("migrations/0001_rounds.sql")
-	if err != nil {
-		// Docker WORKDIR is /app where migrations/ is copied; fallback for `go run ./cmd/server`.
-		sql, err = os.ReadFile("../../migrations/0001_rounds.sql")
+	for _, path := range []string{"migrations/0001_rounds.sql", "../../migrations/0001_rounds.sql"} {
+		sql, err := os.ReadFile(path)
 		if err != nil {
-			return err
+			continue
 		}
+		_, err = pool.Exec(ctx, string(sql))
+		return err
 	}
-	_, err = pool.Exec(ctx, string(sql))
-	return err
+	return os.ErrNotExist
 }

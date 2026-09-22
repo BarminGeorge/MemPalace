@@ -1,0 +1,7 @@
+.git
+tests/
+docs/
+openspec/
+.env
+.gitignore
+docker-compose.yml

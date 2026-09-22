@@ -46,14 +46,19 @@ Single deployable. No background jobs except in-process TTL janitor (1 goroutine
 │   │   ├── rand_crypto.go        # implements Rand via crypto/rand
 │   │   ├── config.go             # env: DATABASE_URL, PORT, TTL
 │   │   └── janitor.go            # TTL cleanup loop
-│   └── api/                      # HTTP edge, no business logic
-│       ├── router.go             # net/http ServeMux, routes, static mount
-│       ├── rounds_handler.go     # DTO parse/validate → service → JSON; 400/404 mapping
+│   └── api/                      # HTTP edge, no business logic (gin)
+│       ├── router.go             # gin engine, routes, static mount
+│       ├── handlers.go           # thin handlers: DTO → service → JSON
+│       ├── dto.go                # request structs + binding validation
+│       ├── response.go           # JSON/error mapping (400/404/500)
 │       └── static.go             # serves web/
-├── web/                          # UI layer (no build step)
-│   ├── index.html                # tabs + setup + show + recall + result
-│   ├── app.js                    # state machine: SETUP → SHOW → RECALL → RESULT
-│   └── styles.css                # 360px column, minimal
+├── web/                          # UI layer (no build step, multi-page)
+│   ├── setup.html              # step 1: tabs + sliders + Start (hands settings on)
+│   ├── memorize.html           # step 2: creates round, countdown, I'm ready
+│   ├── recall.html             # step 3: per-type inputs + Check
+│   ├── result.html             # step 4: Success/Try again + diff + Next/Settings/Exit
+│   ├── common.js               # shared helpers + one-time sessionStorage handoff
+│   └── styles.css              # 360px column, minimal
 ├── migrations/
 │   ├── 0001_rounds.sql
 │   └── 0002_users_attempts_placeholder.sql  # v2, NOT applied (comment only)
@@ -111,14 +116,23 @@ See `design.md` § Data. One table in MVP:
 No FKs, no users. v2 adds `users` + `attempts(user_id, round_id, success, ms)` without
 touching this table (only adds columns/indexes + service methods).
 
-## 7. UI state machine (vanilla JS)
+## 7. UI flow (vanilla JS, separate pages)
 
 ```
-SETUP --Start--> SHOW --(countdown 0 | I'm ready)--> RECALL --Check--> RESULT
-  ^                    (round_id + display in memory)                     |
-  |--Exit/Settings-------------------------------------------------------|
-  |--Next (same settings, new POST /api/rounds)--------------------------|
+setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html --Check--> result.html
+   ^                         |                                                     |
+   |--Exit/Settings----------|                       |--Next (same settings, new round)
+                                                     |--Settings/Exit (back to setup)
 ```
+
+- Each step is its own page with a step header (Setup → Memorize → Recall → Result).
+- Handoff via one-time `sessionStorage` keys (`mp_memorize` → `mp_recall` →
+  `mp_result` + `mp_settings`); each page consumes its key on load, so reload /
+  Back / direct open lands back on setup (refresh = loss, by design).
+- The memorize sequence lives only in `memorize.html` memory and never touches
+  storage; `recall.html` receives only `roundId` + type + length, so nothing can
+  be copied after the timer. HTML is served `Cache-Control: no-store` + bfcache
+  guard against Back-button restores.
 
 - `Check` disabled until all N slots filled (cells / color slots / card slots).
 - Cards: `pool[]` + `slots[N]`; tap pool→slot, tap slot→pool; Undo/Clear helpers.
@@ -129,8 +143,9 @@ SETUP --Start--> SHOW --(countdown 0 | I'm ready)--> RECALL --Check--> RESULT
 - Env: `PORT=8080`, `DATABASE_URL=postgres://...`, `ROUND_TTL=1h`.
 - `GET /healthz` checks DB ping.
 - Logging: stdlib `log/slog`, one line per request (method, path, ms, status).
-- Tests: `domain` table-tests (generation domains, diff, validation);
-  `service` with fake store; `api` httptest for 400/404; no e2e in MVP.
+- Tests live in `tests/` (excluded from the Docker image): `tests/unit`
+  (`domain` table-tests, `service` with fake store) and `tests/integration`
+  (`api` httptest for 400/404, static pages); no e2e in MVP.
 
 ## 9. What we deliberately DON'T do (to stay layered, not modular)
 

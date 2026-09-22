@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MemPalace — Setup</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="app">
+  <h1>MemPalace</h1>
+  <ol class="steps">
+    <li class="current">Setup</li>
+    <li>Memorize</li>
+    <li>Recall</li>
+    <li>Result</li>
+  </ol>
+
+  <section class="view">
+    <nav class="tabs" role="tablist" aria-label="Exercise type">
+      <button data-type="numbers" class="tab active" role="tab">Numbers</button>
+      <button data-type="colors" class="tab" role="tab">Colors</button>
+      <button data-type="cards" class="tab" role="tab">Cards</button>
+    </nav>
+    <label class="row">Length: <b id="lengthVal">5</b> <span class="hint">(3..15)</span>
+      <input id="length" type="range" min="3" max="15" step="1" value="5">
+    </label>
+    <label class="row">Time to memorize: <b id="memVal">10s</b> <span class="hint">(3..120s)</span>
+      <input id="memSec" type="range" min="3" max="120" step="1" value="10">
+    </label>
+    <button id="btnStart" class="primary">Start</button>
+    <p id="setupErr" class="err" hidden></p>
+  </section>
+</main>
+<script src="/common.js"></script>
+<script>
+'use strict';
+(function () {
+  const form = { type: 'numbers', length: 5, memSec: 10 };
+  const $ = (id) => document.getElementById(id);
+
+  document.querySelectorAll('.tab').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      form.type = b.dataset.type;
+    });
+  });
+  $('length').addEventListener('input', (e) => { form.length = +e.target.value; $('lengthVal').textContent = form.length; });
+  $('memSec').addEventListener('input', (e) => { form.memSec = +e.target.value; $('memVal').textContent = form.memSec + 's'; });
+
+  $('btnStart').addEventListener('click', () => {
+    MP.save('mp_memorize', { type: form.type, length: form.length, memSec: form.memSec });
+    location.href = '/memorize.html';
+  });
+})();
+</script>
+</body>
+</html>
