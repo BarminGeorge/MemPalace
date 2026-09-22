@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mempalace
+      POSTGRES_PASSWORD: mempalace
+      POSTGRES_DB: mempalace
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mempalace -d mempalace"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      DATABASE_URL: "postgres://mempalace:mempalace@db:5432/mempalace?sslmode=disable"
+      ROUND_TTL: "1h"
+      WEB_DIR: "web"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

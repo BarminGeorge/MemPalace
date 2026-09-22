@@ -1,0 +1,3 @@
+-- v2 placeholder — NOT applied.
+-- Future tables: users, attempts(user_id, round_id, success, ms).
+-- Kept as reservation only; MVP code must NOT create these tables.
