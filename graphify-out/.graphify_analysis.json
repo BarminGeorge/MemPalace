@@ -1,0 +1,489 @@
+{
+  "communities": {
+    "0": [
+      "infra_config",
+      "infra_configfile",
+      "infra_configfile_apply",
+      "infra_limitsfile",
+      "infra_limitsfile_apply",
+      "internal_infra_config",
+      "internal_infra_config_applyenv",
+      "internal_infra_config_env",
+      "internal_infra_config_envduration",
+      "internal_infra_config_envint",
+      "internal_infra_config_envlist",
+      "internal_infra_config_go_duration",
+      "internal_infra_config_go_limits",
+      "internal_infra_config_load",
+      "internal_infra_config_lookup",
+      "internal_infra_config_parseduration",
+      "internal_infra_config_readconfigfile",
+      "internal_infra_config_resolveconfigpath",
+      "tests_unit_infra_config_test",
+      "tests_unit_infra_config_test_go_t",
+      "tests_unit_infra_config_test_isolate",
+      "tests_unit_infra_config_test_testbadfilefallsback",
+      "tests_unit_infra_config_test_testenvoverridesfile",
+      "tests_unit_infra_config_test_testexplicitemptydatabaseurlclearsfile",
+      "tests_unit_infra_config_test_testloadbadenvfallsback",
+      "tests_unit_infra_config_test_testloaddefaults",
+      "tests_unit_infra_config_test_testloadfromenv",
+      "tests_unit_infra_config_test_testloadfromfile",
+      "tests_unit_infra_config_test_writefile"
+    ],
+    "1": [
+      "integration_fakeids",
+      "integration_fakeids_newid",
+      "integration_fakerand",
+      "integration_fakerand_intn",
+      "responserecorder",
+      "tests_integration_config_test",
+      "tests_integration_config_test_go_t",
+      "tests_integration_config_test_testapiconfigdefaults",
+      "tests_integration_config_test_testcustomlimitsendtoend",
+      "tests_integration_rounds_test",
+      "tests_integration_rounds_test_dorequest",
+      "tests_integration_rounds_test_go_handler",
+      "tests_integration_rounds_test_go_t",
+      "tests_integration_rounds_test_testcheckvalidation400",
+      "tests_integration_rounds_test_testcreateandcheckstrictdiff",
+      "tests_integration_rounds_test_testcreateroundvalidation400",
+      "tests_integration_rounds_test_testhealthz",
+      "tests_integration_static_test",
+      "tests_integration_static_test_getbody",
+      "tests_integration_static_test_go_handler",
+      "tests_integration_static_test_go_t",
+      "tests_integration_static_test_teststaticassets",
+      "tests_integration_static_test_teststaticpages",
+      "tests_integration_support_test",
+      "tests_integration_support_test_go_handler",
+      "tests_integration_support_test_go_limits",
+      "tests_integration_support_test_init",
+      "tests_integration_support_test_newmuxwith",
+      "tests_integration_support_test_newmuxwithlimits"
+    ],
+    "2": [
+      "domain_round",
+      "domain_round_checked",
+      "domain_type",
+      "domain_type_validate",
+      "infra_memorystore",
+      "infra_memorystore_get",
+      "infra_memorystore_markchecked",
+      "infra_memorystore_save",
+      "internal_domain_exercise",
+      "internal_domain_round",
+      "internal_domain_round_go_time",
+      "internal_infra_memory",
+      "internal_infra_memory_go_duration",
+      "internal_infra_memory_go_time",
+      "internal_infra_memory_newmemorystore",
+      "internal_infra_postgres_round_pg",
+      "internal_infra_postgres_round_pg_go_context",
+      "internal_infra_postgres_round_pg_go_duration",
+      "internal_infra_postgres_round_pg_go_pool",
+      "internal_infra_postgres_round_pg_new",
+      "mutex",
+      "postgres_roundrepo",
+      "postgres_roundrepo_get",
+      "postgres_roundrepo_markchecked",
+      "postgres_roundrepo_ping",
+      "postgres_roundrepo_save",
+      "service_service_createround"
+    ],
+    "3": [
+      "internal_api_config_handler",
+      "internal_api_config_handler_go_handlerfunc",
+      "internal_api_config_handler_go_limits",
+      "internal_api_config_handler_handleconfig",
+      "internal_api_handlers",
+      "internal_api_handlers_go_handlerfunc",
+      "internal_api_handlers_go_limits",
+      "internal_api_handlers_handlecheck",
+      "internal_api_handlers_handlecreate",
+      "internal_api_handlers_handlehealth",
+      "internal_api_response",
+      "internal_api_response_go_context",
+      "internal_api_response_validationdetail",
+      "internal_api_response_writeerr",
+      "internal_api_response_writejson",
+      "internal_api_response_writeserviceerr",
+      "internal_api_router",
+      "internal_api_router_go_handler",
+      "internal_api_router_go_handlerfunc",
+      "internal_api_router_go_limits",
+      "internal_api_router_newmux",
+      "internal_api_router_requestlogger"
+    ],
+    "4": [
+      "domain_fakerand",
+      "domain_fakerand_intn",
+      "internal_domain_limits_defaultlimits",
+      "tests_unit_domain_exercise_test",
+      "tests_unit_domain_exercise_test_go_t",
+      "tests_unit_domain_exercise_test_testlimitssanitized",
+      "tests_unit_domain_exercise_test_testvalidatelength",
+      "tests_unit_domain_exercise_test_testvalidatememorizesec",
+      "tests_unit_domain_exercise_test_testvalidateroundparams",
+      "tests_unit_domain_exercise_test_testvalidatetype",
+      "tests_unit_domain_generator_test",
+      "tests_unit_domain_generator_test_go_t",
+      "tests_unit_domain_generator_test_testcustomlimits",
+      "tests_unit_domain_generator_test_testdiff",
+      "tests_unit_domain_generator_test_testgenerate_invalidtype",
+      "tests_unit_domain_generator_test_testgeneratecards_toolong",
+      "tests_unit_domain_generator_test_testgeneratecards_unique52",
+      "tests_unit_domain_generator_test_testgeneratecolors_domain",
+      "tests_unit_domain_generator_test_testgeneratenumbers_domain",
+      "tests_unit_domain_generator_test_testvalidateanswer"
+    ],
+    "5": [
+      "domain_limits_fulldeck",
+      "domain_limits_generate",
+      "domain_limits_validateanswer",
+      "domain_rand",
+      "internal_domain_generator",
+      "internal_domain_generator_allequal",
+      "internal_domain_generator_diff",
+      "internal_domain_generator_go_domain_limits",
+      "internal_domain_generator_joinlist",
+      "internal_service_ports",
+      "internal_service_round_service",
+      "internal_service_round_service_go_limits",
+      "internal_service_round_service_go_time",
+      "internal_service_round_service_new",
+      "service_checkresult",
+      "service_idgen",
+      "service_roundstore",
+      "service_service",
+      "service_service_checkround"
+    ],
+    "6": [
+      "service_fakeids",
+      "service_fakeids_newid",
+      "service_fakerand",
+      "service_fakerand_intn",
+      "service_fakestore",
+      "service_fakestore_get",
+      "service_fakestore_markchecked",
+      "service_fakestore_save",
+      "tests_unit_service_round_service_test",
+      "tests_unit_service_round_service_test_go_t",
+      "tests_unit_service_round_service_test_newfakestore",
+      "tests_unit_service_round_service_test_testcheckround_lengthmismatch",
+      "tests_unit_service_round_service_test_testcheckround_notfound",
+      "tests_unit_service_round_service_test_testcheckround_successanddiff",
+      "tests_unit_service_round_service_test_testcreateround_ok",
+      "tests_unit_service_round_service_test_testcreateround_validation"
+    ],
+    "7": [
+      "domain_limits_cardpattern",
+      "domain_limits_decksize",
+      "domain_limits_numbersdigits",
+      "domain_limits_numbersmax",
+      "domain_limits_paletteset",
+      "domain_limits_sanitized",
+      "domain_limits_validatelength",
+      "domain_limits_validatememorizesec",
+      "domain_limits_validateroundparams",
+      "internal_domain_limits",
+      "internal_domain_limits_clamp",
+      "internal_domain_limits_go_domain_limits",
+      "regexp"
+    ],
+    "8": [
+      "cmd_server_main",
+      "cmd_server_main_go_context",
+      "cmd_server_main_go_pool",
+      "cmd_server_main_main",
+      "cmd_server_main_runmigrations",
+      "internal_infra_janitor",
+      "internal_infra_janitor_go_context",
+      "internal_infra_janitor_go_duration",
+      "internal_infra_janitor_go_pool",
+      "internal_infra_janitor_startjanitor",
+      "logger"
+    ],
+    "9": [
+      "api_checkrequest",
+      "api_checkrequest_bind",
+      "api_createroundrequest",
+      "api_createroundrequest_bind",
+      "internal_api_dto",
+      "internal_api_dto_decodestrict",
+      "internal_api_dto_go_context",
+      "internal_api_dto_go_limits"
+    ],
+    "10": [
+      "internal_api_static",
+      "internal_api_static_allowedasset",
+      "internal_api_static_go_context",
+      "internal_api_static_go_handlerfunc",
+      "internal_api_static_resolvedir",
+      "internal_api_static_servepage",
+      "internal_api_static_serveroot",
+      "internal_api_static_servestatic"
+    ],
+    "11": [
+      "web_js_pages_memorize",
+      "web_js_pages_memorize_init",
+      "web_js_pages_memorize_leavetorecall",
+      "web_js_pages_memorize_showerror",
+      "web_js_pages_memorize_showsequence",
+      "web_js_pages_memorize_startcountdown"
+    ],
+    "12": [
+      "web_js_pages_recall",
+      "web_js_pages_recall_answer",
+      "web_js_pages_recall_bindactions",
+      "web_js_pages_recall_mountbuilder",
+      "web_js_pages_recall_refreshcheck",
+      "web_js_pages_recall_submit"
+    ],
+    "13": [
+      "web_js_pages_setup",
+      "web_js_pages_setup_applyconfig",
+      "web_js_pages_setup_bindsliders",
+      "web_js_pages_setup_bindstart",
+      "web_js_pages_setup_bindtabs",
+      "web_js_pages_setup_init"
+    ],
+    "14": [
+      "infra_cryptorand",
+      "infra_cryptorand_intn",
+      "infra_uuidv7gen",
+      "infra_uuidv7gen_newid",
+      "internal_infra_rand_crypto"
+    ],
+    "15": [
+      "web_js_config",
+      "web_js_config_getconfig",
+      "web_js_config_list",
+      "web_js_config_num",
+      "web_js_config_str"
+    ],
+    "16": [
+      "web_js_deck",
+      "web_js_deck_fulldeck",
+      "web_js_deck_isredsuit",
+      "web_js_deck_prettycard"
+    ],
+    "17": [
+      "web_js_storage",
+      "web_js_storage_clearhandoff",
+      "web_js_storage_save",
+      "web_js_storage_take"
+    ],
+    "18": [
+      "web_js_core",
+      "web_js_core_gotosetup",
+      "web_js_core_guardbfcache"
+    ],
+    "19": [
+      "web_js_pages_recall_cards",
+      "web_js_pages_recall_cards_buildcards",
+      "web_js_pages_recall_cards_lastfilledindex"
+    ],
+    "20": [
+      "web_js_pages_recall_colors",
+      "web_js_pages_recall_colors_buildcolors",
+      "web_js_pages_recall_colors_lastfilledindex"
+    ],
+    "21": [
+      "web_js_pages_recall_numbers",
+      "web_js_pages_recall_numbers_buildnumbers",
+      "web_js_pages_recall_numbers_lastfilledindex"
+    ],
+    "22": [
+      "web_js_pages_result",
+      "web_js_pages_result_bindactions",
+      "web_js_pages_result_renderdiff"
+    ],
+    "23": [
+      "web_js_ui",
+      "web_js_ui_chip",
+      "web_js_ui_fmttime"
+    ],
+    "24": [
+      "web_js_net",
+      "web_js_net_postjson"
+    ],
+    "25": [
+      "pkg_mempalace"
+    ]
+  },
+  "cohesion": {
+    "0": 0.16995073891625614,
+    "1": 0.12807881773399016,
+    "2": 0.10256410256410256,
+    "3": 0.1645021645021645,
+    "4": 0.2,
+    "5": 0.1695906432748538,
+    "6": 0.21666666666666667,
+    "7": 0.19230769230769232,
+    "8": 0.2,
+    "9": 0.39285714285714285,
+    "10": 0.4642857142857143,
+    "11": 0.6,
+    "12": 0.6666666666666666,
+    "13": 0.6,
+    "14": 0.4,
+    "15": 0.5,
+    "16": 0.5,
+    "17": 0.5,
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0,
+    "21": 1.0,
+    "22": 0.6666666666666666,
+    "23": 0.6666666666666666,
+    "24": 1.0,
+    "25": 1.0
+  },
+  "gods": [
+    {
+      "id": "internal_domain_limits_defaultlimits",
+      "label": "DefaultLimits()",
+      "degree": 22
+    },
+    {
+      "id": "internal_infra_config_load",
+      "label": "Load()",
+      "degree": 15
+    },
+    {
+      "id": "internal_api_router_newmux",
+      "label": "NewMux()",
+      "degree": 13
+    },
+    {
+      "id": "domain_round",
+      "label": "Round",
+      "degree": 13
+    },
+    {
+      "id": "tests_integration_support_test_newmuxwith",
+      "label": "newMuxWith()",
+      "degree": 13
+    },
+    {
+      "id": "internal_domain_limits_go_domain_limits",
+      "label": "Limits",
+      "degree": 12
+    },
+    {
+      "id": "service_service",
+      "label": "Service",
+      "degree": 12
+    },
+    {
+      "id": "internal_api_handlers_handlecreate",
+      "label": "handleCreate()",
+      "degree": 9
+    },
+    {
+      "id": "internal_infra_config_applyenv",
+      "label": "applyEnv()",
+      "degree": 9
+    },
+    {
+      "id": "infra_memorystore",
+      "label": "MemoryStore",
+      "degree": 9
+    }
+  ],
+  "surprises": [
+    {
+      "source": "main()",
+      "target": "NewMux()",
+      "source_files": [
+        "cmd/server/main.go",
+        "internal/api/router.go"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "main()",
+      "target": "Load()",
+      "source_files": [
+        "cmd/server/main.go",
+        "internal/infra/config.go"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "main()",
+      "target": "NewMemoryStore()",
+      "source_files": [
+        "cmd/server/main.go",
+        "internal/infra/memory.go"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "newMuxWithLimits()",
+      "target": "NewMux()",
+      "source_files": [
+        "tests/integration/support_test.go",
+        "internal/api/router.go"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "TestDiff()",
+      "target": "Diff()",
+      "source_files": [
+        "tests/unit/domain/generator_test.go",
+        "internal/domain/generator.go"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `DefaultLimits()` connect `DefaultLimits` to `Load`, `newMuxWith`, `round_service_test.go`, `Limits`?",
+      "why": "High betweenness centrality (0.219) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `Type` connect `Round` to `Load`, `NewMux`, `Service`, `Limits`, `.Bind`?",
+      "why": "High betweenness centrality (0.197) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `Load()` connect `Load` to `main`, `DefaultLimits`?",
+      "why": "High betweenness centrality (0.150) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 19 inferred relationships involving `DefaultLimits()` (e.g. with `Load()` and `TestApiConfigDefaults()`) actually correct?",
+      "why": "`DefaultLimits()` has 19 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 9 inferred relationships involving `Load()` (e.g. with `main()` and `DefaultLimits()`) actually correct?",
+      "why": "`Load()` has 9 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 8 inferred relationships involving `NewMux()` (e.g. with `main()` and `handleConfig()`) actually correct?",
+      "why": "`NewMux()` has 8 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 5 inferred relationships involving `Type` (e.g. with `.Bind()` and `.apply()`) actually correct?",
+      "why": "`Type` has 5 INFERRED edges - model-reasoned connections that need verification."
+    }
+  ]
+}
