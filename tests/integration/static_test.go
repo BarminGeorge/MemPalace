@@ -33,7 +33,15 @@ func TestStaticPages(t *testing.T) {
 
 func TestStaticAssets(t *testing.T) {
 	mux := newMuxWith(&fakeRand{values: []int{0}}, &fakeIDs{ids: []string{"id"}})
-	for _, path := range []string{"/common.js", "/styles.css"} {
+	for _, path := range []string{
+		"/styles.css",
+		"/css/base.css", "/css/steps.css", "/css/controls.css", "/css/board.css",
+		"/js/core.js", "/js/storage.js", "/js/net.js", "/js/deck.js", "/js/ui.js",
+		"/js/pages/setup.js", "/js/pages/memorize.js",
+		"/js/pages/recall.js", "/js/pages/recall-numbers.js",
+		"/js/pages/recall-colors.js", "/js/pages/recall-cards.js",
+		"/js/pages/result.js",
+	} {
 		req := httptest.NewRequest("GET", path, nil)
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)

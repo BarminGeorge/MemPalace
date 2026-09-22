@@ -52,13 +52,24 @@ Single deployable. No background jobs except in-process TTL janitor (1 goroutine
 │       ├── dto.go                # request structs + binding validation
 │       ├── response.go           # JSON/error mapping (400/404/500)
 │       └── static.go             # serves web/
-├── web/                          # UI layer (no build step, multi-page)
+├── web/                          # UI layer (no build step, multi-page, markup-only HTML)
 │   ├── setup.html              # step 1: tabs + sliders + Start (hands settings on)
 │   ├── memorize.html           # step 2: creates round, countdown, I'm ready
 │   ├── recall.html             # step 3: per-type inputs + Check
 │   ├── result.html             # step 4: Success/Try again + diff + Next/Settings/Exit
-│   ├── common.js               # shared helpers + one-time sessionStorage handoff
-│   └── styles.css              # 360px column, minimal
+│   ├── js/
+│   │   ├── core.js             # MP namespace, $, bfcache guard, navigation
+│   │   ├── storage.js          # one-time sessionStorage handoff (save/take/clear)
+│   │   ├── net.js              # postJSON fetch wrapper
+│   │   ├── deck.js             # palette, card codes, fullDeck
+│   │   ├── ui.js               # chip renderer, fmtTime
+│   │   └── pages/              # one module per page (setup, memorize, result)
+│   │       ├── recall.js           # recall orchestration (mount builder + submit)
+│   │       ├── recall-numbers.js   # numeric inputs builder
+│   │       ├── recall-colors.js    # palette slots builder
+│   │       └── recall-cards.js     # deck pool/slots builder
+│   ├── styles.css              # @import bundle for the /styles.css URL
+│   └── css/                    # base, steps, controls, board
 ├── migrations/
 │   ├── 0001_rounds.sql
 │   └── 0002_users_attempts_placeholder.sql  # v2, NOT applied (comment only)

@@ -32,28 +32,8 @@
     <p id="setupErr" class="err" hidden></p>
   </section>
 </main>
-<script src="/common.js"></script>
-<script>
-'use strict';
-(function () {
-  const form = { type: 'numbers', length: 5, memSec: 10 };
-  const $ = (id) => document.getElementById(id);
-
-  document.querySelectorAll('.tab').forEach((b) => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active');
-      form.type = b.dataset.type;
-    });
-  });
-  $('length').addEventListener('input', (e) => { form.length = +e.target.value; $('lengthVal').textContent = form.length; });
-  $('memSec').addEventListener('input', (e) => { form.memSec = +e.target.value; $('memVal').textContent = form.memSec + 's'; });
-
-  $('btnStart').addEventListener('click', () => {
-    MP.save('mp_memorize', { type: form.type, length: form.length, memSec: form.memSec });
-    location.href = '/memorize.html';
-  });
-})();
-</script>
+<script src="/js/core.js" defer></script>
+<script src="/js/storage.js" defer></script>
+<script src="/js/pages/setup.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+/* Base: tokens, reset, page column layout. */
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f6f6f4; color: #1a1a1a; }
+.app { max-width: 400px; margin: 0 auto; padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
+h1 { text-align: center; margin: 8px 0; font-size: 24px; }
+.lbl { margin: 4px 0 0; color: #555; font-size: 13px; }
