@@ -1,7 +1,14 @@
 .git
+.gitignore
+.dockerignore
+Dockerfile*
+docker-compose*.yml
+.env
+.env.*
 tests/
 docs/
 openspec/
-.env
-.gitignore
-docker-compose.yml
+.opengstack/
+*.md
+.vscode/
+.idea/
