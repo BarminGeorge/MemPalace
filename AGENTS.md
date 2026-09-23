@@ -31,9 +31,10 @@ the plan violates the layers or the spec.
    Refactoring is NOT part of the loop.
 4. **refactor** — after green: ponytail pass (deletion over addition, shortest
    diff, `ponytail:` comments for deliberate shortcuts), then `go vet ./...`
-   + `go test ./...`, then commit. The post-commit hook rebuilds the
-   knowledge graph automatically — never update the graph by hand for code
-   changes (doc/image changes need a manual `graphify extract` / `--update`).
+   + `go test ./...`, then commit. The pre-commit hook refreshes the
+   knowledge graph and stages it into the same commit — never update the
+   graph by hand for code changes
+   (doc/image changes need a manual `graphify extract` / `--update`).
 
 ## Commands
 
@@ -112,4 +113,4 @@ Rules:
 - Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- The post-commit hook rebuilds the graph automatically — never update it by hand for code changes (see Workflow §4).
+- The pre-commit hook refreshes the graph and stages it into the same commit — never update it by hand for code changes (see Workflow §4).
