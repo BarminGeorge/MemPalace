@@ -9,7 +9,7 @@ import (
 
 func TestStaticPages(t *testing.T) {
 	mux := newMuxWith(&fakeRand{values: []int{0}}, &fakeIDs{ids: []string{"id"}})
-	for _, path := range []string{"/", "/setup.html", "/memorize.html", "/recall.html", "/result.html"} {
+	for _, path := range []string{"/", "/login.html", "/setup.html", "/memorize.html", "/recall.html", "/result.html"} {
 		req := httptest.NewRequest("GET", path, nil)
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)
@@ -39,8 +39,8 @@ func TestStaticAssets(t *testing.T) {
 		"/js/core.js", "/js/storage.js", "/js/net.js", "/js/deck.js", "/js/ui.js", "/js/config.js",
 		"/js/pages/setup.js", "/js/pages/memorize.js",
 		"/js/pages/recall.js", "/js/pages/recall-numbers.js",
-		"/js/pages/recall-colors.js", "/js/pages/recall-cards.js",
-		"/js/pages/result.js",
+		"/js/pages/recall-colors.js", 		"/js/pages/recall-cards.js",
+		"/js/pages/result.js", "/js/pages/login.js",
 	} {
 		req := httptest.NewRequest("GET", path, nil)
 		rec := httptest.NewRecorder()

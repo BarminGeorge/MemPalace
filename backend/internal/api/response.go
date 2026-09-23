@@ -14,6 +14,8 @@ func writeServiceErr(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, service.ErrNotFound):
 		writeErr(c, http.StatusNotFound, "round not found or expired")
+	case errors.Is(err, service.ErrUnauthorized) || errors.Is(err, service.ErrAuthFailed):
+		writeErr(c, http.StatusUnauthorized, "unauthorized")
 	case errors.Is(err, service.ErrValidation):
 		writeErr(c, http.StatusBadRequest, validationDetail(err))
 	default:

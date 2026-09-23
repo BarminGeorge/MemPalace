@@ -24,6 +24,13 @@ services:
       DATABASE_URL: "postgres://mempalace:mempalace@db:5432/mempalace?sslmode=disable"
       ROUND_TTL: "1h"
       WEB_DIR: "web"
+      ENV: "prod"
+      OAUTH_BASE_URL: "http://localhost:8080"
+      SESSION_SECRET: "${SESSION_SECRET:?set SESSION_SECRET (>=32 bytes) in your shell or .env}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+      GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
+      GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
     volumes:
       # Live appsettings without rebuilding the image.
       - ../backend/appsettings.json:/app/appsettings.json:ro

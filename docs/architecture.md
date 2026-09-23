@@ -1,8 +1,25 @@
 # MemPalace — Architecture (MVP)
 
-Status: draft (aligned with `openspec/changes/mempalace-mvp`, status approved by owner 2026-09-22).
+Status: mempalace-auth in progress (supersedes anonymous MVP 2026-09-23:
+`openspec/changes/mempalace-mvp` shipped, `openspec/changes/mempalace-auth` draft).
 Style: **layered monolith** (single Go binary + PostgreSQL + static SPA).
 Explicitly NOT modular monolith: no per-type modules, no internal boundaries between numbers/colors/cards.
+
+## 0. Auth (mempalace-auth delta)
+
+- Entry point is `login.html` (Google OIDC + GitHub OAuth2-only, direct RP
+  via `coreos/go-oidc/v3` + `golang.org/x/oauth2`, PKCE S256, state+nonce,
+  no passwords). Anonymous loop removed.
+- New tables `users(id, provider, provider_sub UNIQUE, email, name,
+  avatar_url, created_at, last_login_at)` + `sessions(token_hash=sha256,
+  user_id, expires_at, absolute_expires_at)`; `rounds.user_id NOT NULL`.
+- Opaque sessions in PG (cookie `mp_session`, `HttpOnly; SameSite=Lax`,
+  `Secure` in prod), TTL 7d / sliding 1d / absolute 30d; janitor also
+  sweeps expired sessions. New layers: `domain/user.go`,
+  `service/auth_service.go` (+ `UserStore`/`SessionStore` ports),
+  `infra/postgres/{user_pg,session_pg}.go`, `infra/oauth/{google,github}.go`,
+  `api/auth.go` (`RequireSession`, login/callback/me/logout, per-IP limit).
+- `POST /api/rounds*` require session (401); foreign/checked/expired id → 404.
 
 ## 1. Goals / constraints
 

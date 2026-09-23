@@ -70,7 +70,7 @@ func (g *fakeIDs) NewID() string {
 
 func TestCreateRound_OK(t *testing.T) {
 	svc := service.New(newFakeStore(), &fakeRand{vals: []int{7, 42, 3, 18, 0}}, &fakeIDs{ids: []string{"id-1"}}, domain.DefaultLimits())
-	r, err := svc.CreateRound(domain.TypeNumbers, 5, 10)
+	r, err := svc.CreateRound("user-1", domain.TypeNumbers, 5, 10)
 	if err != nil {
 		t.Fatalf("CreateRound: %v", err)
 	}
@@ -81,7 +81,7 @@ func TestCreateRound_OK(t *testing.T) {
 
 func TestCreateRound_Validation(t *testing.T) {
 	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, domain.DefaultLimits())
-	if _, err := svc.CreateRound(domain.TypeNumbers, 2, 200); !errors.Is(err, service.ErrValidation) {
+	if _, err := svc.CreateRound("user-1", domain.TypeNumbers, 2, 200); !errors.Is(err, service.ErrValidation) {
 		t.Errorf("want ErrValidation, got %v", err)
 	}
 }
@@ -89,13 +89,13 @@ func TestCreateRound_Validation(t *testing.T) {
 func TestCheckRound_SuccessAndDiff(t *testing.T) {
 	store := newFakeStore()
 	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r1"}}, domain.DefaultLimits())
-	r, _ := svc.CreateRound(domain.TypeColors, 3, 10)
+	r, _ := svc.CreateRound("user-1", domain.TypeColors, 3, 10)
 	stored, _ := store.Get(r.ID)
 	stored.Expected = []string{"red", "blue", "green"}
 	stored.Length = 3
 	store.rounds[r.ID] = stored
 
-	res, err := svc.CheckRound(r.ID, []string{"red", "green", "green"})
+	res, err := svc.CheckRound("user-1", r.ID, []string{"red", "green", "green"})
 	if err != nil {
 		t.Fatalf("CheckRound: %v", err)
 	}
@@ -106,14 +106,14 @@ func TestCheckRound_SuccessAndDiff(t *testing.T) {
 		t.Errorf("want diff [false true false], got %v", res.Diff)
 	}
 
-	if _, err := svc.CheckRound(r.ID, []string{"red", "blue", "green"}); !errors.Is(err, service.ErrNotFound) {
+	if _, err := svc.CheckRound("user-1", r.ID, []string{"red", "blue", "green"}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("double check: want ErrNotFound, got %v", err)
 	}
 }
 
 func TestCheckRound_NotFound(t *testing.T) {
 	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, domain.DefaultLimits())
-	if _, err := svc.CheckRound("missing", []string{"1", "2", "3"}); !errors.Is(err, service.ErrNotFound) {
+	if _, err := svc.CheckRound("user-1", "missing", []string{"1", "2", "3"}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("want ErrNotFound, got %v", err)
 	}
 }
@@ -121,8 +121,24 @@ func TestCheckRound_NotFound(t *testing.T) {
 func TestCheckRound_LengthMismatch(t *testing.T) {
 	store := newFakeStore()
 	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r2"}}, domain.DefaultLimits())
-	r, _ := svc.CreateRound(domain.TypeNumbers, 3, 10)
-	if _, err := svc.CheckRound(r.ID, []string{"1", "2"}); !errors.Is(err, service.ErrValidation) {
+	r, _ := svc.CreateRound("user-1", domain.TypeNumbers, 3, 10)
+	if _, err := svc.CheckRound("user-1", r.ID, []string{"1", "2"}); !errors.Is(err, service.ErrValidation) {
 		t.Errorf("want ErrValidation, got %v", err)
+	}
+}
+
+func TestCheckRound_ForeignOwner404(t *testing.T) {
+	store := newFakeStore()
+	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r3"}}, domain.DefaultLimits())
+	r, _ := svc.CreateRound("user-1", domain.TypeNumbers, 3, 10)
+	if _, err := svc.CheckRound("user-2", r.ID, r.Expected); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("foreign owner: want ErrNotFound, got %v", err)
+	}
+}
+
+func TestCreateRound_NoUser404(t *testing.T) {
+	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, domain.DefaultLimits())
+	if _, err := svc.CreateRound("", domain.TypeNumbers, 5, 10); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("empty user: want ErrNotFound, got %v", err)
 	}
 }

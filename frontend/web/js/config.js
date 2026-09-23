@@ -45,6 +45,7 @@
       MP.SUITS = cached.cardSuits;
       MP.NUM_DIGITS = cached.numbersMaxDigits;
       MP.LIMITS = cached;
+      MP.AUTH_PROVIDERS = Array.isArray(raw.authProviders) ? raw.authProviders : [];
     } catch (e) {
       failed = true;
       cached = null;

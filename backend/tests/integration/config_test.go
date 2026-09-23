@@ -60,7 +60,8 @@ func TestCustomLimitsEndToEnd(t *testing.T) {
 		NumbersDomain:  10,
 		Palette:        []string{"pink", "cyan"},
 	}.Sanitized()
-	mux := newMuxWithLimits(&fakeRand{values: []int{1}}, &fakeIDs{ids: []string{"c1"}}, limits)
+	setup := newAuthedSetupLimits(&fakeRand{values: []int{1}}, &fakeIDs{ids: []string{"u1"}}, limits)
+	mux := setup.mux
 
 	rec := doRequest(mux, "GET", "/api/config", "")
 	var cfg struct {
@@ -72,14 +73,14 @@ func TestCustomLimitsEndToEnd(t *testing.T) {
 		t.Fatalf("config must reflect custom limits, got %s", rec.Body.String())
 	}
 
-	rec = doRequest(mux, "POST", "/api/rounds", `{"type":"numbers","length":5,"memorize_sec":10}`)
+	rec = authed(mux, setup, "POST", "/api/rounds", `{"type":"numbers","length":5,"memorize_sec":10}`)
 	var errBody map[string]string
 	_ = json.Unmarshal(rec.Body.Bytes(), &errBody)
 	if rec.Code != 400 || errBody["error"] != "length must be 2..4" {
 		t.Errorf("want 400 'length must be 2..4', got %d %q", rec.Code, errBody["error"])
 	}
 
-	rec = doRequest(mux, "POST", "/api/rounds", `{"type":"colors","length":2,"memorize_sec":10}`)
+	rec = authed(mux, setup, "POST", "/api/rounds", `{"type":"colors","length":2,"memorize_sec":10}`)
 	if rec.Code != 201 {
 		t.Fatalf("custom palette create: want 201 got %d (%s)", rec.Code, rec.Body.String())
 	}

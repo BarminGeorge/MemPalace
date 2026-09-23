@@ -1,7 +1,7 @@
 ---
 name: mempalace-mvp
 type: feature
-status: approved
+status: shipped (superseded by mempalace-auth 2026-09-23)
 schema_version: 1
 ---
 

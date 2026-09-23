@@ -8,15 +8,23 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"mempalace/internal/domain"
+	"mempalace/internal/infra/oauth"
 	"mempalace/internal/service"
 )
 
-func NewMux(svc *service.Service, checkHealth func() bool, webDir string, limits domain.Limits) http.Handler {
+// NewMux wires JSON API + static. Auth routes are public; rounds require
+// RequireSession (Q10). providers may be nil in tests without OAuth.
+func NewMux(svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, authCfg AuthConfig, sessionTTL time.Duration, checkHealth func() bool, webDir string, limits domain.Limits, authProviders []string) http.Handler {
 	engine := gin.New()
 	engine.Use(gin.Recovery(), requestLogger())
-	engine.POST("/api/rounds", handleCreate(svc, limits))
-	engine.POST("/api/rounds/:id/check", handleCheck(svc))
-	engine.GET("/api/config", handleConfig(limits))
+	limiter := newRateLimit()
+	engine.GET("/api/auth/login/:provider", rateLimited(limiter), handleLogin(providers))
+	engine.GET("/api/auth/callback/:provider", rateLimited(limiter), handleCallback(authSvc, providers, authCfg, sessionTTL))
+	engine.GET("/api/auth/me", RequireSession(authSvc), handleMe())
+	engine.POST("/api/auth/logout", RequireSession(authSvc), handleLogout(authSvc, authCfg))
+	engine.POST("/api/rounds", RequireSession(authSvc), handleCreate(svc, limits))
+	engine.POST("/api/rounds/:id/check", RequireSession(authSvc), handleCheck(svc))
+	engine.GET("/api/config", handleConfig(limits, authProviders))
 	engine.GET("/healthz", handleHealth(checkHealth))
 	engine.GET("/", serveRoot(webDir))
 	engine.NoRoute(serveStatic(webDir))

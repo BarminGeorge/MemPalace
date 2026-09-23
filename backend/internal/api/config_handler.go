@@ -12,7 +12,10 @@ import (
 // palette and deck. The frontend builds its sliders and inputs from this,
 // so backend validation and UI can never disagree. Single source of truth:
 // environment variables, changeable without recompiling.
-func handleConfig(limits domain.Limits) gin.HandlerFunc {
+func handleConfig(limits domain.Limits, authProviders []string) gin.HandlerFunc {
+	if authProviders == nil {
+		authProviders = []string{}
+	}
 	payload := gin.H{
 		"minLength":          limits.MinLength,
 		"maxLength":          limits.MaxLength,
@@ -26,6 +29,7 @@ func handleConfig(limits domain.Limits) gin.HandlerFunc {
 		"palette":            limits.Palette,
 		"cardRanks":          limits.CardRanks,
 		"cardSuits":          limits.CardSuits,
+		"authProviders":      authProviders,
 	}
 	return func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")

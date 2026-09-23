@@ -25,7 +25,12 @@ func StartJanitor(ctx context.Context, pool *pgxpool.Pool, ttl, interval time.Du
 					logger.Error("janitor cleanup failed", "err", err)
 					continue
 				}
-				logger.Info("janitor cleanup", "deleted", result.RowsAffected())
+				sessResult, err := pool.Exec(ctx, `DELETE FROM sessions WHERE expires_at < now() OR absolute_expires_at < now()`)
+				if err != nil {
+					logger.Error("janitor sessions cleanup failed", "err", err)
+					continue
+				}
+				logger.Info("janitor cleanup", "deleted", result.RowsAffected(), "sessions", sessResult.RowsAffected())
 			}
 		}
 	}()

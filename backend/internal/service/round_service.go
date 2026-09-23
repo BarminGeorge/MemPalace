@@ -31,7 +31,10 @@ func New(store RoundStore, rand domain.Rand, idGen IDGen, limits domain.Limits) 
 	return &Service{store: store, rand: rand, idGen: idGen, now: time.Now, limits: limits.Sanitized()}
 }
 
-func (s *Service) CreateRound(typ domain.Type, length, memSec int) (domain.Round, error) {
+func (s *Service) CreateRound(userID string, typ domain.Type, length, memSec int) (domain.Round, error) {
+	if userID == "" {
+		return domain.Round{}, ErrNotFound
+	}
 	if err := s.limits.ValidateRoundParams(typ, length, memSec); err != nil {
 		return domain.Round{}, errors.Join(ErrValidation, err)
 	}
@@ -41,6 +44,7 @@ func (s *Service) CreateRound(typ domain.Type, length, memSec int) (domain.Round
 	}
 	round := domain.Round{
 		ID:          s.idGen.NewID(),
+		UserID:      userID,
 		Type:        typ,
 		Length:      length,
 		MemorizeSec: memSec,
@@ -53,9 +57,12 @@ func (s *Service) CreateRound(typ domain.Type, length, memSec int) (domain.Round
 	return round, nil
 }
 
-func (s *Service) CheckRound(id string, answer []string) (CheckResult, error) {
+func (s *Service) CheckRound(userID, id string, answer []string) (CheckResult, error) {
 	round, err := s.store.Get(id)
 	if err != nil {
+		return CheckResult{}, ErrNotFound
+	}
+	if userID == "" || round.UserID != userID {
 		return CheckResult{}, ErrNotFound
 	}
 	if round.Checked() {

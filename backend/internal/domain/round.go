@@ -4,6 +4,7 @@ import "time"
 
 type Round struct {
 	ID          string
+	UserID      string
 	Type        Type
 	Length      int
 	MemorizeSec int

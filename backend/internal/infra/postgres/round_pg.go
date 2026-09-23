@@ -26,9 +26,9 @@ func (repo *RoundRepo) Save(round domain.Round) error {
 		return err
 	}
 	_, err = repo.pool.Exec(context.Background(),
-		`INSERT INTO rounds (id, type, length, memorize_sec, expected, created_at)
-		 VALUES ($1,$2,$3,$4,$5,$6)`,
-		round.ID, string(round.Type), round.Length, round.MemorizeSec, string(expected), round.CreatedAt)
+		`INSERT INTO rounds (id, user_id, type, length, memorize_sec, expected, created_at)
+		 VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+		round.ID, round.UserID, string(round.Type), round.Length, round.MemorizeSec, string(expected), round.CreatedAt)
 	return err
 }
 
@@ -39,9 +39,9 @@ func (repo *RoundRepo) Get(id string) (domain.Round, error) {
 	var createdAt time.Time
 	var checkedAt *time.Time
 	err := repo.pool.QueryRow(context.Background(),
-		`SELECT id, type, length, memorize_sec, expected, created_at, checked_at
+		`SELECT id, user_id, type, length, memorize_sec, expected, created_at, checked_at
 		 FROM rounds WHERE id = $1`, id).Scan(
-		&round.ID, &typeName, &round.Length, &round.MemorizeSec, &expectedRaw, &createdAt, &checkedAt)
+		&round.ID, &round.UserID, &typeName, &round.Length, &round.MemorizeSec, &expectedRaw, &createdAt, &checkedAt)
 	if err != nil {
 		return domain.Round{}, service.ErrNotFound
 	}

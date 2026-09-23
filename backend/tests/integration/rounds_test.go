@@ -12,6 +12,10 @@ import (
 )
 
 func doRequest(mux http.Handler, method, path, body string) *httptest.ResponseRecorder {
+	return doCookieRequest(mux, method, path, body, nil)
+}
+
+func doCookieRequest(mux http.Handler, method, path, body string, cookies []*http.Cookie) *httptest.ResponseRecorder {
 	var reader *bytes.Reader
 	if body == "" {
 		reader = bytes.NewReader(nil)
@@ -19,14 +23,21 @@ func doRequest(mux http.Handler, method, path, body string) *httptest.ResponseRe
 		reader = bytes.NewReader([]byte(body))
 	}
 	req := httptest.NewRequest(method, path, reader)
+	for _, ck := range cookies {
+		req.AddCookie(ck)
+	}
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
 	return rec
 }
 
+func authed(mux http.Handler, setup *testSetup, method, path, body string) *httptest.ResponseRecorder {
+	return doCookieRequest(mux, method, path, body, []*http.Cookie{setup.cookie})
+}
+
 func TestHealthz(t *testing.T) {
-	mux := newMuxWith(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"test-id-1"}})
-	rec := doRequest(mux, "GET", "/healthz", "")
+	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1", "test-id-1"}})
+	rec := doRequest(setup.mux, "GET", "/healthz", "")
 	if rec.Code != 200 {
 		t.Fatalf("healthz: want 200 got %d", rec.Code)
 	}
@@ -36,8 +47,18 @@ func TestHealthz(t *testing.T) {
 	}
 }
 
+func TestRoundsRequireAuth(t *testing.T) {
+	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1"}})
+	if rec := doRequest(setup.mux, "POST", "/api/rounds", `{"type":"numbers","length":5,"memorize_sec":10}`); rec.Code != 401 {
+		t.Errorf("create without session: want 401 got %d", rec.Code)
+	}
+	if rec := doRequest(setup.mux, "GET", "/api/auth/me", ""); rec.Code != 401 {
+		t.Errorf("me without session: want 401 got %d", rec.Code)
+	}
+}
+
 func TestCreateRoundValidation400(t *testing.T) {
-	mux := newMuxWith(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"test-id-1"}})
+	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1", "test-id-1"}})
 	for _, tc := range []struct {
 		name string
 		body string
@@ -50,7 +71,7 @@ func TestCreateRoundValidation400(t *testing.T) {
 		{"unknown field", `{"type":"numbers","length":5,"memorize_sec":10,"level":3}`, "invalid JSON body"},
 		{"broken json", `{"type":`, "invalid JSON body"},
 	} {
-		rec := doRequest(mux, "POST", "/api/rounds", tc.body)
+		rec := authed(setup.mux, setup, "POST", "/api/rounds", tc.body)
 		if rec.Code != 400 {
 			t.Errorf("%s: want 400 got %d (%s)", tc.name, rec.Code, rec.Body.String())
 			continue
@@ -64,9 +85,9 @@ func TestCreateRoundValidation400(t *testing.T) {
 }
 
 func TestCreateAndCheckStrictDiff(t *testing.T) {
-	mux := newMuxWith(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"round-1"}})
+	setup := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"u1", "round-1"}})
 
-	rec := doRequest(mux, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)
+	rec := authed(setup.mux, setup, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)
 	if rec.Code != 201 {
 		t.Fatalf("create: want 201 got %d (%s)", rec.Code, rec.Body.String())
 	}
@@ -87,7 +108,7 @@ func TestCreateAndCheckStrictDiff(t *testing.T) {
 	checkBody, _ := json.Marshal(map[string]any{
 		"answer": []string{created.Display[0], wrong, created.Display[2]},
 	})
-	checkRec := doRequest(mux, "POST", "/api/rounds/round-1/check", string(checkBody))
+	checkRec := authed(setup.mux, setup, "POST", "/api/rounds/round-1/check", string(checkBody))
 	if checkRec.Code != 200 {
 		t.Fatalf("check: want 200 got %d (%s)", checkRec.Code, checkRec.Body.String())
 	}
@@ -103,15 +124,15 @@ func TestCreateAndCheckStrictDiff(t *testing.T) {
 		t.Errorf("want diff[1]=true, got %v", checked.Diff)
 	}
 
-	retryRec := doRequest(mux, "POST", "/api/rounds/round-1/check", string(checkBody))
+	retryRec := authed(setup.mux, setup, "POST", "/api/rounds/round-1/check", string(checkBody))
 	if retryRec.Code != 404 {
 		t.Fatalf("double check: want 404 got %d (%s)", retryRec.Code, retryRec.Body.String())
 	}
 }
 
 func TestCheckValidation400(t *testing.T) {
-	mux := newMuxWith(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"round-1", "round-2"}})
-	_ = doRequest(mux, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)
+	setup := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"u1", "round-1", "round-2"}})
+	_ = authed(setup.mux, setup, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)
 	for _, tc := range []struct {
 		name string
 		body string
@@ -122,7 +143,7 @@ func TestCheckValidation400(t *testing.T) {
 		{"answer wrong type", `{"answer":"red"}`, "invalid JSON body"},
 		{"unknown field", `{"answer":["red","blue","green"],"extra":1}`, "invalid JSON body"},
 	} {
-		rec := doRequest(mux, "POST", "/api/rounds/round-1/check", tc.body)
+		rec := authed(setup.mux, setup, "POST", "/api/rounds/round-1/check", tc.body)
 		if rec.Code != 400 {
 			t.Errorf("%s: want 400 got %d (%s)", tc.name, rec.Code, rec.Body.String())
 			continue
@@ -132,5 +153,21 @@ func TestCheckValidation400(t *testing.T) {
 		if !strings.Contains(body["error"], tc.want) {
 			t.Errorf("%s: want error containing %q got %q", tc.name, tc.want, body["error"])
 		}
+	}
+}
+
+func TestCheckForeignRound404(t *testing.T) {
+	a := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"ua", "sa", "shared-round"}})
+	b := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"ub", "sb"}})
+	// NOTE: separate stores — round from A unknown to B must 404 as well.
+	rec := authed(a.mux, a, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)
+	var created struct {
+		ID      string   `json:"id"`
+		Display []string `json:"display"`
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &created)
+	checkBody, _ := json.Marshal(map[string]any{"answer": created.Display})
+	if rec := authed(b.mux, b, "POST", "/api/rounds/"+created.ID+"/check", string(checkBody)); rec.Code != 404 {
+		t.Errorf("foreign check: want 404 got %d (%s)", rec.Code, rec.Body.String())
 	}
 }

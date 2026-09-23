@@ -11,7 +11,7 @@ import (
 
 func serveRoot(webDir string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		servePage(c, filepath.Join(resolveDir(webDir), "setup.html"))
+		servePage(c, filepath.Join(resolveDir(webDir), "login.html"))
 	}
 }
 

@@ -28,6 +28,18 @@ type Config struct {
 
 	Limits domain.Limits
 
+	// Auth (mempalace-auth). Empty client IDs disable the provider (Q12).
+	GoogleClientID     string
+	GoogleClientSecret string
+	GitHubClientID     string
+	GitHubClientSecret string
+	OAuthBaseURL       string
+	SessionSecret      string
+	Env                string
+	SessionTTL         time.Duration
+	SessionSliding     time.Duration
+	SessionAbsolute    time.Duration
+
 	// Source is the config file that was applied, or "(built-in defaults)".
 	Source string
 }
@@ -71,6 +83,10 @@ func Load() Config {
 		WriteTimeout:    10 * time.Second,
 		Limits:          domain.DefaultLimits(),
 		Source:          "(built-in defaults)",
+		SessionTTL:      7 * 24 * time.Hour,
+		SessionSliding:  24 * time.Hour,
+		SessionAbsolute: 30 * 24 * time.Hour,
+		Env:             "prod",
 	}
 	if path := resolveConfigPath(); path != "" {
 		fc, err := readConfigFile(path)
@@ -221,6 +237,29 @@ func applyEnv(cfg *Config) {
 	lim.Palette = envList("PALETTE", lim.Palette)
 	lim.CardRanks = envList("CARD_RANKS", lim.CardRanks)
 	lim.CardSuits = envList("CARD_SUITS", lim.CardSuits)
+
+	cfg.GoogleClientID = env("GOOGLE_CLIENT_ID", cfg.GoogleClientID)
+	cfg.GoogleClientSecret = env("GOOGLE_CLIENT_SECRET", cfg.GoogleClientSecret)
+	cfg.GitHubClientID = env("GITHUB_CLIENT_ID", cfg.GitHubClientID)
+	cfg.GitHubClientSecret = env("GITHUB_CLIENT_SECRET", cfg.GitHubClientSecret)
+	cfg.OAuthBaseURL = env("OAUTH_BASE_URL", cfg.OAuthBaseURL)
+	cfg.SessionSecret = env("SESSION_SECRET", cfg.SessionSecret)
+	cfg.Env = env("ENV", cfg.Env)
+	cfg.SessionTTL = envDuration("SESSION_TTL", cfg.SessionTTL)
+	cfg.SessionSliding = envDuration("SESSION_SLIDING", cfg.SessionSliding)
+	cfg.SessionAbsolute = envDuration("SESSION_ABSOLUTE", cfg.SessionAbsolute)
+}
+
+// AuthProviders returns enabled provider names for GET /api/config.
+func (c Config) AuthProviders() []string {
+	var out []string
+	if c.GoogleClientID != "" && c.GoogleClientSecret != "" {
+		out = append(out, "google")
+	}
+	if c.GitHubClientID != "" && c.GitHubClientSecret != "" {
+		out = append(out, "github")
+	}
+	return out
 }
 
 // lookup returns the trimmed value and whether it is set and non-blank.

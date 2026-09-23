@@ -36,5 +36,12 @@
   "34": "Context",
   "35": "Limits",
   "36": "HandlerFunc",
-  "37": "Limits"
+  "37": "Limits",
+  "38": "Design: mempalace-auth",
+  "39": "NewAuth",
+  "40": "SessionRepo",
+  "41": "Feature: mempalace-auth — OIDC-вход (Google + GitHub), сессии, конец анонимки",
+  "42": "Spec: auth",
+  "43": "login.js",
+  "44": "tasks.md"
 }

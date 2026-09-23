@@ -16,7 +16,7 @@ func handleCreate(svc *service.Service, limits domain.Limits) gin.HandlerFunc {
 			writeErr(c, http.StatusBadRequest, err.Error())
 			return
 		}
-		round, err := svc.CreateRound(domain.Type(req.Type), req.Length, req.MemorizeSec)
+		round, err := svc.CreateRound(currentUser(c).ID, domain.Type(req.Type), req.Length, req.MemorizeSec)
 		if err != nil {
 			writeServiceErr(c, err)
 			return
@@ -43,7 +43,7 @@ func handleCheck(svc *service.Service) gin.HandlerFunc {
 			writeErr(c, http.StatusBadRequest, err.Error())
 			return
 		}
-		result, err := svc.CheckRound(id, req.Answer)
+		result, err := svc.CheckRound(currentUser(c).ID, id, req.Answer)
 		if err != nil {
 			writeServiceErr(c, err)
 			return
