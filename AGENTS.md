@@ -37,28 +37,34 @@ the plan violates the layers or the spec.
 
 ## Commands
 
+Go module root is `backend/` (module `mempalace`, imports unchanged).
+`go -C backend` runs a command as if from `backend/`.
+
 ```bash
-go build ./...                    # build all packages
-go vet ./...                      # static checks (run before commit)
-go test ./tests/unit/...          # fast: domain table-tests, service with fake store, infra config
-go test ./tests/integration/...   # api via httptest (400/404, static pages, config)
-go test ./...                     # everything
-docker compose up --build         # full stack: app :8080 + postgres:16-alpine (waits for pg healthy)
-go run ./cmd/server               # local run (needs DATABASE_URL or falls back to in-memory/memory store; see infra/config.go)
+go -C backend build ./...          # build all packages
+go -C backend vet ./...            # static checks (run before commit)
+go -C backend test ./tests/unit/...          # fast: domain table-tests, service with fake store, infra config
+go -C backend test ./tests/integration/...   # api via httptest (400/404, static pages, config)
+go -C backend test ./...                     # everything
+docker compose -f deploy/docker-compose.yml up --build  # full stack: app :8080 + postgres:16-alpine (waits for pg healthy)
+cd backend && go run ./cmd/server  # local run (needs DATABASE_URL or falls back to in-memory store; see infra/config.go)
 ```
 
-Single binary entrypoint: `cmd/server/main.go` (wiring only — config, db pool, repos, services, router, static).
-Docker image excludes `tests/`. Health: `GET /healthz` (DB ping). API: `POST /api/rounds`, `POST /api/rounds/{id}/check`, `GET /api/config`.
+Single binary entrypoint: `backend/cmd/server/main.go` (wiring only — config, db pool, repos, services, router, static).
+Docker image excludes `backend/tests/`. Health: `GET /healthz` (DB ping). API: `POST /api/rounds`, `POST /api/rounds/{id}/check`, `GET /api/config`.
 
 ## Layout
 
-- `cmd/server/main.go` — wiring only, no logic.
-- `internal/domain/` — pure Go, stdlib only. `round.go`, `exercise.go` (Type enum + Length 3..15 + MemorizeSec 3..120 validation), `generator.go` (numbers 0..99 repeats ok, colors palette[6] repeats ok, cards 52 unique; `Diff`), `limits.go`.
-- `internal/service/` — use-cases `CreateRound` / `CheckRound`, expiry policy, errors `ErrNotFound`/`ErrValidation`. Defines ports in `ports.go` (`RoundStore{Save, Get, MarkChecked}`, `IDGen`, `Rand`).
-- `internal/infra/` — adapters only: `postgres/round_pg.go` (pgx), `rand_crypto.go`, `config.go`, `janitor.go` (TTL cleanup goroutine, every 5m: `DELETE FROM rounds WHERE created_at < now() - INTERVAL '1 hour'`), `memory.go`.
-- `internal/api/` — HTTP edge (gin), no business logic: `router.go`, `handlers.go`, `dto.go` (binding validation), `response.go` (400/404/500 mapping), `static.go`, `config_handler.go`.
-- `web/` — markup-only multi-page UI: `setup.html` → `memorize.html` → `recall.html` → `result.html`; `js/core.js`, `storage.js` (one-time sessionStorage handoff), `net.js`, `deck.js`, `ui.js`, `config.js`, `pages/`; `styles.css` + `css/`.
-- `migrations/0001_rounds.sql` — applied. `0002_users_attempts_placeholder.sql` — v2 placeholder, comment only, do NOT apply.
+- `backend/` — Go module: `cmd/server/main.go` (wiring only, no logic),
+  `internal/domain/` (pure Go, stdlib only: `round.go`, `exercise.go` Type enum + Length 3..15 + MemorizeSec 3..120 validation, `generator.go` numbers 0..99 repeats ok / colors palette[6] repeats ok / cards 52 unique + `Diff`, `limits.go`),
+  `internal/service/` (use-cases `CreateRound` / `CheckRound`, expiry policy, errors `ErrNotFound`/`ErrValidation`; ports in `ports.go`: `RoundStore{Save, Get, MarkChecked}`, `IDGen`, `Rand`),
+  `internal/infra/` (adapters only: `postgres/round_pg.go` pgx, `rand_crypto.go`, `config.go`, `janitor.go` TTL cleanup every 5m, `memory.go`),
+  `internal/api/` (HTTP edge, gin, no business logic: `router.go`, `handlers.go`, `dto.go`, `response.go`, `static.go`, `config_handler.go`),
+  `backend/tests/` (`unit`: domain table-tests, service with fake store; `integration`: httptest),
+  `backend/migrations/0001_rounds.sql` (applied; `0002_*` is a v2 placeholder, comment only, do NOT apply),
+  `backend/appsettings.json` (runtime config; `webDir` is `../frontend/web` for local dev from `backend/`, docker overrides via `WEB_DIR=web`).
+- `frontend/web/` — markup-only multi-page UI: `setup.html` → `memorize.html` → `recall.html` → `result.html`; `js/core.js`, `storage.js` (one-time sessionStorage handoff), `net.js`, `deck.js`, `ui.js`, `config.js`, `pages/`; `styles.css` + `css/`.
+- `deploy/` — `Dockerfile` + `docker-compose.yml` (build context is the repo root; `.dockerignore` stays at root — Docker reads it from the context root).
 - `openspec/changes/mempalace-mvp/` — approved spec (proposal, design, specs/, tasks). `docs/architecture.md` — normative architecture.
 
 ## Dependency rules (enforced by review)

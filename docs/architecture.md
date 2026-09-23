@@ -16,7 +16,7 @@ Explicitly NOT modular monolith: no per-type modules, no internal boundaries bet
 
 ```
 [ Mobile browser ] --HTTPS/JSON--> [ Go :8080 ] --SQL--> [ PostgreSQL 16 ]
-  web/ (SPA)                        cmd/server (1 binary)
+  frontend/web/ (SPA)             backend/cmd/server (1 binary)
                                     ├─ static files
                                     ├─ POST /api/rounds
                                     ├─ POST /api/rounds/{id}/check
@@ -29,52 +29,59 @@ Single deployable. No background jobs except in-process TTL janitor (1 goroutine
 ## 3. Code layout
 
 ```
-.
-├── cmd/server/main.go            # wiring only: config, db pool, repos, services, router, static
+backend/                         # Go module (module mempalace)
+├── cmd/server/main.go           # wiring only: config, db pool, repos, services, router, static
 ├── internal/
-│   ├── domain/                   # pure Go, no imports from service/infra/api
-│   │   ├── round.go              # Round{ID, Type, Length, MemorizeSec, Expected, CreatedAt, CheckedAt}
-│   │   ├── exercise.go           # Type enum + Length(3..15) + MemorizeSec(3..120) validation
-│   │   └── generator.go          # pure rules: numbers 0..99 repeats ok,
+│   ├── domain/                  # pure Go, no imports from service/infra/api
+│   │   ├── round.go             # Round{ID, Type, Length, MemorizeSec, Expected, CreatedAt, CheckedAt}
+│   │   ├── exercise.go          # Type enum + Length(3..15) + MemorizeSec(3..120) validation
+│   │   └── generator.go         # pure rules: numbers 0..99 repeats ok,
 │   │                             #          colors palette[6] repeats ok,
 │   │                             #          cards 52 unique; Diff(expected, actual) []bool
-│   ├── service/                  # application logic, defines ports
-│   │   ├── round_service.go      # CreateRound(type,length,memSec) / CheckRound(id, answer)
-│   │   └── ports.go              # RoundStore{Save, Get, MarkChecked}, IDGen, Rand interfaces
-│   ├── infra/                    # adapters
-│   │   ├── postgres/round_pg.go  # implements RoundStore (pgx/stdlib)
-│   │   ├── rand_crypto.go        # implements Rand via crypto/rand
-│   │   ├── config.go             # env: PORT, DATABASE_URL, TTL, timeouts, game rules
-│   │   └── janitor.go            # TTL cleanup loop
-│   └── api/                      # HTTP edge, no business logic (gin)
-│       ├── router.go             # gin engine, routes, static mount
-│       ├── handlers.go           # thin handlers: DTO → service → JSON
-│       ├── dto.go                # request structs + binding validation
-│       ├── response.go           # JSON/error mapping (400/404/500)
-│       └── static.go             # serves web/
-├── web/                          # UI layer (no build step, multi-page, markup-only HTML)
-│   ├── setup.html              # step 1: tabs + sliders + Start (hands settings on)
-│   ├── memorize.html           # step 2: creates round, countdown, I'm ready
-│   ├── recall.html             # step 3: per-type inputs + Check
-│   ├── result.html             # step 4: Success/Try again + diff + Next/Settings/Exit
-│   ├── js/
-│   │   ├── core.js             # MP namespace, $, bfcache guard, navigation
-│   │   ├── storage.js          # one-time sessionStorage handoff (save/take/clear)
-│   │   ├── net.js              # postJSON fetch wrapper
-│   │   ├── deck.js             # palette, card codes, fullDeck
-│   │   ├── ui.js               # chip renderer, fmtTime (m:ss)
-│   │   ├── config.js           # GET /api/config -> live ranges/palette/deck
-│   │   └── pages/              # one module per page (setup, memorize, result)
-│   │       ├── recall.js           # recall orchestration (mount builder + submit)
-│   │       ├── recall-numbers.js   # numeric inputs builder
-│   │       ├── recall-colors.js    # palette slots builder
-│   │       └── recall-cards.js     # deck pool/slots builder
-│   ├── styles.css              # @import bundle for the /styles.css URL
-│   └── css/                    # base, steps, controls, board
+│   ├── service/                 # application logic, defines ports
+│   │   ├── round_service.go     # CreateRound(type,length,memSec) / CheckRound(id, answer)
+│   │   └── ports.go             # RoundStore{Save, Get, MarkChecked}, IDGen, Rand interfaces
+│   ├── infra/                   # adapters
+│   │   ├── postgres/round_pg.go # implements RoundStore (pgx/stdlib)
+│   │   ├── rand_crypto.go       # implements Rand via crypto/rand
+│   │   ├── config.go            # env: PORT, DATABASE_URL, TTL, timeouts, game rules
+│   │   └── janitor.go           # TTL cleanup loop
+│   └── api/                     # HTTP edge, no business logic (gin)
+│       ├── router.go            # gin engine, routes, static mount
+│       ├── handlers.go          # thin handlers: DTO → service → JSON
+│       ├── dto.go               # request structs + binding validation
+│       ├── response.go          # JSON/error mapping (400/404/500)
+│       └── static.go            # serves frontend/web/
+├── tests/                       # excluded from the Docker image
+│   ├── unit/                    # domain table-tests, service with fake store
+│   └── integration/             # api httptest (400/404, static pages)
 ├── migrations/
 │   ├── 0001_rounds.sql
 │   └── 0002_users_attempts_placeholder.sql  # v2, NOT applied (comment only)
-└── docs/architecture.md          # this file
+└── appsettings.json             # runtime config (webDir ../frontend/web for local dev)
+frontend/web/                    # UI layer (no build step, multi-page, markup-only HTML)
+│   ├── setup.html             # step 1: tabs + sliders + Start (hands settings on)
+│   ├── memorize.html          # step 2: creates round, countdown, I'm ready
+│   ├── recall.html            # step 3: per-type inputs + Check
+│   ├── result.html            # step 4: Success/Try again + diff + Next/Settings/Exit
+│   ├── js/
+│   │   ├── core.js            # MP namespace, $, bfcache guard, navigation
+│   │   ├── storage.js         # one-time sessionStorage handoff (save/take/clear)
+│   │   ├── net.js             # postJSON fetch wrapper
+│   │   ├── deck.js            # palette, card codes, fullDeck
+│   │   ├── ui.js              # chip renderer, fmtTime (m:ss)
+│   │   ├── config.js          # GET /api/config -> live ranges/palette/deck
+│   │   └── pages/             # one module per page (setup, memorize, result)
+│   │       ├── recall.js          # recall orchestration (mount builder + submit)
+│   │       ├── recall-numbers.js  # numeric inputs builder
+│   │       ├── recall-colors.js   # palette slots builder
+│   │       └── recall-cards.js    # deck pool/slots builder
+│   ├── styles.css             # @import bundle for the /styles.css URL
+│   └── css/                   # base, steps, controls, board
+deploy/
+├── Dockerfile                   # build context is the repo root
+└── docker-compose.yml           # mounts ../backend/appsettings.json live
+docs/architecture.md             # this file
 ```
 
 ## 4. Layer responsibilities
@@ -152,7 +159,7 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
 
 ## 8. Config / ops
 
-- Config source is `appsettings.json` (copied into the Docker image,
+- Config source is `backend/appsettings.json` (copied into the Docker image,
   live-mounted in compose). `APPSETTINGS` points at another file;
   without any file the built-in defaults apply (`Source` is logged at startup).
 - Precedence: built-in defaults < `appsettings.json` < env vars (see
@@ -168,8 +175,8 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
   validation and UI can never disagree.
 - `GET /healthz` checks DB ping.
 - Logging: stdlib `log/slog`, one line per request (method, path, ms, status).
-- Tests live in `tests/` (excluded from the Docker image): `tests/unit`
-  (`domain` table-tests, `service` with fake store) and `tests/integration`
+- Tests live in `backend/tests/` (excluded from the Docker image): `unit`
+  (`domain` table-tests, `service` with fake store) and `integration`
   (`api` httptest for 400/404, static pages); no e2e in MVP.
 
 ## 9. What we deliberately DON'T do (to stay layered, not modular)

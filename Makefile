@@ -1,24 +1,24 @@
 .PHONY: build vet test test-unit test-integration run up down
 
 build:
-	go build ./...
+	cd backend && go build ./...
 
 vet:
-	go vet ./...
+	cd backend && go vet ./...
 
 test: test-unit test-integration
 
 test-unit:
-	go test ./tests/unit/...
+	cd backend && go test ./tests/unit/...
 
 test-integration:
-	go test ./tests/integration/...
+	cd backend && go test ./tests/integration/...
 
 run:
-	go run ./cmd/server
+	cd backend && go run ./cmd/server
 
 up:
-	docker compose up --build
+	docker compose -f deploy/docker-compose.yml up --build
 
 down:
-	docker compose down
+	docker compose -f deploy/docker-compose.yml down

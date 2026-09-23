@@ -44,5 +44,5 @@ func newMuxWith(rand *fakeRand, ids *fakeIDs) http.Handler {
 
 func newMuxWithLimits(rand *fakeRand, ids *fakeIDs, limits domain.Limits) http.Handler {
 	store := infra.NewMemoryStore(time.Hour)
-	return api.NewMux(service.New(store, rand, ids, limits), func() bool { return true }, "../../web", limits)
+	return api.NewMux(service.New(store, rand, ids, limits), func() bool { return true }, "../../../frontend/web", limits)
 }

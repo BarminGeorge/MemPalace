@@ -1,4 +1,6 @@
 # syntax=docker/dockerfile:1
+# Build context = repo root (docker build . / compose context: ..),
+# this file lives in deploy/. .dockerignore stays at the context root.
 # Отрефакторено по гайду "20 лучших практик по работе с Dockerfile":
 # https://habr.com/ru/companies/domclick/articles/546922/
 # Применено: №1 rootless USER, №3 root владеет бинарями, №4 multi-stage,
@@ -14,11 +16,11 @@ FROM golang:${GO_VERSION}-alpine AS builder
 WORKDIR /src
 
 # Сначала только go.mod/go.sum — слой кешируется, пока не меняются зависимости (п.12)
-COPY go.mod go.sum ./
+COPY backend/go.mod backend/go.sum ./
 RUN go mod download && go mod verify
 
-COPY cmd ./cmd
-COPY internal ./internal
+COPY backend/cmd ./cmd
+COPY backend/internal ./internal
 # -trimpath + -s -w: воспроизводимая сборка и меньший бинарь
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /app/server ./cmd/server
 
@@ -41,9 +43,9 @@ RUN apk add --no-cache ca-certificates tzdata \
 # Файлы остаются владельцем root и только на чтение/исполнение (п.3):
 # так контейнер остаётся неизменяемым и работает под любым UID (п.2).
 COPY --from=builder /app/server ./server
-COPY appsettings.json ./appsettings.json
-COPY web ./web
-COPY migrations ./migrations
+COPY backend/appsettings.json ./appsettings.json
+COPY frontend/web ./web
+COPY backend/migrations ./migrations
 RUN chmod 755 ./server \
  && chmod -R a=rX ./web ./migrations \
  && chmod 644 ./appsettings.json

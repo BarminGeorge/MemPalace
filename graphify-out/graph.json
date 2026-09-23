@@ -4,6 +4,270 @@
   "graph": {},
   "nodes": [
     {
+      "label": "graphify.js",
+      "file_type": "code",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "opencode_plugins_graphify",
+      "community": 27,
+      "community_name": "graphify.js",
+      "norm_label": "graphify.js"
+    },
+    {
+      "label": "GraphifyPlugin()",
+      "file_type": "code",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "opencode_plugins_graphify_graphifyplugin",
+      "community": 27,
+      "community_name": "graphify.js",
+      "norm_label": "graphifyplugin()"
+    },
+    {
+      "label": "IMPORTANT: keep the reminder string free of backticks and $(...) constructs.",
+      "file_type": "rationale",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L4",
+      "_origin": "ast",
+      "id": "opencode_plugins_graphify_rationale_4",
+      "community": 27,
+      "community_name": "graphify.js",
+      "norm_label": "important: keep the reminder string free of backticks and $(...) constructs."
+    },
+    {
+      "label": "SKILL.md",
+      "file_type": "document",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "opencode_skills_ponytail_skill",
+      "community": 26,
+      "community_name": "Ponytail",
+      "norm_label": "skill.md"
+    },
+    {
+      "label": "Ponytail",
+      "file_type": "document",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "opencode_skills_ponytail_skill_ponytail",
+      "community": 26,
+      "community_name": "Ponytail",
+      "norm_label": "ponytail"
+    },
+    {
+      "label": "Persistence",
+      "file_type": "document",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "opencode_skills_ponytail_skill_persistence",
+      "community": 26,
+      "community_name": "Ponytail",
+      "norm_label": "persistence"
+    },
+    {
+      "label": "The ladder",
+      "file_type": "document",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "opencode_skills_ponytail_skill_the_ladder",
+      "community": 26,
+      "community_name": "Ponytail",
+      "norm_label": "the ladder"
+    },
+    {
+      "label": "Rules",
+      "file_type": "document",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L46",
+      "_origin": "ast",
+      "id": "opencode_skills_ponytail_skill_rules",
+      "community": 26,
+      "community_name": "Ponytail",
+      "norm_label": "rules"
+    },
+    {
+      "label": "Output",
+      "file_type": "document",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L56",
+      "_origin": "ast",
+      "id": "opencode_skills_ponytail_skill_output",
+      "community": 26,
+      "community_name": "Ponytail",
+      "norm_label": "output"
+    },
+    {
+      "label": "Intensity",
+      "file_type": "document",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L66",
+      "_origin": "ast",
+      "id": "opencode_skills_ponytail_skill_intensity",
+      "community": 26,
+      "community_name": "Ponytail",
+      "norm_label": "intensity"
+    },
+    {
+      "label": "When NOT to be lazy",
+      "file_type": "document",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L80",
+      "_origin": "ast",
+      "id": "opencode_skills_ponytail_skill_when_not_to_be_lazy",
+      "community": 26,
+      "community_name": "Ponytail",
+      "norm_label": "when not to be lazy"
+    },
+    {
+      "label": "Boundaries",
+      "file_type": "document",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L103",
+      "_origin": "ast",
+      "id": "opencode_skills_ponytail_skill_boundaries",
+      "community": 26,
+      "community_name": "Ponytail",
+      "norm_label": "boundaries"
+    },
+    {
+      "label": "AGENTS.md",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "agents.md"
+    },
+    {
+      "label": "AGENTS.md \u2014 MemPalace",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_agents_md_mempalace",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "agents.md \u2014 mempalace"
+    },
+    {
+      "label": "Role",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "agents_role",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "role"
+    },
+    {
+      "label": "Workflow (pipeline \u2014 follow in order, no skipping)",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "agents_workflow_pipeline_follow_in_order_no_skipping",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "workflow (pipeline \u2014 follow in order, no skipping)"
+    },
+    {
+      "label": "Commands",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L38",
+      "_origin": "ast",
+      "id": "agents_commands",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "commands"
+    },
+    {
+      "label": "Layout",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L53",
+      "_origin": "ast",
+      "id": "agents_layout",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "layout"
+    },
+    {
+      "label": "Dependency rules (enforced by review)",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L64",
+      "_origin": "ast",
+      "id": "agents_dependency_rules_enforced_by_review",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "dependency rules (enforced by review)"
+    },
+    {
+      "label": "Config precedence",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L73",
+      "_origin": "ast",
+      "id": "agents_config_precedence",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "config precedence"
+    },
+    {
+      "label": "Conventions",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L78",
+      "_origin": "ast",
+      "id": "agents_conventions",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "conventions"
+    },
+    {
+      "label": "Do NOT do",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L87",
+      "_origin": "ast",
+      "id": "agents_do_not_do",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "do not do"
+    },
+    {
+      "label": "Skills",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L94",
+      "_origin": "ast",
+      "id": "agents_skills",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "skills"
+    },
+    {
+      "label": "graphify",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L98",
+      "_origin": "ast",
+      "id": "agents_graphify",
+      "community": 6,
+      "community_name": "round_service_test.go",
+      "norm_label": "graphify"
+    },
+    {
       "label": "main.go",
       "file_type": "code",
       "source_file": "cmd/server/main.go",
@@ -11,8 +275,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "main.go",
-      "id": "cmd_server_main",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "cmd_server_main"
     },
     {
       "label": "main()",
@@ -22,8 +286,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "main()",
-      "id": "cmd_server_main_main",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "cmd_server_main_main"
     },
     {
       "label": "runMigrations()",
@@ -33,8 +297,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "runmigrations()",
-      "id": "cmd_server_main_runmigrations",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "cmd_server_main_runmigrations"
     },
     {
       "label": "Context",
@@ -44,8 +308,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "context",
-      "id": "cmd_server_main_go_context",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "cmd_server_main_go_context"
     },
     {
       "label": "Pool",
@@ -55,8 +319,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "pool",
-      "id": "cmd_server_main_go_pool",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "cmd_server_main_go_pool"
     },
     {
       "label": "mempalace",
@@ -68,8 +332,8 @@
       "_origin": "ast",
       "community": 25,
       "norm_label": "mempalace",
-      "id": "pkg_mempalace",
-      "community_name": "mempalace"
+      "community_name": "mempalace",
+      "id": "pkg_mempalace"
     },
     {
       "label": "config_handler.go",
@@ -79,8 +343,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "config_handler.go",
-      "id": "internal_api_config_handler",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_config_handler"
     },
     {
       "label": "handleConfig()",
@@ -90,8 +354,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "handleconfig()",
-      "id": "internal_api_config_handler_handleconfig",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_config_handler_handleconfig"
     },
     {
       "label": "Limits",
@@ -101,8 +365,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "limits",
-      "id": "internal_api_config_handler_go_limits",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_config_handler_go_limits"
     },
     {
       "label": "HandlerFunc",
@@ -112,8 +376,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "handlerfunc",
-      "id": "internal_api_config_handler_go_handlerfunc",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_config_handler_go_handlerfunc"
     },
     {
       "label": "dto.go",
@@ -123,8 +387,8 @@
       "_origin": "ast",
       "community": 9,
       "norm_label": "dto.go",
-      "id": "internal_api_dto",
-      "community_name": ".Bind"
+      "community_name": ".Bind",
+      "id": "internal_api_dto"
     },
     {
       "label": "CreateRoundRequest",
@@ -134,8 +398,8 @@
       "_origin": "ast",
       "community": 9,
       "norm_label": "createroundrequest",
-      "id": "api_createroundrequest",
-      "community_name": ".Bind"
+      "community_name": ".Bind",
+      "id": "api_createroundrequest"
     },
     {
       "label": ".Bind()",
@@ -145,8 +409,8 @@
       "_origin": "ast",
       "community": 9,
       "norm_label": ".bind()",
-      "id": "api_createroundrequest_bind",
-      "community_name": ".Bind"
+      "community_name": ".Bind",
+      "id": "api_createroundrequest_bind"
     },
     {
       "label": "Context",
@@ -156,8 +420,8 @@
       "_origin": "ast",
       "community": 9,
       "norm_label": "context",
-      "id": "internal_api_dto_go_context",
-      "community_name": ".Bind"
+      "community_name": ".Bind",
+      "id": "internal_api_dto_go_context"
     },
     {
       "label": "Limits",
@@ -167,8 +431,8 @@
       "_origin": "ast",
       "community": 9,
       "norm_label": "limits",
-      "id": "internal_api_dto_go_limits",
-      "community_name": ".Bind"
+      "community_name": ".Bind",
+      "id": "internal_api_dto_go_limits"
     },
     {
       "label": "CheckRequest",
@@ -178,8 +442,8 @@
       "_origin": "ast",
       "community": 9,
       "norm_label": "checkrequest",
-      "id": "api_checkrequest",
-      "community_name": ".Bind"
+      "community_name": ".Bind",
+      "id": "api_checkrequest"
     },
     {
       "label": ".Bind()",
@@ -189,8 +453,8 @@
       "_origin": "ast",
       "community": 9,
       "norm_label": ".bind()",
-      "id": "api_checkrequest_bind",
-      "community_name": ".Bind"
+      "community_name": ".Bind",
+      "id": "api_checkrequest_bind"
     },
     {
       "label": "decodeStrict()",
@@ -200,8 +464,8 @@
       "_origin": "ast",
       "community": 9,
       "norm_label": "decodestrict()",
-      "id": "internal_api_dto_decodestrict",
-      "community_name": ".Bind"
+      "community_name": ".Bind",
+      "id": "internal_api_dto_decodestrict"
     },
     {
       "label": "handlers.go",
@@ -211,8 +475,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "handlers.go",
-      "id": "internal_api_handlers",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_handlers"
     },
     {
       "label": "handleCreate()",
@@ -222,8 +486,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "handlecreate()",
-      "id": "internal_api_handlers_handlecreate",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_handlers_handlecreate"
     },
     {
       "label": "Limits",
@@ -233,8 +497,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "limits",
-      "id": "internal_api_handlers_go_limits",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_handlers_go_limits"
     },
     {
       "label": "HandlerFunc",
@@ -244,8 +508,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "handlerfunc",
-      "id": "internal_api_handlers_go_handlerfunc",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_handlers_go_handlerfunc"
     },
     {
       "label": "handleCheck()",
@@ -255,8 +519,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "handlecheck()",
-      "id": "internal_api_handlers_handlecheck",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_handlers_handlecheck"
     },
     {
       "label": "handleHealth()",
@@ -266,8 +530,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "handlehealth()",
-      "id": "internal_api_handlers_handlehealth",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_handlers_handlehealth"
     },
     {
       "label": "response.go",
@@ -277,8 +541,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "response.go",
-      "id": "internal_api_response",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_response"
     },
     {
       "label": "writeServiceErr()",
@@ -288,8 +552,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "writeserviceerr()",
-      "id": "internal_api_response_writeserviceerr",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_response_writeserviceerr"
     },
     {
       "label": "Context",
@@ -299,8 +563,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "context",
-      "id": "internal_api_response_go_context",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_response_go_context"
     },
     {
       "label": "validationDetail()",
@@ -310,8 +574,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "validationdetail()",
-      "id": "internal_api_response_validationdetail",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_response_validationdetail"
     },
     {
       "label": "writeJSON()",
@@ -321,8 +585,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "writejson()",
-      "id": "internal_api_response_writejson",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_response_writejson"
     },
     {
       "label": "writeErr()",
@@ -332,8 +596,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "writeerr()",
-      "id": "internal_api_response_writeerr",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_response_writeerr"
     },
     {
       "label": "router.go",
@@ -343,8 +607,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "router.go",
-      "id": "internal_api_router",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_router"
     },
     {
       "label": "NewMux()",
@@ -354,8 +618,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "newmux()",
-      "id": "internal_api_router_newmux",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_router_newmux"
     },
     {
       "label": "Limits",
@@ -365,8 +629,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "limits",
-      "id": "internal_api_router_go_limits",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_router_go_limits"
     },
     {
       "label": "Handler",
@@ -376,8 +640,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "handler",
-      "id": "internal_api_router_go_handler",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_router_go_handler"
     },
     {
       "label": "requestLogger()",
@@ -387,8 +651,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "requestlogger()",
-      "id": "internal_api_router_requestlogger",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_router_requestlogger"
     },
     {
       "label": "HandlerFunc",
@@ -398,8 +662,8 @@
       "_origin": "ast",
       "community": 3,
       "norm_label": "handlerfunc",
-      "id": "internal_api_router_go_handlerfunc",
-      "community_name": "NewMux"
+      "community_name": "NewMux",
+      "id": "internal_api_router_go_handlerfunc"
     },
     {
       "label": "static.go",
@@ -409,8 +673,8 @@
       "_origin": "ast",
       "community": 10,
       "norm_label": "static.go",
-      "id": "internal_api_static",
-      "community_name": "serveStatic"
+      "community_name": "serveStatic",
+      "id": "internal_api_static"
     },
     {
       "label": "serveRoot()",
@@ -420,8 +684,8 @@
       "_origin": "ast",
       "community": 10,
       "norm_label": "serveroot()",
-      "id": "internal_api_static_serveroot",
-      "community_name": "serveStatic"
+      "community_name": "serveStatic",
+      "id": "internal_api_static_serveroot"
     },
     {
       "label": "HandlerFunc",
@@ -431,8 +695,8 @@
       "_origin": "ast",
       "community": 10,
       "norm_label": "handlerfunc",
-      "id": "internal_api_static_go_handlerfunc",
-      "community_name": "serveStatic"
+      "community_name": "serveStatic",
+      "id": "internal_api_static_go_handlerfunc"
     },
     {
       "label": "serveStatic()",
@@ -442,8 +706,8 @@
       "_origin": "ast",
       "community": 10,
       "norm_label": "servestatic()",
-      "id": "internal_api_static_servestatic",
-      "community_name": "serveStatic"
+      "community_name": "serveStatic",
+      "id": "internal_api_static_servestatic"
     },
     {
       "label": "resolveDir()",
@@ -453,8 +717,8 @@
       "_origin": "ast",
       "community": 10,
       "norm_label": "resolvedir()",
-      "id": "internal_api_static_resolvedir",
-      "community_name": "serveStatic"
+      "community_name": "serveStatic",
+      "id": "internal_api_static_resolvedir"
     },
     {
       "label": "allowedAsset()",
@@ -464,8 +728,8 @@
       "_origin": "ast",
       "community": 10,
       "norm_label": "allowedasset()",
-      "id": "internal_api_static_allowedasset",
-      "community_name": "serveStatic"
+      "community_name": "serveStatic",
+      "id": "internal_api_static_allowedasset"
     },
     {
       "label": "servePage()",
@@ -475,8 +739,8 @@
       "_origin": "ast",
       "community": 10,
       "norm_label": "servepage()",
-      "id": "internal_api_static_servepage",
-      "community_name": "serveStatic"
+      "community_name": "serveStatic",
+      "id": "internal_api_static_servepage"
     },
     {
       "label": "Context",
@@ -486,8 +750,8 @@
       "_origin": "ast",
       "community": 10,
       "norm_label": "context",
-      "id": "internal_api_static_go_context",
-      "community_name": "serveStatic"
+      "community_name": "serveStatic",
+      "id": "internal_api_static_go_context"
     },
     {
       "label": "exercise.go",
@@ -495,10 +759,10 @@
       "source_file": "internal/domain/exercise.go",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 7,
       "norm_label": "exercise.go",
-      "id": "internal_domain_exercise",
-      "community_name": "Round"
+      "community_name": "Limits",
+      "id": "internal_domain_exercise"
     },
     {
       "label": "Type",
@@ -506,10 +770,10 @@
       "source_file": "internal/domain/exercise.go",
       "source_location": "L5",
       "_origin": "ast",
-      "community": 2,
+      "community": 7,
       "norm_label": "type",
-      "id": "domain_type",
-      "community_name": "Round"
+      "community_name": "Limits",
+      "id": "domain_type"
     },
     {
       "label": ".Validate()",
@@ -517,10 +781,10 @@
       "source_file": "internal/domain/exercise.go",
       "source_location": "L13",
       "_origin": "ast",
-      "community": 2,
+      "community": 7,
       "norm_label": ".validate()",
-      "id": "domain_type_validate",
-      "community_name": "Round"
+      "community_name": "Limits",
+      "id": "domain_type_validate"
     },
     {
       "label": "generator.go",
@@ -530,8 +794,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "generator.go",
-      "id": "internal_domain_generator",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "internal_domain_generator"
     },
     {
       "label": "Rand",
@@ -541,8 +805,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "rand",
-      "id": "domain_rand",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "domain_rand"
     },
     {
       "label": "Limits",
@@ -550,10 +814,10 @@
       "source_file": "internal/domain/generator.go",
       "source_location": "L13",
       "_origin": "ast",
-      "community": 5,
+      "community": 7,
       "norm_label": "limits",
-      "id": "internal_domain_generator_go_domain_limits",
-      "community_name": "Service"
+      "community_name": "Limits",
+      "id": "internal_domain_generator_go_domain_limits"
     },
     {
       "label": ".Generate()",
@@ -561,10 +825,10 @@
       "source_file": "internal/domain/generator.go",
       "source_location": "L13",
       "_origin": "ast",
-      "community": 5,
+      "community": 7,
       "norm_label": ".generate()",
-      "id": "domain_limits_generate",
-      "community_name": "Service"
+      "community_name": "Limits",
+      "id": "domain_limits_generate"
     },
     {
       "label": ".FullDeck()",
@@ -572,10 +836,10 @@
       "source_file": "internal/domain/generator.go",
       "source_location": "L49",
       "_origin": "ast",
-      "community": 5,
+      "community": 7,
       "norm_label": ".fulldeck()",
-      "id": "domain_limits_fulldeck",
-      "community_name": "Service"
+      "community_name": "Limits",
+      "id": "domain_limits_fulldeck"
     },
     {
       "label": "Diff()",
@@ -585,8 +849,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "diff()",
-      "id": "internal_domain_generator_diff",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "internal_domain_generator_diff"
     },
     {
       "label": "AllEqual()",
@@ -596,8 +860,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "allequal()",
-      "id": "internal_domain_generator_allequal",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "internal_domain_generator_allequal"
     },
     {
       "label": ".ValidateAnswer()",
@@ -605,10 +869,10 @@
       "source_file": "internal/domain/generator.go",
       "source_location": "L76",
       "_origin": "ast",
-      "community": 5,
+      "community": 7,
       "norm_label": ".validateanswer()",
-      "id": "domain_limits_validateanswer",
-      "community_name": "Service"
+      "community_name": "Limits",
+      "id": "domain_limits_validateanswer"
     },
     {
       "label": "joinList()",
@@ -616,10 +880,10 @@
       "source_file": "internal/domain/generator.go",
       "source_location": "L119",
       "_origin": "ast",
-      "community": 5,
+      "community": 7,
       "norm_label": "joinlist()",
-      "id": "internal_domain_generator_joinlist",
-      "community_name": "Service"
+      "community_name": "Limits",
+      "id": "internal_domain_generator_joinlist"
     },
     {
       "label": "limits.go",
@@ -629,8 +893,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": "limits.go",
-      "id": "internal_domain_limits",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "internal_domain_limits"
     },
     {
       "label": "Limits",
@@ -640,8 +904,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": "limits",
-      "id": "internal_domain_limits_go_domain_limits",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "internal_domain_limits_go_domain_limits"
     },
     {
       "label": "DefaultLimits()",
@@ -651,8 +915,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "defaultlimits()",
-      "id": "internal_domain_limits_defaultlimits",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "internal_domain_limits_defaultlimits"
     },
     {
       "label": ".Sanitized()",
@@ -662,8 +926,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": ".sanitized()",
-      "id": "domain_limits_sanitized",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "domain_limits_sanitized"
     },
     {
       "label": "clamp()",
@@ -673,8 +937,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": "clamp()",
-      "id": "internal_domain_limits_clamp",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "internal_domain_limits_clamp"
     },
     {
       "label": ".DeckSize()",
@@ -684,8 +948,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": ".decksize()",
-      "id": "domain_limits_decksize",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "domain_limits_decksize"
     },
     {
       "label": ".NumbersDigits()",
@@ -695,8 +959,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": ".numbersdigits()",
-      "id": "domain_limits_numbersdigits",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "domain_limits_numbersdigits"
     },
     {
       "label": ".NumbersMax()",
@@ -706,8 +970,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": ".numbersmax()",
-      "id": "domain_limits_numbersmax",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "domain_limits_numbersmax"
     },
     {
       "label": ".ValidateLength()",
@@ -717,8 +981,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": ".validatelength()",
-      "id": "domain_limits_validatelength",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "domain_limits_validatelength"
     },
     {
       "label": ".ValidateMemorizeSec()",
@@ -728,8 +992,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": ".validatememorizesec()",
-      "id": "domain_limits_validatememorizesec",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "domain_limits_validatememorizesec"
     },
     {
       "label": ".ValidateRoundParams()",
@@ -739,8 +1003,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": ".validateroundparams()",
-      "id": "domain_limits_validateroundparams",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "domain_limits_validateroundparams"
     },
     {
       "label": ".paletteSet()",
@@ -750,8 +1014,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": ".paletteset()",
-      "id": "domain_limits_paletteset",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "domain_limits_paletteset"
     },
     {
       "label": ".cardPattern()",
@@ -761,8 +1025,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": ".cardpattern()",
-      "id": "domain_limits_cardpattern",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "domain_limits_cardpattern"
     },
     {
       "label": "Regexp",
@@ -772,8 +1036,8 @@
       "_origin": "ast",
       "community": 7,
       "norm_label": "regexp",
-      "id": "regexp",
-      "community_name": "Limits"
+      "community_name": "Limits",
+      "id": "regexp"
     },
     {
       "label": "round.go",
@@ -783,8 +1047,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "round.go",
-      "id": "internal_domain_round",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_domain_round"
     },
     {
       "label": "Round",
@@ -794,8 +1058,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "round",
-      "id": "domain_round",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "domain_round"
     },
     {
       "label": "Time",
@@ -805,8 +1069,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "time",
-      "id": "internal_domain_round_go_time",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_domain_round_go_time"
     },
     {
       "label": ".Checked()",
@@ -816,8 +1080,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".checked()",
-      "id": "domain_round_checked",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "domain_round_checked"
     },
     {
       "label": "config.go",
@@ -827,8 +1091,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "config.go",
-      "id": "internal_infra_config",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config"
     },
     {
       "label": "Config",
@@ -838,8 +1102,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "config",
-      "id": "infra_config",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "infra_config"
     },
     {
       "label": "Duration",
@@ -849,8 +1113,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "duration",
-      "id": "internal_infra_config_go_duration",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_go_duration"
     },
     {
       "label": "Limits",
@@ -860,8 +1124,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "limits",
-      "id": "internal_infra_config_go_limits",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_go_limits"
     },
     {
       "label": "configFile",
@@ -871,8 +1135,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "configfile",
-      "id": "infra_configfile",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "infra_configfile"
     },
     {
       "label": "limitsFile",
@@ -882,8 +1146,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "limitsfile",
-      "id": "infra_limitsfile",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "infra_limitsfile"
     },
     {
       "label": "Load()",
@@ -893,8 +1157,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "load()",
-      "id": "internal_infra_config_load",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_load"
     },
     {
       "label": "resolveConfigPath()",
@@ -904,8 +1168,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "resolveconfigpath()",
-      "id": "internal_infra_config_resolveconfigpath",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_resolveconfigpath"
     },
     {
       "label": "readConfigFile()",
@@ -915,8 +1179,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "readconfigfile()",
-      "id": "internal_infra_config_readconfigfile",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_readconfigfile"
     },
     {
       "label": ".apply()",
@@ -926,8 +1190,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": ".apply()",
-      "id": "infra_configfile_apply",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "infra_configfile_apply"
     },
     {
       "label": ".apply()",
@@ -937,8 +1201,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": ".apply()",
-      "id": "infra_limitsfile_apply",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "infra_limitsfile_apply"
     },
     {
       "label": "parseDuration()",
@@ -948,8 +1212,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "parseduration()",
-      "id": "internal_infra_config_parseduration",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_parseduration"
     },
     {
       "label": "applyEnv()",
@@ -959,8 +1223,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "applyenv()",
-      "id": "internal_infra_config_applyenv",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_applyenv"
     },
     {
       "label": "lookup()",
@@ -970,8 +1234,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "lookup()",
-      "id": "internal_infra_config_lookup",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_lookup"
     },
     {
       "label": "env()",
@@ -981,8 +1245,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "env()",
-      "id": "internal_infra_config_env",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_env"
     },
     {
       "label": "envInt()",
@@ -992,8 +1256,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "envint()",
-      "id": "internal_infra_config_envint",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_envint"
     },
     {
       "label": "envDuration()",
@@ -1003,8 +1267,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "envduration()",
-      "id": "internal_infra_config_envduration",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_envduration"
     },
     {
       "label": "envList()",
@@ -1014,8 +1278,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "envlist()",
-      "id": "internal_infra_config_envlist",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "internal_infra_config_envlist"
     },
     {
       "label": "janitor.go",
@@ -1025,8 +1289,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "janitor.go",
-      "id": "internal_infra_janitor",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "internal_infra_janitor"
     },
     {
       "label": "StartJanitor()",
@@ -1036,8 +1300,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "startjanitor()",
-      "id": "internal_infra_janitor_startjanitor",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "internal_infra_janitor_startjanitor"
     },
     {
       "label": "Context",
@@ -1047,8 +1311,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "context",
-      "id": "internal_infra_janitor_go_context",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "internal_infra_janitor_go_context"
     },
     {
       "label": "Pool",
@@ -1058,8 +1322,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "pool",
-      "id": "internal_infra_janitor_go_pool",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "internal_infra_janitor_go_pool"
     },
     {
       "label": "Duration",
@@ -1069,8 +1333,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "duration",
-      "id": "internal_infra_janitor_go_duration",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "internal_infra_janitor_go_duration"
     },
     {
       "label": "Logger",
@@ -1080,8 +1344,8 @@
       "_origin": "ast",
       "community": 8,
       "norm_label": "logger",
-      "id": "logger",
-      "community_name": "main"
+      "community_name": "main",
+      "id": "logger"
     },
     {
       "label": "memory.go",
@@ -1091,8 +1355,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "memory.go",
-      "id": "internal_infra_memory",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_infra_memory"
     },
     {
       "label": "MemoryStore",
@@ -1102,8 +1366,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "memorystore",
-      "id": "infra_memorystore",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "infra_memorystore"
     },
     {
       "label": "Mutex",
@@ -1113,8 +1377,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "mutex",
-      "id": "mutex",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "mutex"
     },
     {
       "label": "Duration",
@@ -1124,8 +1388,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "duration",
-      "id": "internal_infra_memory_go_duration",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_infra_memory_go_duration"
     },
     {
       "label": "Time",
@@ -1135,8 +1399,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "time",
-      "id": "internal_infra_memory_go_time",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_infra_memory_go_time"
     },
     {
       "label": "NewMemoryStore()",
@@ -1146,8 +1410,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "newmemorystore()",
-      "id": "internal_infra_memory_newmemorystore",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_infra_memory_newmemorystore"
     },
     {
       "label": ".Save()",
@@ -1157,8 +1421,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".save()",
-      "id": "infra_memorystore_save",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "infra_memorystore_save"
     },
     {
       "label": ".Get()",
@@ -1168,8 +1432,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".get()",
-      "id": "infra_memorystore_get",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "infra_memorystore_get"
     },
     {
       "label": ".MarkChecked()",
@@ -1179,8 +1443,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".markchecked()",
-      "id": "infra_memorystore_markchecked",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "infra_memorystore_markchecked"
     },
     {
       "label": "round_pg.go",
@@ -1190,8 +1454,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "round_pg.go",
-      "id": "internal_infra_postgres_round_pg",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_infra_postgres_round_pg"
     },
     {
       "label": "RoundRepo",
@@ -1201,8 +1465,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "roundrepo",
-      "id": "postgres_roundrepo",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "postgres_roundrepo"
     },
     {
       "label": "Pool",
@@ -1212,8 +1476,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "pool",
-      "id": "internal_infra_postgres_round_pg_go_pool",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_infra_postgres_round_pg_go_pool"
     },
     {
       "label": "Duration",
@@ -1223,8 +1487,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "duration",
-      "id": "internal_infra_postgres_round_pg_go_duration",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_infra_postgres_round_pg_go_duration"
     },
     {
       "label": "New()",
@@ -1234,8 +1498,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "new()",
-      "id": "internal_infra_postgres_round_pg_new",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_infra_postgres_round_pg_new"
     },
     {
       "label": ".Save()",
@@ -1245,8 +1509,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".save()",
-      "id": "postgres_roundrepo_save",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "postgres_roundrepo_save"
     },
     {
       "label": ".Get()",
@@ -1256,8 +1520,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".get()",
-      "id": "postgres_roundrepo_get",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "postgres_roundrepo_get"
     },
     {
       "label": ".MarkChecked()",
@@ -1267,8 +1531,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".markchecked()",
-      "id": "postgres_roundrepo_markchecked",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "postgres_roundrepo_markchecked"
     },
     {
       "label": ".Ping()",
@@ -1278,8 +1542,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".ping()",
-      "id": "postgres_roundrepo_ping",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "postgres_roundrepo_ping"
     },
     {
       "label": "Context",
@@ -1289,8 +1553,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "context",
-      "id": "internal_infra_postgres_round_pg_go_context",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "internal_infra_postgres_round_pg_go_context"
     },
     {
       "label": "rand_crypto.go",
@@ -1300,8 +1564,8 @@
       "_origin": "ast",
       "community": 14,
       "norm_label": "rand_crypto.go",
-      "id": "internal_infra_rand_crypto",
-      "community_name": "CryptoRand"
+      "community_name": "CryptoRand",
+      "id": "internal_infra_rand_crypto"
     },
     {
       "label": "CryptoRand",
@@ -1311,8 +1575,8 @@
       "_origin": "ast",
       "community": 14,
       "norm_label": "cryptorand",
-      "id": "infra_cryptorand",
-      "community_name": "CryptoRand"
+      "community_name": "CryptoRand",
+      "id": "infra_cryptorand"
     },
     {
       "label": ".Intn()",
@@ -1322,8 +1586,8 @@
       "_origin": "ast",
       "community": 14,
       "norm_label": ".intn()",
-      "id": "infra_cryptorand_intn",
-      "community_name": "CryptoRand"
+      "community_name": "CryptoRand",
+      "id": "infra_cryptorand_intn"
     },
     {
       "label": "UUIDv7Gen",
@@ -1333,8 +1597,8 @@
       "_origin": "ast",
       "community": 14,
       "norm_label": "uuidv7gen",
-      "id": "infra_uuidv7gen",
-      "community_name": "CryptoRand"
+      "community_name": "CryptoRand",
+      "id": "infra_uuidv7gen"
     },
     {
       "label": ".NewID()",
@@ -1344,8 +1608,8 @@
       "_origin": "ast",
       "community": 14,
       "norm_label": ".newid()",
-      "id": "infra_uuidv7gen_newid",
-      "community_name": "CryptoRand"
+      "community_name": "CryptoRand",
+      "id": "infra_uuidv7gen_newid"
     },
     {
       "label": "ports.go",
@@ -1355,8 +1619,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "ports.go",
-      "id": "internal_service_ports",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "internal_service_ports"
     },
     {
       "label": "RoundStore",
@@ -1366,8 +1630,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "roundstore",
-      "id": "service_roundstore",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "service_roundstore"
     },
     {
       "label": "IDGen",
@@ -1377,8 +1641,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "idgen",
-      "id": "service_idgen",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "service_idgen"
     },
     {
       "label": "round_service.go",
@@ -1388,8 +1652,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "round_service.go",
-      "id": "internal_service_round_service",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "internal_service_round_service"
     },
     {
       "label": "CheckResult",
@@ -1399,8 +1663,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "checkresult",
-      "id": "service_checkresult",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "service_checkresult"
     },
     {
       "label": "Service",
@@ -1410,8 +1674,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "service",
-      "id": "service_service",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "service_service"
     },
     {
       "label": "Time",
@@ -1421,8 +1685,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "time",
-      "id": "internal_service_round_service_go_time",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "internal_service_round_service_go_time"
     },
     {
       "label": "Limits",
@@ -1432,8 +1696,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "limits",
-      "id": "internal_service_round_service_go_limits",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "internal_service_round_service_go_limits"
     },
     {
       "label": "New()",
@@ -1443,8 +1707,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": "new()",
-      "id": "internal_service_round_service_new",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "internal_service_round_service_new"
     },
     {
       "label": ".CreateRound()",
@@ -1454,8 +1718,8 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".createround()",
-      "id": "service_service_createround",
-      "community_name": "Round"
+      "community_name": "Round",
+      "id": "service_service_createround"
     },
     {
       "label": ".CheckRound()",
@@ -1465,8 +1729,8 @@
       "_origin": "ast",
       "community": 5,
       "norm_label": ".checkround()",
-      "id": "service_service_checkround",
-      "community_name": "Service"
+      "community_name": "Service",
+      "id": "service_service_checkround"
     },
     {
       "label": "config_test.go",
@@ -1476,8 +1740,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "config_test.go",
-      "id": "tests_integration_config_test",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_config_test"
     },
     {
       "label": "TestApiConfigDefaults()",
@@ -1487,8 +1751,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "testapiconfigdefaults()",
-      "id": "tests_integration_config_test_testapiconfigdefaults",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_config_test_testapiconfigdefaults"
     },
     {
       "label": "T",
@@ -1498,8 +1762,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "t",
-      "id": "tests_integration_config_test_go_t",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_config_test_go_t"
     },
     {
       "label": "TestCustomLimitsEndToEnd()",
@@ -1509,8 +1773,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "testcustomlimitsendtoend()",
-      "id": "tests_integration_config_test_testcustomlimitsendtoend",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_config_test_testcustomlimitsendtoend"
     },
     {
       "label": "rounds_test.go",
@@ -1520,8 +1784,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "rounds_test.go",
-      "id": "tests_integration_rounds_test",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_rounds_test"
     },
     {
       "label": "doRequest()",
@@ -1531,8 +1795,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "dorequest()",
-      "id": "tests_integration_rounds_test_dorequest",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_rounds_test_dorequest"
     },
     {
       "label": "Handler",
@@ -1542,8 +1806,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "handler",
-      "id": "tests_integration_rounds_test_go_handler",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_rounds_test_go_handler"
     },
     {
       "label": "ResponseRecorder",
@@ -1553,8 +1817,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "responserecorder",
-      "id": "responserecorder",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "responserecorder"
     },
     {
       "label": "TestHealthz()",
@@ -1564,8 +1828,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "testhealthz()",
-      "id": "tests_integration_rounds_test_testhealthz",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_rounds_test_testhealthz"
     },
     {
       "label": "T",
@@ -1575,8 +1839,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "t",
-      "id": "tests_integration_rounds_test_go_t",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_rounds_test_go_t"
     },
     {
       "label": "TestCreateRoundValidation400()",
@@ -1586,8 +1850,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "testcreateroundvalidation400()",
-      "id": "tests_integration_rounds_test_testcreateroundvalidation400",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_rounds_test_testcreateroundvalidation400"
     },
     {
       "label": "TestCreateAndCheckStrictDiff()",
@@ -1597,8 +1861,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "testcreateandcheckstrictdiff()",
-      "id": "tests_integration_rounds_test_testcreateandcheckstrictdiff",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_rounds_test_testcreateandcheckstrictdiff"
     },
     {
       "label": "TestCheckValidation400()",
@@ -1608,8 +1872,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "testcheckvalidation400()",
-      "id": "tests_integration_rounds_test_testcheckvalidation400",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_rounds_test_testcheckvalidation400"
     },
     {
       "label": "static_test.go",
@@ -1619,8 +1883,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "static_test.go",
-      "id": "tests_integration_static_test",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_static_test"
     },
     {
       "label": "TestStaticPages()",
@@ -1630,8 +1894,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "teststaticpages()",
-      "id": "tests_integration_static_test_teststaticpages",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_static_test_teststaticpages"
     },
     {
       "label": "T",
@@ -1641,8 +1905,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "t",
-      "id": "tests_integration_static_test_go_t",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_static_test_go_t"
     },
     {
       "label": "TestStaticAssets()",
@@ -1652,8 +1916,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "teststaticassets()",
-      "id": "tests_integration_static_test_teststaticassets",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_static_test_teststaticassets"
     },
     {
       "label": "getBody()",
@@ -1663,8 +1927,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "getbody()",
-      "id": "tests_integration_static_test_getbody",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_static_test_getbody"
     },
     {
       "label": "Handler",
@@ -1674,8 +1938,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "handler",
-      "id": "tests_integration_static_test_go_handler",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_static_test_go_handler"
     },
     {
       "label": "support_test.go",
@@ -1685,8 +1949,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "support_test.go",
-      "id": "tests_integration_support_test",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_support_test"
     },
     {
       "label": "fakeRand",
@@ -1696,8 +1960,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "fakerand",
-      "id": "integration_fakerand",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "integration_fakerand"
     },
     {
       "label": ".Intn()",
@@ -1707,8 +1971,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": ".intn()",
-      "id": "integration_fakerand_intn",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "integration_fakerand_intn"
     },
     {
       "label": "fakeIDs",
@@ -1718,8 +1982,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "fakeids",
-      "id": "integration_fakeids",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "integration_fakeids"
     },
     {
       "label": ".NewID()",
@@ -1729,8 +1993,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": ".newid()",
-      "id": "integration_fakeids_newid",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "integration_fakeids_newid"
     },
     {
       "label": "init()",
@@ -1740,8 +2004,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "init()",
-      "id": "tests_integration_support_test_init",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_support_test_init"
     },
     {
       "label": "newMuxWith()",
@@ -1751,8 +2015,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "newmuxwith()",
-      "id": "tests_integration_support_test_newmuxwith",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_support_test_newmuxwith"
     },
     {
       "label": "Handler",
@@ -1762,8 +2026,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "handler",
-      "id": "tests_integration_support_test_go_handler",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_support_test_go_handler"
     },
     {
       "label": "newMuxWithLimits()",
@@ -1773,8 +2037,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "newmuxwithlimits()",
-      "id": "tests_integration_support_test_newmuxwithlimits",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_support_test_newmuxwithlimits"
     },
     {
       "label": "Limits",
@@ -1784,8 +2048,8 @@
       "_origin": "ast",
       "community": 1,
       "norm_label": "limits",
-      "id": "tests_integration_support_test_go_limits",
-      "community_name": "newMuxWith"
+      "community_name": "newMuxWith",
+      "id": "tests_integration_support_test_go_limits"
     },
     {
       "label": "exercise_test.go",
@@ -1795,8 +2059,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "exercise_test.go",
-      "id": "tests_unit_domain_exercise_test",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_exercise_test"
     },
     {
       "label": "TestValidateType()",
@@ -1806,8 +2070,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testvalidatetype()",
-      "id": "tests_unit_domain_exercise_test_testvalidatetype",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_exercise_test_testvalidatetype"
     },
     {
       "label": "T",
@@ -1817,8 +2081,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "t",
-      "id": "tests_unit_domain_exercise_test_go_t",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_exercise_test_go_t"
     },
     {
       "label": "TestValidateLength()",
@@ -1828,8 +2092,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testvalidatelength()",
-      "id": "tests_unit_domain_exercise_test_testvalidatelength",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_exercise_test_testvalidatelength"
     },
     {
       "label": "TestValidateMemorizeSec()",
@@ -1839,8 +2103,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testvalidatememorizesec()",
-      "id": "tests_unit_domain_exercise_test_testvalidatememorizesec",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_exercise_test_testvalidatememorizesec"
     },
     {
       "label": "TestValidateRoundParams()",
@@ -1850,8 +2114,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testvalidateroundparams()",
-      "id": "tests_unit_domain_exercise_test_testvalidateroundparams",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_exercise_test_testvalidateroundparams"
     },
     {
       "label": "TestLimitsSanitized()",
@@ -1861,8 +2125,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testlimitssanitized()",
-      "id": "tests_unit_domain_exercise_test_testlimitssanitized",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_exercise_test_testlimitssanitized"
     },
     {
       "label": "generator_test.go",
@@ -1872,8 +2136,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "generator_test.go",
-      "id": "tests_unit_domain_generator_test",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test"
     },
     {
       "label": "fakeRand",
@@ -1883,8 +2147,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "fakerand",
-      "id": "domain_fakerand",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "domain_fakerand"
     },
     {
       "label": ".Intn()",
@@ -1894,8 +2158,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": ".intn()",
-      "id": "domain_fakerand_intn",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "domain_fakerand_intn"
     },
     {
       "label": "TestGenerateNumbers_Domain()",
@@ -1905,8 +2169,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testgeneratenumbers_domain()",
-      "id": "tests_unit_domain_generator_test_testgeneratenumbers_domain",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test_testgeneratenumbers_domain"
     },
     {
       "label": "T",
@@ -1916,8 +2180,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "t",
-      "id": "tests_unit_domain_generator_test_go_t",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test_go_t"
     },
     {
       "label": "TestGenerateColors_Domain()",
@@ -1927,8 +2191,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testgeneratecolors_domain()",
-      "id": "tests_unit_domain_generator_test_testgeneratecolors_domain",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test_testgeneratecolors_domain"
     },
     {
       "label": "TestGenerateCards_Unique52()",
@@ -1938,8 +2202,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testgeneratecards_unique52()",
-      "id": "tests_unit_domain_generator_test_testgeneratecards_unique52",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test_testgeneratecards_unique52"
     },
     {
       "label": "TestGenerateCards_TooLong()",
@@ -1949,8 +2213,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testgeneratecards_toolong()",
-      "id": "tests_unit_domain_generator_test_testgeneratecards_toolong",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test_testgeneratecards_toolong"
     },
     {
       "label": "TestGenerate_InvalidType()",
@@ -1960,8 +2224,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testgenerate_invalidtype()",
-      "id": "tests_unit_domain_generator_test_testgenerate_invalidtype",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test_testgenerate_invalidtype"
     },
     {
       "label": "TestDiff()",
@@ -1971,8 +2235,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testdiff()",
-      "id": "tests_unit_domain_generator_test_testdiff",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test_testdiff"
     },
     {
       "label": "TestValidateAnswer()",
@@ -1982,8 +2246,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testvalidateanswer()",
-      "id": "tests_unit_domain_generator_test_testvalidateanswer",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test_testvalidateanswer"
     },
     {
       "label": "TestCustomLimits()",
@@ -1993,8 +2257,8 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "testcustomlimits()",
-      "id": "tests_unit_domain_generator_test_testcustomlimits",
-      "community_name": "DefaultLimits"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_domain_generator_test_testcustomlimits"
     },
     {
       "label": "config_test.go",
@@ -2004,8 +2268,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "config_test.go",
-      "id": "tests_unit_infra_config_test",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test"
     },
     {
       "label": "isolate()",
@@ -2015,8 +2279,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "isolate()",
-      "id": "tests_unit_infra_config_test_isolate",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_isolate"
     },
     {
       "label": "T",
@@ -2026,8 +2290,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "t",
-      "id": "tests_unit_infra_config_test_go_t",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_go_t"
     },
     {
       "label": "TestLoadDefaults()",
@@ -2037,8 +2301,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "testloaddefaults()",
-      "id": "tests_unit_infra_config_test_testloaddefaults",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_testloaddefaults"
     },
     {
       "label": "writeFile()",
@@ -2048,8 +2312,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "writefile()",
-      "id": "tests_unit_infra_config_test_writefile",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_writefile"
     },
     {
       "label": "TestLoadFromFile()",
@@ -2059,8 +2323,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "testloadfromfile()",
-      "id": "tests_unit_infra_config_test_testloadfromfile",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_testloadfromfile"
     },
     {
       "label": "TestEnvOverridesFile()",
@@ -2070,8 +2334,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "testenvoverridesfile()",
-      "id": "tests_unit_infra_config_test_testenvoverridesfile",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_testenvoverridesfile"
     },
     {
       "label": "TestExplicitEmptyDatabaseURLClearsFile()",
@@ -2081,8 +2345,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "testexplicitemptydatabaseurlclearsfile()",
-      "id": "tests_unit_infra_config_test_testexplicitemptydatabaseurlclearsfile",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_testexplicitemptydatabaseurlclearsfile"
     },
     {
       "label": "TestBadFileFallsBack()",
@@ -2092,8 +2356,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "testbadfilefallsback()",
-      "id": "tests_unit_infra_config_test_testbadfilefallsback",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_testbadfilefallsback"
     },
     {
       "label": "TestLoadFromEnv()",
@@ -2103,8 +2367,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "testloadfromenv()",
-      "id": "tests_unit_infra_config_test_testloadfromenv",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_testloadfromenv"
     },
     {
       "label": "TestLoadBadEnvFallsBack()",
@@ -2114,8 +2378,8 @@
       "_origin": "ast",
       "community": 0,
       "norm_label": "testloadbadenvfallsback()",
-      "id": "tests_unit_infra_config_test_testloadbadenvfallsback",
-      "community_name": "Load"
+      "community_name": "Load",
+      "id": "tests_unit_infra_config_test_testloadbadenvfallsback"
     },
     {
       "label": "round_service_test.go",
@@ -2123,10 +2387,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "round_service_test.go",
-      "id": "tests_unit_service_round_service_test",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_service_round_service_test"
     },
     {
       "label": "fakeStore",
@@ -2134,10 +2398,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L11",
       "_origin": "ast",
-      "community": 6,
+      "community": 2,
       "norm_label": "fakestore",
-      "id": "service_fakestore",
-      "community_name": "round_service_test.go"
+      "community_name": "Round",
+      "id": "service_fakestore"
     },
     {
       "label": "newFakeStore()",
@@ -2145,10 +2409,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L17",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "newfakestore()",
-      "id": "tests_unit_service_round_service_test_newfakestore",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_service_round_service_test_newfakestore"
     },
     {
       "label": ".Save()",
@@ -2156,10 +2420,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L19",
       "_origin": "ast",
-      "community": 6,
+      "community": 2,
       "norm_label": ".save()",
-      "id": "service_fakestore_save",
-      "community_name": "round_service_test.go"
+      "community_name": "Round",
+      "id": "service_fakestore_save"
     },
     {
       "label": ".Get()",
@@ -2167,10 +2431,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L27",
       "_origin": "ast",
-      "community": 6,
+      "community": 2,
       "norm_label": ".get()",
-      "id": "service_fakestore_get",
-      "community_name": "round_service_test.go"
+      "community_name": "Round",
+      "id": "service_fakestore_get"
     },
     {
       "label": ".MarkChecked()",
@@ -2178,10 +2442,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L38",
       "_origin": "ast",
-      "community": 6,
+      "community": 2,
       "norm_label": ".markchecked()",
-      "id": "service_fakestore_markchecked",
-      "community_name": "round_service_test.go"
+      "community_name": "Round",
+      "id": "service_fakestore_markchecked"
     },
     {
       "label": "fakeRand",
@@ -2189,10 +2453,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L49",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "fakerand",
-      "id": "service_fakerand",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "service_fakerand"
     },
     {
       "label": ".Intn()",
@@ -2200,10 +2464,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L54",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": ".intn()",
-      "id": "service_fakerand_intn",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "service_fakerand_intn"
     },
     {
       "label": "fakeIDs",
@@ -2211,10 +2475,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L60",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "fakeids",
-      "id": "service_fakeids",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "service_fakeids"
     },
     {
       "label": ".NewID()",
@@ -2222,10 +2486,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L65",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": ".newid()",
-      "id": "service_fakeids_newid",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "service_fakeids_newid"
     },
     {
       "label": "TestCreateRound_OK()",
@@ -2233,10 +2497,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L71",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "testcreateround_ok()",
-      "id": "tests_unit_service_round_service_test_testcreateround_ok",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_service_round_service_test_testcreateround_ok"
     },
     {
       "label": "T",
@@ -2244,10 +2508,10 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "t",
-      "id": "tests_unit_service_round_service_test_go_t",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_service_round_service_test_go_t"
     },
     {
       "label": "TestCreateRound_Validation()",
@@ -2255,10 +2519,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L82",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "testcreateround_validation()",
-      "id": "tests_unit_service_round_service_test_testcreateround_validation",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_service_round_service_test_testcreateround_validation"
     },
     {
       "label": "TestCheckRound_SuccessAndDiff()",
@@ -2266,10 +2530,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L89",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "testcheckround_successanddiff()",
-      "id": "tests_unit_service_round_service_test_testcheckround_successanddiff",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_service_round_service_test_testcheckround_successanddiff"
     },
     {
       "label": "TestCheckRound_NotFound()",
@@ -2277,10 +2541,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L114",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "testcheckround_notfound()",
-      "id": "tests_unit_service_round_service_test_testcheckround_notfound",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_service_round_service_test_testcheckround_notfound"
     },
     {
       "label": "TestCheckRound_LengthMismatch()",
@@ -2288,10 +2552,10 @@
       "source_file": "tests/unit/service/round_service_test.go",
       "source_location": "L121",
       "_origin": "ast",
-      "community": 6,
+      "community": 4,
       "norm_label": "testcheckround_lengthmismatch()",
-      "id": "tests_unit_service_round_service_test_testcheckround_lengthmismatch",
-      "community_name": "round_service_test.go"
+      "community_name": "DefaultLimits",
+      "id": "tests_unit_service_round_service_test_testcheckround_lengthmismatch"
     },
     {
       "label": "config.js",
@@ -2301,8 +2565,8 @@
       "_origin": "ast",
       "community": 15,
       "norm_label": "config.js",
-      "id": "web_js_config",
-      "community_name": "config.js"
+      "community_name": "config.js",
+      "id": "web_js_config"
     },
     {
       "label": "num()",
@@ -2312,8 +2576,8 @@
       "_origin": "ast",
       "community": 15,
       "norm_label": "num()",
-      "id": "web_js_config_num",
-      "community_name": "config.js"
+      "community_name": "config.js",
+      "id": "web_js_config_num"
     },
     {
       "label": "list()",
@@ -2323,8 +2587,8 @@
       "_origin": "ast",
       "community": 15,
       "norm_label": "list()",
-      "id": "web_js_config_list",
-      "community_name": "config.js"
+      "community_name": "config.js",
+      "id": "web_js_config_list"
     },
     {
       "label": "str()",
@@ -2334,8 +2598,8 @@
       "_origin": "ast",
       "community": 15,
       "norm_label": "str()",
-      "id": "web_js_config_str",
-      "community_name": "config.js"
+      "community_name": "config.js",
+      "id": "web_js_config_str"
     },
     {
       "label": "getConfig()",
@@ -2345,8 +2609,8 @@
       "_origin": "ast",
       "community": 15,
       "norm_label": "getconfig()",
-      "id": "web_js_config_getconfig",
-      "community_name": "config.js"
+      "community_name": "config.js",
+      "id": "web_js_config_getconfig"
     },
     {
       "label": "core.js",
@@ -2356,8 +2620,8 @@
       "_origin": "ast",
       "community": 18,
       "norm_label": "core.js",
-      "id": "web_js_core",
-      "community_name": "core.js"
+      "community_name": "core.js",
+      "id": "web_js_core"
     },
     {
       "label": "goToSetup()",
@@ -2367,8 +2631,8 @@
       "_origin": "ast",
       "community": 18,
       "norm_label": "gotosetup()",
-      "id": "web_js_core_gotosetup",
-      "community_name": "core.js"
+      "community_name": "core.js",
+      "id": "web_js_core_gotosetup"
     },
     {
       "label": "guardBfcache()",
@@ -2378,8 +2642,8 @@
       "_origin": "ast",
       "community": 18,
       "norm_label": "guardbfcache()",
-      "id": "web_js_core_guardbfcache",
-      "community_name": "core.js"
+      "community_name": "core.js",
+      "id": "web_js_core_guardbfcache"
     },
     {
       "label": "deck.js",
@@ -2389,8 +2653,8 @@
       "_origin": "ast",
       "community": 16,
       "norm_label": "deck.js",
-      "id": "web_js_deck",
-      "community_name": "deck.js"
+      "community_name": "deck.js",
+      "id": "web_js_deck"
     },
     {
       "label": "prettyCard()",
@@ -2400,8 +2664,8 @@
       "_origin": "ast",
       "community": 16,
       "norm_label": "prettycard()",
-      "id": "web_js_deck_prettycard",
-      "community_name": "deck.js"
+      "community_name": "deck.js",
+      "id": "web_js_deck_prettycard"
     },
     {
       "label": "isRedSuit()",
@@ -2411,8 +2675,8 @@
       "_origin": "ast",
       "community": 16,
       "norm_label": "isredsuit()",
-      "id": "web_js_deck_isredsuit",
-      "community_name": "deck.js"
+      "community_name": "deck.js",
+      "id": "web_js_deck_isredsuit"
     },
     {
       "label": "fullDeck()",
@@ -2422,8 +2686,8 @@
       "_origin": "ast",
       "community": 16,
       "norm_label": "fulldeck()",
-      "id": "web_js_deck_fulldeck",
-      "community_name": "deck.js"
+      "community_name": "deck.js",
+      "id": "web_js_deck_fulldeck"
     },
     {
       "label": "net.js",
@@ -2433,8 +2697,8 @@
       "_origin": "ast",
       "community": 24,
       "norm_label": "net.js",
-      "id": "web_js_net",
-      "community_name": "net.js"
+      "community_name": "net.js",
+      "id": "web_js_net"
     },
     {
       "label": "postJSON()",
@@ -2444,8 +2708,8 @@
       "_origin": "ast",
       "community": 24,
       "norm_label": "postjson()",
-      "id": "web_js_net_postjson",
-      "community_name": "net.js"
+      "community_name": "net.js",
+      "id": "web_js_net_postjson"
     },
     {
       "label": "memorize.js",
@@ -2455,8 +2719,8 @@
       "_origin": "ast",
       "community": 11,
       "norm_label": "memorize.js",
-      "id": "web_js_pages_memorize",
-      "community_name": "memorize.js"
+      "community_name": "memorize.js",
+      "id": "web_js_pages_memorize"
     },
     {
       "label": "leaveToRecall()",
@@ -2466,8 +2730,8 @@
       "_origin": "ast",
       "community": 11,
       "norm_label": "leavetorecall()",
-      "id": "web_js_pages_memorize_leavetorecall",
-      "community_name": "memorize.js"
+      "community_name": "memorize.js",
+      "id": "web_js_pages_memorize_leavetorecall"
     },
     {
       "label": "showSequence()",
@@ -2477,8 +2741,8 @@
       "_origin": "ast",
       "community": 11,
       "norm_label": "showsequence()",
-      "id": "web_js_pages_memorize_showsequence",
-      "community_name": "memorize.js"
+      "community_name": "memorize.js",
+      "id": "web_js_pages_memorize_showsequence"
     },
     {
       "label": "startCountdown()",
@@ -2488,8 +2752,8 @@
       "_origin": "ast",
       "community": 11,
       "norm_label": "startcountdown()",
-      "id": "web_js_pages_memorize_startcountdown",
-      "community_name": "memorize.js"
+      "community_name": "memorize.js",
+      "id": "web_js_pages_memorize_startcountdown"
     },
     {
       "label": "showError()",
@@ -2499,8 +2763,8 @@
       "_origin": "ast",
       "community": 11,
       "norm_label": "showerror()",
-      "id": "web_js_pages_memorize_showerror",
-      "community_name": "memorize.js"
+      "community_name": "memorize.js",
+      "id": "web_js_pages_memorize_showerror"
     },
     {
       "label": "init()",
@@ -2510,8 +2774,8 @@
       "_origin": "ast",
       "community": 11,
       "norm_label": "init()",
-      "id": "web_js_pages_memorize_init",
-      "community_name": "memorize.js"
+      "community_name": "memorize.js",
+      "id": "web_js_pages_memorize_init"
     },
     {
       "label": "recall-cards.js",
@@ -2521,8 +2785,8 @@
       "_origin": "ast",
       "community": 19,
       "norm_label": "recall-cards.js",
-      "id": "web_js_pages_recall_cards",
-      "community_name": "recall-cards.js"
+      "community_name": "recall-cards.js",
+      "id": "web_js_pages_recall_cards"
     },
     {
       "label": "lastFilledIndex()",
@@ -2532,8 +2796,8 @@
       "_origin": "ast",
       "community": 19,
       "norm_label": "lastfilledindex()",
-      "id": "web_js_pages_recall_cards_lastfilledindex",
-      "community_name": "recall-cards.js"
+      "community_name": "recall-cards.js",
+      "id": "web_js_pages_recall_cards_lastfilledindex"
     },
     {
       "label": "buildCards()",
@@ -2543,8 +2807,8 @@
       "_origin": "ast",
       "community": 19,
       "norm_label": "buildcards()",
-      "id": "web_js_pages_recall_cards_buildcards",
-      "community_name": "recall-cards.js"
+      "community_name": "recall-cards.js",
+      "id": "web_js_pages_recall_cards_buildcards"
     },
     {
       "label": "recall-colors.js",
@@ -2554,8 +2818,8 @@
       "_origin": "ast",
       "community": 20,
       "norm_label": "recall-colors.js",
-      "id": "web_js_pages_recall_colors",
-      "community_name": "recall-colors.js"
+      "community_name": "recall-colors.js",
+      "id": "web_js_pages_recall_colors"
     },
     {
       "label": "lastFilledIndex()",
@@ -2565,8 +2829,8 @@
       "_origin": "ast",
       "community": 20,
       "norm_label": "lastfilledindex()",
-      "id": "web_js_pages_recall_colors_lastfilledindex",
-      "community_name": "recall-colors.js"
+      "community_name": "recall-colors.js",
+      "id": "web_js_pages_recall_colors_lastfilledindex"
     },
     {
       "label": "buildColors()",
@@ -2576,8 +2840,8 @@
       "_origin": "ast",
       "community": 20,
       "norm_label": "buildcolors()",
-      "id": "web_js_pages_recall_colors_buildcolors",
-      "community_name": "recall-colors.js"
+      "community_name": "recall-colors.js",
+      "id": "web_js_pages_recall_colors_buildcolors"
     },
     {
       "label": "recall-numbers.js",
@@ -2587,8 +2851,8 @@
       "_origin": "ast",
       "community": 21,
       "norm_label": "recall-numbers.js",
-      "id": "web_js_pages_recall_numbers",
-      "community_name": "recall-numbers.js"
+      "community_name": "recall-numbers.js",
+      "id": "web_js_pages_recall_numbers"
     },
     {
       "label": "lastFilledIndex()",
@@ -2598,8 +2862,8 @@
       "_origin": "ast",
       "community": 21,
       "norm_label": "lastfilledindex()",
-      "id": "web_js_pages_recall_numbers_lastfilledindex",
-      "community_name": "recall-numbers.js"
+      "community_name": "recall-numbers.js",
+      "id": "web_js_pages_recall_numbers_lastfilledindex"
     },
     {
       "label": "buildNumbers()",
@@ -2609,8 +2873,8 @@
       "_origin": "ast",
       "community": 21,
       "norm_label": "buildnumbers()",
-      "id": "web_js_pages_recall_numbers_buildnumbers",
-      "community_name": "recall-numbers.js"
+      "community_name": "recall-numbers.js",
+      "id": "web_js_pages_recall_numbers_buildnumbers"
     },
     {
       "label": "recall.js",
@@ -2620,8 +2884,8 @@
       "_origin": "ast",
       "community": 12,
       "norm_label": "recall.js",
-      "id": "web_js_pages_recall",
-      "community_name": "recall.js"
+      "community_name": "recall.js",
+      "id": "web_js_pages_recall"
     },
     {
       "label": "answer()",
@@ -2631,8 +2895,8 @@
       "_origin": "ast",
       "community": 12,
       "norm_label": "answer()",
-      "id": "web_js_pages_recall_answer",
-      "community_name": "recall.js"
+      "community_name": "recall.js",
+      "id": "web_js_pages_recall_answer"
     },
     {
       "label": "refreshCheck()",
@@ -2642,8 +2906,8 @@
       "_origin": "ast",
       "community": 12,
       "norm_label": "refreshcheck()",
-      "id": "web_js_pages_recall_refreshcheck",
-      "community_name": "recall.js"
+      "community_name": "recall.js",
+      "id": "web_js_pages_recall_refreshcheck"
     },
     {
       "label": "mountBuilder()",
@@ -2653,8 +2917,8 @@
       "_origin": "ast",
       "community": 12,
       "norm_label": "mountbuilder()",
-      "id": "web_js_pages_recall_mountbuilder",
-      "community_name": "recall.js"
+      "community_name": "recall.js",
+      "id": "web_js_pages_recall_mountbuilder"
     },
     {
       "label": "bindActions()",
@@ -2664,8 +2928,8 @@
       "_origin": "ast",
       "community": 12,
       "norm_label": "bindactions()",
-      "id": "web_js_pages_recall_bindactions",
-      "community_name": "recall.js"
+      "community_name": "recall.js",
+      "id": "web_js_pages_recall_bindactions"
     },
     {
       "label": "submit()",
@@ -2675,8 +2939,8 @@
       "_origin": "ast",
       "community": 12,
       "norm_label": "submit()",
-      "id": "web_js_pages_recall_submit",
-      "community_name": "recall.js"
+      "community_name": "recall.js",
+      "id": "web_js_pages_recall_submit"
     },
     {
       "label": "result.js",
@@ -2686,8 +2950,8 @@
       "_origin": "ast",
       "community": 22,
       "norm_label": "result.js",
-      "id": "web_js_pages_result",
-      "community_name": "result.js"
+      "community_name": "result.js",
+      "id": "web_js_pages_result"
     },
     {
       "label": "renderDiff()",
@@ -2697,8 +2961,8 @@
       "_origin": "ast",
       "community": 22,
       "norm_label": "renderdiff()",
-      "id": "web_js_pages_result_renderdiff",
-      "community_name": "result.js"
+      "community_name": "result.js",
+      "id": "web_js_pages_result_renderdiff"
     },
     {
       "label": "bindActions()",
@@ -2708,8 +2972,8 @@
       "_origin": "ast",
       "community": 22,
       "norm_label": "bindactions()",
-      "id": "web_js_pages_result_bindactions",
-      "community_name": "result.js"
+      "community_name": "result.js",
+      "id": "web_js_pages_result_bindactions"
     },
     {
       "label": "setup.js",
@@ -2719,8 +2983,8 @@
       "_origin": "ast",
       "community": 13,
       "norm_label": "setup.js",
-      "id": "web_js_pages_setup",
-      "community_name": "setup.js"
+      "community_name": "setup.js",
+      "id": "web_js_pages_setup"
     },
     {
       "label": "bindTabs()",
@@ -2730,8 +2994,8 @@
       "_origin": "ast",
       "community": 13,
       "norm_label": "bindtabs()",
-      "id": "web_js_pages_setup_bindtabs",
-      "community_name": "setup.js"
+      "community_name": "setup.js",
+      "id": "web_js_pages_setup_bindtabs"
     },
     {
       "label": "bindSliders()",
@@ -2741,8 +3005,8 @@
       "_origin": "ast",
       "community": 13,
       "norm_label": "bindsliders()",
-      "id": "web_js_pages_setup_bindsliders",
-      "community_name": "setup.js"
+      "community_name": "setup.js",
+      "id": "web_js_pages_setup_bindsliders"
     },
     {
       "label": "bindStart()",
@@ -2752,8 +3016,8 @@
       "_origin": "ast",
       "community": 13,
       "norm_label": "bindstart()",
-      "id": "web_js_pages_setup_bindstart",
-      "community_name": "setup.js"
+      "community_name": "setup.js",
+      "id": "web_js_pages_setup_bindstart"
     },
     {
       "label": "applyConfig()",
@@ -2763,8 +3027,8 @@
       "_origin": "ast",
       "community": 13,
       "norm_label": "applyconfig()",
-      "id": "web_js_pages_setup_applyconfig",
-      "community_name": "setup.js"
+      "community_name": "setup.js",
+      "id": "web_js_pages_setup_applyconfig"
     },
     {
       "label": "init()",
@@ -2774,8 +3038,8 @@
       "_origin": "ast",
       "community": 13,
       "norm_label": "init()",
-      "id": "web_js_pages_setup_init",
-      "community_name": "setup.js"
+      "community_name": "setup.js",
+      "id": "web_js_pages_setup_init"
     },
     {
       "label": "storage.js",
@@ -2785,8 +3049,8 @@
       "_origin": "ast",
       "community": 17,
       "norm_label": "storage.js",
-      "id": "web_js_storage",
-      "community_name": "storage.js"
+      "community_name": "storage.js",
+      "id": "web_js_storage"
     },
     {
       "label": "save()",
@@ -2796,8 +3060,8 @@
       "_origin": "ast",
       "community": 17,
       "norm_label": "save()",
-      "id": "web_js_storage_save",
-      "community_name": "storage.js"
+      "community_name": "storage.js",
+      "id": "web_js_storage_save"
     },
     {
       "label": "take()",
@@ -2807,8 +3071,8 @@
       "_origin": "ast",
       "community": 17,
       "norm_label": "take()",
-      "id": "web_js_storage_take",
-      "community_name": "storage.js"
+      "community_name": "storage.js",
+      "id": "web_js_storage_take"
     },
     {
       "label": "clearHandoff()",
@@ -2818,8 +3082,8 @@
       "_origin": "ast",
       "community": 17,
       "norm_label": "clearhandoff()",
-      "id": "web_js_storage_clearhandoff",
-      "community_name": "storage.js"
+      "community_name": "storage.js",
+      "id": "web_js_storage_clearhandoff"
     },
     {
       "label": "ui.js",
@@ -2829,8 +3093,8 @@
       "_origin": "ast",
       "community": 23,
       "norm_label": "ui.js",
-      "id": "web_js_ui",
-      "community_name": "ui.js"
+      "community_name": "ui.js",
+      "id": "web_js_ui"
     },
     {
       "label": "fmtTime()",
@@ -2840,8 +3104,8 @@
       "_origin": "ast",
       "community": 23,
       "norm_label": "fmttime()",
-      "id": "web_js_ui_fmttime",
-      "community_name": "ui.js"
+      "community_name": "ui.js",
+      "id": "web_js_ui_fmttime"
     },
     {
       "label": "chip()",
@@ -2851,11 +3115,242 @@
       "_origin": "ast",
       "community": 23,
       "norm_label": "chip()",
-      "id": "web_js_ui_chip",
-      "community_name": "ui.js"
+      "community_name": "ui.js",
+      "id": "web_js_ui_chip"
     }
   ],
   "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_plugins_graphify",
+      "target": "opencode_plugins_graphify_graphifyplugin",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_plugins_graphify_rationale_4",
+      "target": "opencode_plugins_graphify",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_skills_ponytail_skill",
+      "target": "opencode_skills_ponytail_skill_ponytail",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L103",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_skills_ponytail_skill_ponytail",
+      "target": "opencode_skills_ponytail_skill_boundaries",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L66",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_skills_ponytail_skill_ponytail",
+      "target": "opencode_skills_ponytail_skill_intensity",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L56",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_skills_ponytail_skill_ponytail",
+      "target": "opencode_skills_ponytail_skill_output",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L16",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_skills_ponytail_skill_ponytail",
+      "target": "opencode_skills_ponytail_skill_persistence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L46",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_skills_ponytail_skill_ponytail",
+      "target": "opencode_skills_ponytail_skill_rules",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_skills_ponytail_skill_ponytail",
+      "target": "opencode_skills_ponytail_skill_the_ladder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/skills/ponytail/SKILL.md",
+      "source_location": "L80",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "opencode_skills_ponytail_skill_ponytail",
+      "target": "opencode_skills_ponytail_skill_when_not_to_be_lazy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents",
+      "target": "agents_agents_md_mempalace",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L38",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_commands",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L73",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_config_precedence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L78",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_conventions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L64",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_dependency_rules_enforced_by_review",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L87",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_do_not_do",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L98",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_graphify",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L53",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_layout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_role",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L94",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_skills",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "agents_agents_md_mempalace",
+      "target": "agents_workflow_pipeline_follow_in_order_no_skipping",
+      "confidence_score": 1.0
+    },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
@@ -7891,5 +8386,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "2a2bd0b06b990fda72c8e0da300669c8f2bcd14b"
+  "built_at_commit": "6313bf490213f8d09b9c8298a13981c0f9f29f90"
 }

@@ -213,5 +213,95 @@
     "mtime": 1790069114.5703843,
     "ast_hash": "3d67cdf92845852c3bff099601975a3b",
     "semantic_hash": "3d67cdf92845852c3bff099601975a3b"
+  },
+  ".opencode/opencode.json": {
+    "mtime": 1790070152.6070805,
+    "ast_hash": "f2ae21510d07365eb2bce8159272c7a0",
+    "semantic_hash": ""
+  },
+  ".opencode/plugins/graphify.js": {
+    "mtime": 1790070152.6070805,
+    "ast_hash": "b33d000860642c6f4907a877e0387a21",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/ponytail/SKILL.md": {
+    "mtime": 1790070125.6105797,
+    "ast_hash": "dc112bb37cb0e6862f6142c662d3b972",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1790070377.314985,
+    "ast_hash": "166454b712ab32b4f86d03225a8f29fb",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1790069497.7538302,
+    "ast_hash": "ab535ab20f9c253c273a4d7074232782",
+    "semantic_hash": ""
+  },
+  "docs/architecture.md": {
+    "mtime": 1790069503.4613476,
+    "ast_hash": "8008a13af01066f05ee0a1314d7c5c77",
+    "semantic_hash": ""
+  },
+  "openspec/changes/mempalace-mvp/design.md": {
+    "mtime": 1790064030.916017,
+    "ast_hash": "f12a31ab3cebb4a6cece49d1530a5945",
+    "semantic_hash": ""
+  },
+  "openspec/changes/mempalace-mvp/proposal.md": {
+    "mtime": 1790064331.8831937,
+    "ast_hash": "0c0c216c1866663a42e4afafe9d5ac9e",
+    "semantic_hash": ""
+  },
+  "openspec/changes/mempalace-mvp/specs/api.md": {
+    "mtime": 1790064055.695299,
+    "ast_hash": "ca6462a699ba3c96c6c21441df7b0d0d",
+    "semantic_hash": ""
+  },
+  "openspec/changes/mempalace-mvp/specs/cards.md": {
+    "mtime": 1790064053.2731118,
+    "ast_hash": "957c001163eda28cfd82d22fe85a7a2c",
+    "semantic_hash": ""
+  },
+  "openspec/changes/mempalace-mvp/specs/colors.md": {
+    "mtime": 1790064050.068204,
+    "ast_hash": "2f2c43c6d9d6165f96a436ddd87bafc2",
+    "semantic_hash": ""
+  },
+  "openspec/changes/mempalace-mvp/specs/main.md": {
+    "mtime": 1790064040.088335,
+    "ast_hash": "63336dbc6ccec4f8f4a2b8c1aa19c94e",
+    "semantic_hash": ""
+  },
+  "openspec/changes/mempalace-mvp/specs/numbers.md": {
+    "mtime": 1790064047.3725598,
+    "ast_hash": "6affd980d085fcf06a69b3779b4579ef",
+    "semantic_hash": ""
+  },
+  "openspec/changes/mempalace-mvp/tasks.md": {
+    "mtime": 1790064033.7293642,
+    "ast_hash": "6ff78912f118a3b0bde72acc07cd3b4d",
+    "semantic_hash": ""
+  },
+  "web/memorize.html": {
+    "mtime": 1790069138.5927877,
+    "ast_hash": "ad16c1776004a05895469c3d51329e10",
+    "semantic_hash": ""
+  },
+  "web/recall.html": {
+    "mtime": 1790069138.5936718,
+    "ast_hash": "0b102b611f8ddefa08c9a31b6ae74250",
+    "semantic_hash": ""
+  },
+  "web/result.html": {
+    "mtime": 1790069138.5941775,
+    "ast_hash": "f76004b4b0ac45774250232316f7bcdb",
+    "semantic_hash": ""
+  },
+  "web/setup.html": {
+    "mtime": 1790069138.5927877,
+    "ast_hash": "e8289edb4a690d5f2ee514eb0245a90c",
+    "semantic_hash": ""
   }
 }

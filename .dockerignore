@@ -1,14 +1,18 @@
+# Kept at the build-context root: Docker reads .dockerignore from the context
+# root even when the Dockerfile lives in deploy/. Build with context = repo root.
 .git
 .gitignore
 .dockerignore
-Dockerfile*
-docker-compose*.yml
+deploy/Dockerfile*
+deploy/docker-compose*.yml
 .env
 .env.*
-tests/
+backend/tests/
 docs/
 openspec/
-.opengstack/
+.opencode/
+.openspecpm/
+graphify-out/
 *.md
 .vscode/
 .idea/

@@ -1,4 +1,0 @@
-{"ts":"2026-09-22T07:59:46.491Z","command":"propose","args":{"feature":"mempalace-mvp","prompt":"Anonymous mobile-first memory training: numbers, colors, cards sequences with memorize timer, free training loop, Go+PostgreSQL","type":"feature","offline":true},"result":"ok","error":null}
-{"ts":"2026-09-22T08:00:59.747Z","command":"validate","args":{},"result":"ok","error":null}
-{"ts":"2026-09-22T08:01:03.464Z","command":"status","args":{},"result":"ok","error":null}
-{"ts":"2026-09-22T08:05:34.926Z","command":"validate","args":{},"result":"ok","error":null}

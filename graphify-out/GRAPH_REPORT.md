@@ -1,15 +1,16 @@
-# Graph Report - .  (2026-09-22)
+# Graph Report - MemPalace  (2026-09-22)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 56 files · ~15,948 words
+- Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 259 nodes · 434 edges · 26 communities (19 shown, 7 thin omitted)
-- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 68 edges (avg confidence: 0.79)
+- 283 nodes · 455 edges · 28 communities (20 shown, 8 thin omitted)
+- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 68 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2a2bd0b0`
+- Built from commit: `6313bf49`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,6 +36,8 @@
 - recall-colors.js
 - recall-numbers.js
 - mempalace
+- Ponytail
+- graphify.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `DefaultLimits()` - 22 edges
@@ -44,9 +47,9 @@
 5. `newMuxWith()` - 13 edges
 6. `Limits` - 12 edges
 7. `Service` - 12 edges
-8. `handleCreate()` - 9 edges
-9. `applyEnv()` - 9 edges
-10. `MemoryStore` - 9 edges
+8. `AGENTS.md — MemPalace` - 11 edges
+9. `handleCreate()` - 9 edges
+10. `applyEnv()` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `main()` --calls--> `NewMux()`  [INFERRED]
@@ -63,7 +66,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (26 total, 7 thin omitted)
+## Communities (28 total, 8 thin omitted)
 
 ### Community 0 - "Load"
 Cohesion: 0.17
@@ -75,27 +78,27 @@ Nodes (22): fakeIDs, fakeRand, ResponseRecorder, T, TestApiConfigDefaults(), Tes
 
 ### Community 2 - "Round"
 Cohesion: 0.10
-Nodes (13): Round, Type, MemoryStore, Time, Duration, Time, NewMemoryStore(), Context (+5 more)
+Nodes (13): Round, MemoryStore, Time, Duration, Time, NewMemoryStore(), Context, Duration (+5 more)
 
 ### Community 3 - "NewMux"
 Cohesion: 0.16
 Nodes (18): HandlerFunc, Limits, handleConfig(), HandlerFunc, Limits, handleCheck(), handleCreate(), handleHealth() (+10 more)
 
 ### Community 4 - "DefaultLimits"
-Cohesion: 0.20
-Nodes (17): fakeRand, DefaultLimits(), T, TestLimitsSanitized(), TestValidateLength(), TestValidateMemorizeSec(), TestValidateRoundParams(), TestValidateType() (+9 more)
+Cohesion: 0.13
+Nodes (26): fakeRand, DefaultLimits(), fakeIDs, fakeRand, T, TestLimitsSanitized(), TestValidateLength(), TestValidateMemorizeSec() (+18 more)
 
 ### Community 5 - "Service"
-Cohesion: 0.17
-Nodes (12): Rand, AllEqual(), Diff(), Limits, joinList(), Limits, Time, New() (+4 more)
+Cohesion: 0.24
+Nodes (10): Rand, AllEqual(), Diff(), Limits, Time, New(), CheckResult, IDGen (+2 more)
 
 ### Community 6 - "round_service_test.go"
-Cohesion: 0.22
-Nodes (10): fakeIDs, fakeRand, fakeStore, T, newFakeStore(), TestCheckRound_LengthMismatch(), TestCheckRound_NotFound(), TestCheckRound_SuccessAndDiff() (+2 more)
+Cohesion: 0.17
+Nodes (11): AGENTS.md — MemPalace, Commands, Config precedence, Conventions, Dependency rules (enforced by review), Do NOT do, graphify, Layout (+3 more)
 
 ### Community 7 - "Limits"
-Cohesion: 0.19
-Nodes (3): clamp(), Limits, Regexp
+Cohesion: 0.12
+Nodes (6): Type, Limits, joinList(), clamp(), Limits, Regexp
 
 ### Community 8 - "main"
 Cohesion: 0.20
@@ -121,20 +124,24 @@ Nodes (5): answer(), bindActions(), mountBuilder(), refreshCheck(), submit()
 Cohesion: 0.60
 Nodes (5): applyConfig(), bindSliders(), bindStart(), bindTabs(), init()
 
+### Community 26 - "Ponytail"
+Cohesion: 0.22
+Nodes (8): Boundaries, Intensity, Output, Persistence, Ponytail, Rules, The ladder, When NOT to be lazy
+
 ## Knowledge Gaps
-- **1 isolated node(s):** `mempalace`
+- **18 isolated node(s):** `Persistence`, `The ladder`, `Rules`, `Output`, `Intensity` (+13 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `DefaultLimits()` connect `DefaultLimits` to `Load`, `newMuxWith`, `round_service_test.go`, `Limits`?**
-  _High betweenness centrality (0.219) - this node is a cross-community bridge._
-- **Why does `Type` connect `Round` to `Load`, `NewMux`, `Service`, `Limits`, `.Bind`?**
-  _High betweenness centrality (0.197) - this node is a cross-community bridge._
+- **Why does `DefaultLimits()` connect `DefaultLimits` to `Load`, `newMuxWith`, `Limits`?**
+  _High betweenness centrality (0.184) - this node is a cross-community bridge._
+- **Why does `Type` connect `Limits` to `Load`, `.Bind`, `Round`, `NewMux`?**
+  _High betweenness centrality (0.165) - this node is a cross-community bridge._
 - **Why does `Load()` connect `Load` to `main`, `DefaultLimits`?**
-  _High betweenness centrality (0.150) - this node is a cross-community bridge._
+  _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Are the 19 inferred relationships involving `DefaultLimits()` (e.g. with `Load()` and `TestApiConfigDefaults()`) actually correct?**
   _`DefaultLimits()` has 19 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 9 inferred relationships involving `Load()` (e.g. with `main()` and `DefaultLimits()`) actually correct?**

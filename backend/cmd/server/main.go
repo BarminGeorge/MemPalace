@@ -67,7 +67,7 @@ func main() {
 func runMigrations(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 	candidates := []string{
 		filepath.Join(dir, "0001_rounds.sql"),
-		// Dev fallback: `go run ./cmd/server` from the repo root's cmd/server dir.
+		// Dev fallback: `go run ./cmd/server` from the backend/cmd/server dir.
 		filepath.Join("..", "..", dir, "0001_rounds.sql"),
 	}
 	for _, path := range candidates {

@@ -26,8 +26,12 @@ coverage.html
 /node_modules/
 npm-debug.log*
 
-# OpenSpecPM local state (not committed per conventions)
-.openspecpm/state.json
+# OpenSpecPM local state/logs (real specs live in openspec/)
+.openspecpm/
+
+# graphify machine-local byproducts (graph itself is committed)
+graphify-out/.graphify_root
+graphify-out/[0-9]*/
 
 # OS / IDE
 .DS_Store
