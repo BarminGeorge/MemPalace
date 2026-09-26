@@ -1,7 +1,7 @@
 ---
 name: mempalace-auth
 type: feature
-status: draft
+status: shipped
 schema_version: 1
 ---
 
