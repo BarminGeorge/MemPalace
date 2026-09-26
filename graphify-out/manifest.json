@@ -15,13 +15,13 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1790169186.5416217,
-    "ast_hash": "fb731565ab6187b9b4f33cf9a8a8b859",
+    "mtime": 1790416179.0995917,
+    "ast_hash": "45005aeec612954fd4b4ad4803c6d1a7",
     "semantic_hash": ""
   },
   "docs/architecture.md": {
-    "mtime": 1790170882.3863204,
-    "ast_hash": "fa2dfa8b6c54406ee4a443683c838da4",
+    "mtime": 1790416179.100136,
+    "ast_hash": "f6d4844a4b69670c75e2dd939bd66bc6",
     "semantic_hash": ""
   },
   "openspec/changes/mempalace-mvp/design.md": {
@@ -70,8 +70,8 @@
     "semantic_hash": ""
   },
   "backend/cmd/server/main.go": {
-    "mtime": 1790170585.6822405,
-    "ast_hash": "dabe6385106c1b49cf72af6b467fec5e",
+    "mtime": 1790416337.1293533,
+    "ast_hash": "9b076052f04b04f0416b74be67c7126b",
     "semantic_hash": ""
   },
   "backend/go.mod": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "backend/internal/api/config_handler.go": {
-    "mtime": 1790170567.773466,
-    "ast_hash": "fcff59d69d799aacf678db2e4074155b",
+    "mtime": 1790415909.2412426,
+    "ast_hash": "f1e0f4a861318b95a5c6262c81e6c787",
     "semantic_hash": ""
   },
   "backend/internal/api/dto.go": {
@@ -100,8 +100,8 @@
     "semantic_hash": ""
   },
   "backend/internal/api/router.go": {
-    "mtime": 1790170561.7100987,
-    "ast_hash": "352f7f9ec7beb5d52b34121d2edf8e22",
+    "mtime": 1790415909.2673745,
+    "ast_hash": "4b6f56bcd51b4819d7ea352ba08bf34f",
     "semantic_hash": ""
   },
   "backend/internal/api/static.go": {
@@ -130,13 +130,13 @@
     "semantic_hash": ""
   },
   "backend/internal/infra/config.go": {
-    "mtime": 1790170539.349859,
-    "ast_hash": "d94f16e42b86b939a90a8150dc094b1c",
+    "mtime": 1790416028.1242733,
+    "ast_hash": "a5fdea1f67797f85ae3f28513753c986",
     "semantic_hash": ""
   },
   "backend/internal/infra/janitor.go": {
-    "mtime": 1790170589.9450345,
-    "ast_hash": "a217c45d4b259dad1c507db414fb239e",
+    "mtime": 1790416031.1931875,
+    "ast_hash": "2085922808b135ad9b57dc3a9989cc01",
     "semantic_hash": ""
   },
   "backend/internal/infra/memory.go": {
@@ -185,8 +185,8 @@
     "semantic_hash": ""
   },
   "backend/tests/integration/support_test.go": {
-    "mtime": 1790170644.2090242,
-    "ast_hash": "ad0d2feccdc7a79e180f17eedec3c130",
+    "mtime": 1790415915.2248938,
+    "ast_hash": "39a9ab6773a0ab403f0cfff834cbf6fc",
     "semantic_hash": ""
   },
   "backend/tests/unit/domain/exercise_test.go": {
@@ -275,8 +275,8 @@
     "semantic_hash": ""
   },
   "deploy/docker-compose.yml": {
-    "mtime": 1790170866.9673896,
-    "ast_hash": "1b824223bc8e3762f3557a8858aeef71",
+    "mtime": 1790416172.9571745,
+    "ast_hash": "a8d106f10ecc99a7775f981c832e7928",
     "semantic_hash": ""
   },
   "frontend/web/memorize.html": {
@@ -380,8 +380,8 @@
     "semantic_hash": ""
   },
   "openspec/changes/mempalace-auth/proposal.md": {
-    "mtime": 1790169978.831826,
-    "ast_hash": "4d54a476eab32f965c2684cb71dbd938",
+    "mtime": 1790414006.8098104,
+    "ast_hash": "42ad15ab029763115d9ec0fe7c748a14",
     "semantic_hash": ""
   },
   "openspec/changes/mempalace-auth/specs/auth.md": {
@@ -390,8 +390,48 @@
     "semantic_hash": ""
   },
   "openspec/changes/mempalace-auth/tasks.md": {
-    "mtime": 1790170013.9886198,
-    "ast_hash": "dde974d40c33ef356ce9945ff25ce6ca",
+    "mtime": 1790414013.325505,
+    "ast_hash": "7fa80ae1245ee4265ae578dd4ed397ad",
+    "semantic_hash": ""
+  },
+  "backend/cmd/server/main_test.go": {
+    "mtime": 1790415947.812351,
+    "ast_hash": "95210dd583a8e03b2332ff3db14da5c4",
+    "semantic_hash": ""
+  },
+  "backend/tests/integration/version_test.go": {
+    "mtime": 1790415893.106741,
+    "ast_hash": "af61b110b69ccd6076fdb9bf29259288",
+    "semantic_hash": ""
+  },
+  "backend/tests/unit/infra/config_ops_test.go": {
+    "mtime": 1790416019.4021652,
+    "ast_hash": "47be240328b700ae628b128f3a7c5c2e",
+    "semantic_hash": ""
+  },
+  "deploy/docker-compose.override.yml": {
+    "mtime": 1790415799.6951742,
+    "ast_hash": "5a04a339e1ae29638a2f328d775d8fd3",
+    "semantic_hash": ""
+  },
+  "openspec/changes/twelve-factor/design.md": {
+    "mtime": 1790414767.8350284,
+    "ast_hash": "e6789a3f0a0fc885a5dff768cf3e1ffc",
+    "semantic_hash": ""
+  },
+  "openspec/changes/twelve-factor/proposal.md": {
+    "mtime": 1790415457.8593776,
+    "ast_hash": "2127b8088b9d578e312896acc76c57ef",
+    "semantic_hash": ""
+  },
+  "openspec/changes/twelve-factor/specs/twelve-factor.md": {
+    "mtime": 1790414786.984835,
+    "ast_hash": "f710aec128e7cf02ad397548347c33eb",
+    "semantic_hash": ""
+  },
+  "openspec/changes/twelve-factor/tasks.md": {
+    "mtime": 1790415457.8599114,
+    "ast_hash": "1c163a7d1a7b3b6b57016d6d93611a77",
     "semantic_hash": ""
   }
 }

@@ -10,9 +10,12 @@
 
 ARG GO_VERSION=1.26
 ARG ALPINE_VERSION=3.20
+ARG VERSION=dev
 
 # ---------- builder: только инструменты сборки, в финал не попадёт (п.4) ----------
 FROM golang:${GO_VERSION}-alpine AS builder
+# ARG до первого FROM в стейджах не виден — повторяем (иначе VERSION пуст).
+ARG VERSION=dev
 WORKDIR /src
 
 # Сначала только go.mod/go.sum — слой кешируется, пока не меняются зависимости (п.12)
@@ -21,8 +24,9 @@ RUN go mod download && go mod verify
 
 COPY backend/cmd ./cmd
 COPY backend/internal ./internal
-# -trimpath + -s -w: воспроизводимая сборка и меньший бинарь
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /app/server ./cmd/server
+# -trimpath + -s -w: воспроизводимая сборка и меньший бинарь.
+# VERSION: неизменяемый id релиза (Ф5), виден в GET /api/version.
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /app/server ./cmd/server
 
 # ---------- runtime: минимальный официальный образ с пином версии (п.5, п.6, п.7) ----------
 FROM alpine:${ALPINE_VERSION}

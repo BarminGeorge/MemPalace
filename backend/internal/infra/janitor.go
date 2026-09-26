@@ -8,8 +8,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func StartJanitor(ctx context.Context, pool *pgxpool.Pool, ttl, interval time.Duration, logger *slog.Logger) {
-	if pool == nil {
+func StartJanitor(ctx context.Context, pool *pgxpool.Pool, ttl, interval time.Duration, logger *slog.Logger, enabled bool) {
+	if pool == nil || !enabled {
 		return
 	}
 	go func() {

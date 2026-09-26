@@ -36,3 +36,15 @@ func handleConfig(limits domain.Limits, authProviders []string) gin.HandlerFunc 
 		writeJSON(c, http.StatusOK, payload)
 	}
 }
+
+// handleVersion reports the immutable release id (Ф5 build/release/run).
+// Set via ldflags `-X main.version=${VERSION}`; "dev" outside Docker.
+func handleVersion(version string) gin.HandlerFunc {
+	if version == "" {
+		version = "dev"
+	}
+	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		writeJSON(c, http.StatusOK, gin.H{"version": version})
+	}
+}

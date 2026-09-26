@@ -13,10 +13,29 @@ services:
       timeout: 3s
       retries: 20
 
+  # One-off admin process (Ф12): same image + env as app, exits after DDL.
+  migrate:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        VERSION: "${VERSION:-dev}"
+    image: "mempalace:${VERSION:-dev}"
+    command: ["migrate"]
+    environment:
+      DATABASE_URL: "postgres://mempalace:mempalace@db:5432/mempalace?sslmode=disable"
+      MIGRATIONS_DIR: "migrations"
+    depends_on:
+      db:
+        condition: service_healthy
+
   app:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+      args:
+        VERSION: "${VERSION:-dev}"
+    image: "mempalace:${VERSION:-dev}"
     ports:
       - "8080:8080"
     environment:
@@ -31,15 +50,16 @@ services:
       GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
       GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
       GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
-    volumes:
-      # Live appsettings without rebuilding the image.
-      - ../backend/appsettings.json:/app/appsettings.json:ro
     depends_on:
       db:
         condition: service_healthy
-    # Game rules live in appsettings.json (mounted above). Env vars override
-    # individual keys without touching the file — see .env.example:
-    # MIN_LENGTH, MAX_LENGTH, PALETTE, NUMBERS_DOMAIN, ...
+      migrate:
+        condition: service_completed_successfully
+    # Game rules live in the baked appsettings.json (see Dockerfile).
+    # Env vars override individual keys without touching the file
+    # — see .env.example: MIN_LENGTH, MAX_LENGTH, PALETTE, ...
+    # Local dev convenience (live file without rebuild) lives in
+    # docker-compose.override.yml, NOT in this prod base file.
 
 volumes:
   pgdata:

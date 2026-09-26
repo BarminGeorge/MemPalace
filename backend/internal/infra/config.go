@@ -25,6 +25,10 @@ type Config struct {
 	CleanupInterval time.Duration
 	ReadTimeout     time.Duration
 	WriteTimeout    time.Duration
+	// Ф9 disposability (env-only, прецедент SESSION_*): drain при SIGTERM
+	// и выключатель janitor для leader-only при репликах (Ф8).
+	ShutdownTimeout time.Duration
+	JanitorEnabled  bool
 
 	Limits domain.Limits
 
@@ -81,6 +85,8 @@ func Load() Config {
 		CleanupInterval: 5 * time.Minute,
 		ReadTimeout:     10 * time.Second,
 		WriteTimeout:    10 * time.Second,
+		ShutdownTimeout: 10 * time.Second,
+		JanitorEnabled:  true,
 		Limits:          domain.DefaultLimits(),
 		Source:          "(built-in defaults)",
 		SessionTTL:      7 * 24 * time.Hour,
@@ -223,6 +229,8 @@ func applyEnv(cfg *Config) {
 	cfg.CleanupInterval = envDuration("CLEANUP_INTERVAL", cfg.CleanupInterval)
 	cfg.ReadTimeout = envDuration("HTTP_READ_TIMEOUT", cfg.ReadTimeout)
 	cfg.WriteTimeout = envDuration("HTTP_WRITE_TIMEOUT", cfg.WriteTimeout)
+	cfg.ShutdownTimeout = envDuration("SHUTDOWN_TIMEOUT", cfg.ShutdownTimeout)
+	cfg.JanitorEnabled = envBool("JANITOR_ENABLED", cfg.JanitorEnabled)
 
 	lim.MinLength = envInt("MIN_LENGTH", lim.MinLength)
 	lim.MaxLength = envInt("MAX_LENGTH", lim.MaxLength)
@@ -296,6 +304,18 @@ func envDuration(key string, fallback time.Duration) time.Duration {
 		return fallback
 	}
 	value, err := time.ParseDuration(strings.TrimSpace(raw))
+	if err != nil {
+		return fallback
+	}
+	return value
+}
+
+func envBool(key string, fallback bool) bool {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback
+	}
+	value, err := strconv.ParseBool(strings.TrimSpace(raw))
 	if err != nil {
 		return fallback
 	}

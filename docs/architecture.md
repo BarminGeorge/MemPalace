@@ -97,7 +97,8 @@ frontend/web/                    # UI layer (no build step, multi-page, markup-o
 │   └── css/                   # base, steps, controls, board
 deploy/
 ├── Dockerfile                   # build context is the repo root
-└── docker-compose.yml           # mounts ../backend/appsettings.json live
+├── docker-compose.yml           # prod base: db + migrate (one-off) + app, no live mounts
+└── docker-compose.override.yml  # dev only: live appsettings.json mount
 docs/architecture.md             # this file
 ```
 
@@ -174,14 +175,31 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
 - Cards: `pool[]` + `slots[N]`; tap pool→slot, tap slot→pool; Undo/Clear helpers.
 - Refresh = loss (no persistence), by design for anonymous MVP.
 
-## 8. Config / ops
+## 8. Config / ops (12-factor)
 
-- Config source is `backend/appsettings.json` (copied into the Docker image,
-  live-mounted in compose). `APPSETTINGS` points at another file;
+- Config source is `backend/appsettings.json` (baked into the Docker image;
+  dev-only live override in `deploy/docker-compose.override.yml`, never in
+  the prod base file). `APPSETTINGS` points at another file;
   without any file the built-in defaults apply (`Source` is logged at startup).
 - Precedence: built-in defaults < `appsettings.json` < env vars (see
-  `.env.example` for the override names). Bad file values warn on stderr and
+  `.env.example` for the override names, incl. `SHUTDOWN_TIMEOUT`,
+  `JANITOR_ENABLED`). Bad file values warn on stderr and
   fall back; final `domain.Limits` are sanitized, so the service never breaks.
+- Releases are immutable and identified: Dockerfile `ARG VERSION`
+  (ldflags `-X main.version`) → `image: mempalace:${VERSION:-dev}` →
+  `GET /api/version`. Prod runs the base compose file only.
+- DDL is a one-off admin process with the same image+env:
+  `docker compose run --rm app migrate`
+  (compose `migrate` service, `app` waits for `completed_successfully`);
+  `server serve` (default) never migrates. One-shot, non-rerunnable by design.
+- Disposability: `SIGINT/SIGTERM` → drain in-flight requests within
+  `SHUTDOWN_TIMEOUT` (default 10s), janitor context cancelled, exit 0.
+- Process model: `web` only; scale = replicas (stateless, all state in PG).
+  Janitor is an in-process goroutine (idempotent DELETEs); `JANITOR_ENABLED=false`
+  on non-leader replicas.
+- Dev/prod parity: canonical dev is `make up` (PG 16-alpine, same image);
+  `MemoryStore` is a test-only adapter (`tests/`), the server fail-fasts
+  without `DATABASE_URL`.
 - Tunables: length/memorize ranges, setup defaults, `NUMBERS_DOMAIN`,
   `PALETTE`, `CARD_RANKS/SUITS`, plus ops (`PORT`, `DATABASE_URL`,
   `ROUND_TTL`, `CLEANUP_INTERVAL`, `HTTP_READ/WRITE_TIMEOUT`, `WEB_DIR`,

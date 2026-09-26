@@ -14,7 +14,7 @@ import (
 
 // NewMux wires JSON API + static. Auth routes are public; rounds require
 // RequireSession (Q10). providers may be nil in tests without OAuth.
-func NewMux(svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, authCfg AuthConfig, sessionTTL time.Duration, checkHealth func() bool, webDir string, limits domain.Limits, authProviders []string) http.Handler {
+func NewMux(svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, authCfg AuthConfig, sessionTTL time.Duration, checkHealth func() bool, webDir string, limits domain.Limits, authProviders []string, version string) http.Handler {
 	engine := gin.New()
 	engine.Use(gin.Recovery(), requestLogger())
 	limiter := newRateLimit()
@@ -25,6 +25,7 @@ func NewMux(svc *service.Service, authSvc *service.AuthService, providers *oauth
 	engine.POST("/api/rounds", RequireSession(authSvc), handleCreate(svc, limits))
 	engine.POST("/api/rounds/:id/check", RequireSession(authSvc), handleCheck(svc))
 	engine.GET("/api/config", handleConfig(limits, authProviders))
+	engine.GET("/api/version", handleVersion(version))
 	engine.GET("/healthz", handleHealth(checkHealth))
 	engine.GET("/", serveRoot(webDir))
 	engine.NoRoute(serveStatic(webDir))

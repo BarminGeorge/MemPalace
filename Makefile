@@ -18,7 +18,11 @@ run:
 	cd backend && go run ./cmd/server
 
 up:
-	docker compose -f deploy/docker-compose.yml up --build
+	docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.override.yml up --build
 
 down:
-	docker compose -f deploy/docker-compose.yml down
+	docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.override.yml down
+
+# Prod-like path: base file only (immutable baked config + env, no live mount).
+up-prod:
+	docker compose -f deploy/docker-compose.yml up --build

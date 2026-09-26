@@ -47,8 +47,10 @@ go -C backend vet ./...            # static checks (run before commit)
 go -C backend test ./tests/unit/...          # fast: domain table-tests, service with fake store, infra config
 go -C backend test ./tests/integration/...   # api via httptest (400/404, static pages, config)
 go -C backend test ./...                     # everything
-docker compose -f deploy/docker-compose.yml up --build  # full stack: app :8080 + postgres:16-alpine (waits for pg healthy)
-cd backend && go run ./cmd/server  # local run (needs DATABASE_URL or falls back to in-memory store; see infra/config.go)
+docker compose -f deploy/docker-compose.yml up --build  # prod-like: immutable baked config + env (no live mounts)
+make up  # dev: same stack + live appsettings.json override (deploy/docker-compose.override.yml)
+cd backend && go run ./cmd/server  # local run (needs DATABASE_URL, e.g. compose PG; fail-fast otherwise, see cmd/server/main.go)
+docker compose -f deploy/docker-compose.yml run --rm app migrate  # one-off DDL, same image+env
 ```
 
 Single binary entrypoint: `backend/cmd/server/main.go` (wiring only — config, db pool, repos, services, router, static).

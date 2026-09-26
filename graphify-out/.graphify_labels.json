@@ -43,5 +43,7 @@
   "41": "Feature: mempalace-auth — OIDC-вход (Google + GitHub), сессии, конец анонимки",
   "42": "Spec: auth",
   "43": "login.js",
-  "44": "tasks.md"
+  "44": "tasks.md",
+  "45": "Spec: twelve-factor",
+  "46": "tasks.md"
 }

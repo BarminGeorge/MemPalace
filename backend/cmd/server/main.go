@@ -2,10 +2,14 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
+	"strings"
+	"syscall"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -18,6 +22,10 @@ import (
 	"mempalace/internal/service"
 )
 
+// version is the immutable release id, set at build time via
+// ldflags `-X main.version=${VERSION}` (Ф5). "dev" outside Docker.
+var version = "dev"
+
 func main() {
 	gin.SetMode(gin.ReleaseMode)
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
@@ -25,11 +33,24 @@ func main() {
 
 	cfg := infra.Load()
 	logger.Info("config loaded", "source", cfg.Source)
+	if err := validateRuntime(cfg); err != nil {
+		logger.Error("invalid runtime config", "err", err)
+		os.Exit(1)
+	}
+	ctx := context.Background()
+	// Ф12: DDL — только one-off `server migrate` тем же образом и env.
+	// Дефолтный serve миграций не выполняет (разделение release/run, Ф5).
+	switch subcommand(os.Args) {
+	case "migrate":
+		os.Exit(runMigrate(ctx, cfg, logger))
+	case "usage":
+		logger.Error("usage: server [serve|migrate]")
+		os.Exit(2)
+	}
 	if len(cfg.SessionSecret) < 32 {
 		logger.Error("SESSION_SECRET must be at least 32 bytes")
 		os.Exit(1)
 	}
-	ctx := context.Background()
 
 	sessionTTL := service.SessionTTL{TTL: cfg.SessionTTL, Sliding: cfg.SessionSliding, Absolute: cfg.SessionAbsolute}
 
@@ -39,32 +60,24 @@ func main() {
 	var pool *pgxpool.Pool
 	checkHealth := func() bool { return true }
 
-	if cfg.DatabaseURL != "" {
-		var err error
-		pool, err = pgxpool.New(ctx, cfg.DatabaseURL)
-		if err != nil {
-			logger.Error("db connect failed", "err", err)
-			os.Exit(1)
-		}
-		defer pool.Close()
-		if err := runMigrations(ctx, pool, cfg.MigrationsDir); err != nil {
-			logger.Error("migrations failed", "err", err)
-			os.Exit(1)
-		}
-		roundRepo := postgres.New(pool, cfg.RoundTTL)
-		roundStore = roundRepo
-		userStore = postgres.NewUser(pool)
-		sessionStore = postgres.NewSession(pool)
-		checkHealth = func() bool { return roundRepo.Ping(ctx) == nil }
-		infra.StartJanitor(ctx, pool, cfg.RoundTTL, cfg.CleanupInterval, logger)
-		logger.Info("using postgres store")
-	} else {
-		logger.Info("DATABASE_URL empty: using in-memory store")
-		mem := infra.NewMemoryStore(cfg.RoundTTL)
-		roundStore = mem
-		userStore = mem
-		sessionStore = mem
+	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	if err != nil {
+		logger.Error("db connect failed", "err", err)
+		os.Exit(1)
 	}
+	defer pool.Close()
+	// Ф9: SIGINT/SIGTERM гасят in-flight запросы в пределах ShutdownTimeout.
+	// Тот же контекст отменяет janitor.
+	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	roundRepo := postgres.New(pool, cfg.RoundTTL)
+	roundStore = roundRepo
+	userStore = postgres.NewUser(pool)
+	sessionStore = postgres.NewSession(pool)
+	checkHealth = func() bool { return roundRepo.Ping(ctx) == nil }
+	infra.StartJanitor(sigCtx, pool, cfg.RoundTTL, cfg.CleanupInterval, logger, cfg.JanitorEnabled)
+	logger.Info("using postgres store")
 
 	providers := buildProviders(ctx, cfg, logger)
 	svc := service.New(roundStore, infra.CryptoRand{}, infra.UUIDv7Gen{}, cfg.Limits)
@@ -72,15 +85,65 @@ func main() {
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      api.NewMux(svc, authSvc, providers, api.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env}, cfg.SessionTTL, checkHealth, cfg.WebDir, cfg.Limits, cfg.AuthProviders()),
+		Handler:      api.NewMux(svc, authSvc, providers, api.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env}, cfg.SessionTTL, checkHealth, cfg.WebDir, cfg.Limits, cfg.AuthProviders(), version),
 		ReadTimeout:  cfg.ReadTimeout,
 		WriteTimeout: cfg.WriteTimeout,
 	}
+	go func() {
+		<-sigCtx.Done()
+		shutCtx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
+		defer cancel()
+		if err := server.Shutdown(shutCtx); err != nil {
+			logger.Error("graceful shutdown failed", "err", err)
+		}
+	}()
 	logger.Info("listening", "port", cfg.Port)
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		logger.Error("server failed", "err", err)
 		os.Exit(1)
 	}
+}
+
+// validateRuntime fail-fast: stateless процесс требует PG (Ф4/Ф6/Ф10).
+// MemoryStore остался только test-адаптером, cmd/server его не выбирает.
+func validateRuntime(cfg infra.Config) error {
+	if strings.TrimSpace(cfg.DatabaseURL) == "" {
+		return errors.New("DATABASE_URL is required (local PG: docker compose -f deploy/docker-compose.yml up --build)")
+	}
+	return nil
+}
+
+// subcommand parses the one-off admin entrypoint (Ф12): `server migrate`
+// applies DDL and exits; anything else serves. Unknown args are usage.
+func subcommand(args []string) string {
+	if len(args) < 2 {
+		return "serve"
+	}
+	switch args[1] {
+	case "serve":
+		return "serve"
+	case "migrate":
+		return "migrate"
+	default:
+		return "usage"
+	}
+}
+
+// runMigrate applies DDL as a one-off admin process with the same image
+// and env as serve. Returns the process exit code.
+func runMigrate(ctx context.Context, cfg infra.Config, logger *slog.Logger) int {
+	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	if err != nil {
+		logger.Error("db connect failed", "err", err)
+		return 1
+	}
+	defer pool.Close()
+	if err := runMigrations(ctx, pool, cfg.MigrationsDir); err != nil {
+		logger.Error("migrations failed", "err", err)
+		return 1
+	}
+	logger.Info("migrations applied")
+	return 0
 }
 
 // buildProviders wires enabled upstreams. Discovery/network failures only
