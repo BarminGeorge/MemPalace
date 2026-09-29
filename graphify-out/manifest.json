@@ -20,8 +20,8 @@
     "semantic_hash": ""
   },
   "docs/architecture.md": {
-    "mtime": 1790416179.100136,
-    "ast_hash": "f6d4844a4b69670c75e2dd939bd66bc6",
+    "mtime": 1790668107.309461,
+    "ast_hash": "d084e0b65bbe42b644675522293cf923",
     "semantic_hash": ""
   },
   "openspec/changes/mempalace-mvp/design.md": {
@@ -100,8 +100,8 @@
     "semantic_hash": ""
   },
   "backend/internal/api/router.go": {
-    "mtime": 1790415909.2673745,
-    "ast_hash": "4b6f56bcd51b4819d7ea352ba08bf34f",
+    "mtime": 1790668076.06348,
+    "ast_hash": "58679df607a914b1ae18b2679d3c377f",
     "semantic_hash": ""
   },
   "backend/internal/api/static.go": {
@@ -275,8 +275,8 @@
     "semantic_hash": ""
   },
   "deploy/docker-compose.yml": {
-    "mtime": 1790416172.9571745,
-    "ast_hash": "a8d106f10ecc99a7775f981c832e7928",
+    "mtime": 1790668844.6135485,
+    "ast_hash": "96a3bd784f106c966b1ff8a180050df6",
     "semantic_hash": ""
   },
   "frontend/web/memorize.html": {

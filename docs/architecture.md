@@ -32,7 +32,7 @@ Explicitly NOT modular monolith: no per-type modules, no internal boundaries bet
 ## 2. Runtime view
 
 ```
-[ Mobile browser ] --HTTPS/JSON--> [ Go :8080 ] --SQL--> [ PostgreSQL 16 ]
+[ Browser ] --HTTP :80--> [ Caddy ] --HTTP--> [ Go :8080 ] --SQL--> [ PostgreSQL 16 ]
   frontend/web/ (SPA)             backend/cmd/server (1 binary)
                                     ├─ static files
                                     ├─ POST /api/rounds
@@ -96,8 +96,9 @@ frontend/web/                    # UI layer (no build step, multi-page, markup-o
 │   ├── styles.css             # @import bundle for the /styles.css URL
 │   └── css/                   # base, steps, controls, board
 deploy/
+├── Caddyfile                     # edge (local profile): :80 → app:8080, no TLS
 ├── Dockerfile                   # build context is the repo root
-├── docker-compose.yml           # prod base: db + migrate (one-off) + app, no live mounts
+├── docker-compose.yml           # prod base: db + migrate (one-off) + app (private) + caddy (:80)
 └── docker-compose.override.yml  # dev only: live appsettings.json mount
 docs/architecture.md             # this file
 ```

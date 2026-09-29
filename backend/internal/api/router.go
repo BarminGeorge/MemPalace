@@ -17,6 +17,12 @@ import (
 func NewMux(svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, authCfg AuthConfig, sessionTTL time.Duration, checkHealth func() bool, webDir string, limits domain.Limits, authProviders []string, version string) http.Handler {
 	engine := gin.New()
 	engine.Use(gin.Recovery(), requestLogger())
+	// Behind Caddy the peer is the proxy, not the browser: trust loopback +
+	// RFC1918 so ClientIP() follows X-Forwarded-For from our own edge.
+	// An outside RemoteAddr never matches, so spoofed XFF is ignored.
+	_ = engine.SetTrustedProxies([]string{
+		"127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+	})
 	limiter := newRateLimit()
 	engine.GET("/api/auth/login/:provider", rateLimited(limiter), handleLogin(providers))
 	engine.GET("/api/auth/callback/:provider", rateLimited(limiter), handleCallback(authSvc, providers, authCfg, sessionTTL))
