@@ -32,8 +32,7 @@ var version = "dev"
 
 func main() {
 	gin.SetMode(gin.ReleaseMode)
-	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
-	slog.SetDefault(logger)
+	logger := newLogger()
 
 	cfg := infra.Load()
 	logger.Info("config loaded", "source", cfg.Source)
@@ -41,71 +40,27 @@ func main() {
 		logger.Error("invalid runtime config", "err", err)
 		os.Exit(1)
 	}
-	ctx := context.Background()
-	// DDL runs only as the one-off `server migrate` process with the same
-	// image and env; the default serve path never migrates.
-	switch subcommand(os.Args) {
-	case "migrate":
-		os.Exit(runMigrate(ctx, cfg, logger))
-	case "usage":
-		logger.Error("usage: server [serve|migrate]")
-		os.Exit(2)
-	}
 	if len(cfg.SessionSecret) < 32 {
 		logger.Error("SESSION_SECRET must be at least 32 bytes")
 		os.Exit(1)
 	}
-
-	sessionTTL := service.SessionTTL{TTL: cfg.SessionTTL, Sliding: cfg.SessionSliding, Absolute: cfg.SessionAbsolute}
-
-	var roundStore service.RoundStore
-	var userStore service.UserStore
-	var sessionStore service.SessionStore
-	var pool *pgxpool.Pool
-	checkHealth := func() bool { return true }
-
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
-	if err != nil {
-		logger.Error("db connect failed", "err", err)
-		os.Exit(1)
+	// DDL runs only as the one-off `server migrate` process with the same
+	// image and env; the default serve path never migrates.
+	switch subcommand(os.Args) {
+	case "migrate":
+		os.Exit(runMigrate(context.Background(), cfg, logger))
+	case "usage":
+		logger.Error("usage: server [serve|migrate]")
+		os.Exit(2)
 	}
-	defer pool.Close()
-	// Graceful drain: in-flight requests finish within ShutdownTimeout on
-	// SIGINT/SIGTERM, and the same context stops the janitor.
-	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
+	os.Exit(runServe(cfg, logger))
+}
 
-	roundRepo := postgres.New(pool, cfg.RoundTTL)
-	roundStore = roundRepo
-	userStore = postgres.NewUser(pool)
-	sessionStore = postgres.NewSession(pool)
-	checkHealth = func() bool { return roundRepo.Ping(ctx) == nil }
-	infra.StartJanitor(sigCtx, pool, cfg.RoundTTL, cfg.CleanupInterval, logger, cfg.JanitorEnabled)
-	logger.Info("using postgres store")
-
-	providers := buildProviders(ctx, cfg, logger)
-	svc := service.New(roundStore, infra.CryptoRand{}, infra.UUIDv7Gen{}, cfg.Limits)
-	authSvc := service.NewAuth(userStore, sessionStore, infra.UUIDv7Gen{}, sessionTTL)
-
-	server := &http.Server{
-		Addr:         ":" + cfg.Port,
-		Handler:      api.NewMux(svc, authSvc, providers, api.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env}, cfg.SessionTTL, checkHealth, cfg.WebDir, cfg.Limits, cfg.AuthProviders(), version),
-		ReadTimeout:  cfg.ReadTimeout,
-		WriteTimeout: cfg.WriteTimeout,
-	}
-	go func() {
-		<-sigCtx.Done()
-		shutCtx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
-		defer cancel()
-		if err := server.Shutdown(shutCtx); err != nil {
-			logger.Error("graceful shutdown failed", "err", err)
-		}
-	}()
-	logger.Info("listening", "port", cfg.Port)
-	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-		logger.Error("server failed", "err", err)
-		os.Exit(1)
-	}
+// newLogger installs a text slog on stdout as the default logger.
+func newLogger() *slog.Logger {
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	slog.SetDefault(logger)
+	return logger
 }
 
 // validateRuntime fail-fast: stateless process requires PG (F4/F6/F10).
@@ -133,10 +88,15 @@ func subcommand(args []string) string {
 	}
 }
 
+// openPool connects to PostgreSQL; serve and migrate share it.
+func openPool(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
+	return pgxpool.New(ctx, databaseURL)
+}
+
 // runMigrate applies DDL as a one-off admin process with the same image
 // and env as serve. Returns the process exit code.
 func runMigrate(ctx context.Context, cfg infra.Config, logger *slog.Logger) int {
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	pool, err := openPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		logger.Error("db connect failed", "err", err)
 		return 1
@@ -200,4 +160,65 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 		}
 	}
 	return nil
+}
+
+// runServe connects stores, wires services and serves until SIGINT/SIGTERM
+// drains within ShutdownTimeout. Returns the process exit code.
+func runServe(cfg infra.Config, logger *slog.Logger) int {
+	ctx := context.Background()
+	pool, err := openPool(ctx, cfg.DatabaseURL)
+	if err != nil {
+		logger.Error("db connect failed", "err", err)
+		return 1
+	}
+	defer pool.Close()
+	// Graceful drain: in-flight requests finish within ShutdownTimeout on
+	// SIGINT/SIGTERM, and the same context stops the janitor.
+	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	roundRepo := postgres.New(pool, cfg.RoundTTL)
+	infra.StartJanitor(sigCtx, pool, cfg.RoundTTL, cfg.CleanupInterval, logger, cfg.JanitorEnabled)
+	logger.Info("using postgres store")
+
+	providers := buildProviders(ctx, cfg, logger)
+	svc := service.New(roundRepo, infra.CryptoRand{}, infra.UUIDv7Gen{}, cfg.Limits)
+	authSvc := service.NewAuth(postgres.NewUser(pool), postgres.NewSession(pool), infra.UUIDv7Gen{}, sessionTTL(cfg))
+
+	server := &http.Server{
+		Addr:         ":" + cfg.Port,
+		Handler:      buildMux(cfg, svc, authSvc, providers, func() bool { return roundRepo.Ping(ctx) == nil }),
+		ReadTimeout:  cfg.ReadTimeout,
+		WriteTimeout: cfg.WriteTimeout,
+	}
+	go awaitShutdown(server, sigCtx, cfg.ShutdownTimeout, logger)
+	logger.Info("listening", "port", cfg.Port)
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		logger.Error("server failed", "err", err)
+		return 1
+	}
+	return 0
+}
+
+// sessionTTL maps config durations onto the service session lifetimes.
+func sessionTTL(cfg infra.Config) service.SessionTTL {
+	return service.SessionTTL{TTL: cfg.SessionTTL, Sliding: cfg.SessionSliding, Absolute: cfg.SessionAbsolute}
+}
+
+// buildMux wires the JSON API, auth, health, version, config, and static
+// routes into one handler.
+func buildMux(cfg infra.Config, svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, checkHealth func() bool) http.Handler {
+	return api.NewMux(svc, authSvc, providers,
+		api.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env},
+		cfg.SessionTTL, checkHealth, cfg.WebDir, cfg.Limits, cfg.AuthProviders(), version)
+}
+
+// awaitShutdown drains in-flight requests within timeout once sigCtx ends.
+func awaitShutdown(server *http.Server, sigCtx context.Context, timeout time.Duration, logger *slog.Logger) {
+	<-sigCtx.Done()
+	shutCtx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	if err := server.Shutdown(shutCtx); err != nil {
+		logger.Error("graceful shutdown failed", "err", err)
+	}
 }
