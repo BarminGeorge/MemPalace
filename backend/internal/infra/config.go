@@ -55,29 +55,33 @@ type Config struct {
 // configFile mirrors appsettings.json. Pointers distinguish "key absent"
 // (keep current value) from explicit values; durations are strings ("1h").
 type configFile struct {
-	Port            *string     `json:"port"`
-	DatabaseURL     *string     `json:"databaseUrl"`
-	RoundTTL        *string     `json:"roundTtl"`
-	WebDir          *string     `json:"webDir"`
-	MigrationsDir   *string     `json:"migrationsDir"`
-	CleanupInterval *string     `json:"cleanupInterval"`
-	HTTPReadTimeout *string     `json:"httpReadTimeout"`
-	HTTPWriteTimeout *string    `json:"httpWriteTimeout"`
-	Limits          *limitsFile `json:"limits"`
+	Port             *string     `json:"port"`
+	DatabaseURL      *string     `json:"databaseUrl"`
+	RoundTTL         *string     `json:"roundTtl"`
+	WebDir           *string     `json:"webDir"`
+	MigrationsDir    *string     `json:"migrationsDir"`
+	CleanupInterval  *string     `json:"cleanupInterval"`
+	HTTPReadTimeout  *string     `json:"httpReadTimeout"`
+	HTTPWriteTimeout *string     `json:"httpWriteTimeout"`
+	Env              *string     `json:"env"`
+	SessionTTL       *string     `json:"sessionTtl"`
+	SessionSliding   *string     `json:"sessionSliding"`
+	SessionAbsolute  *string     `json:"sessionAbsolute"`
+	Limits           *limitsFile `json:"limits"`
 }
 
 type limitsFile struct {
-	MinLength        *int      `json:"minLength"`
-	MaxLength        *int      `json:"maxLength"`
-	MinMemorizeSec   *int      `json:"minMemorizeSec"`
-	MaxMemorizeSec   *int      `json:"maxMemorizeSec"`
-	DefaultType      *string   `json:"defaultType"`
-	DefaultLength    *int      `json:"defaultLength"`
-	DefaultMemorizeSec *int    `json:"defaultMemorizeSec"`
-	NumbersDomain    *int      `json:"numbersDomain"`
-	Palette          []string  `json:"palette"`
-	CardRanks        []string  `json:"cardRanks"`
-	CardSuits        []string  `json:"cardSuits"`
+	MinLength          *int     `json:"minLength"`
+	MaxLength          *int     `json:"maxLength"`
+	MinMemorizeSec     *int     `json:"minMemorizeSec"`
+	MaxMemorizeSec     *int     `json:"maxMemorizeSec"`
+	DefaultType        *string  `json:"defaultType"`
+	DefaultLength      *int     `json:"defaultLength"`
+	DefaultMemorizeSec *int     `json:"defaultMemorizeSec"`
+	NumbersDomain      *int     `json:"numbersDomain"`
+	Palette            []string `json:"palette"`
+	CardRanks          []string `json:"cardRanks"`
+	CardSuits          []string `json:"cardSuits"`
 }
 
 // Load builds Config from built-in defaults, then the config file, then
@@ -169,6 +173,18 @@ func (fc configFile) apply(cfg *Config) {
 	}
 	if fc.HTTPWriteTimeout != nil {
 		cfg.WriteTimeout = parseDuration(*fc.HTTPWriteTimeout, cfg.WriteTimeout, "httpWriteTimeout")
+	}
+	if fc.Env != nil {
+		cfg.Env = *fc.Env
+	}
+	if fc.SessionTTL != nil {
+		cfg.SessionTTL = parseDuration(*fc.SessionTTL, cfg.SessionTTL, "sessionTtl")
+	}
+	if fc.SessionSliding != nil {
+		cfg.SessionSliding = parseDuration(*fc.SessionSliding, cfg.SessionSliding, "sessionSliding")
+	}
+	if fc.SessionAbsolute != nil {
+		cfg.SessionAbsolute = parseDuration(*fc.SessionAbsolute, cfg.SessionAbsolute, "sessionAbsolute")
 	}
 	if fc.Limits != nil {
 		fc.Limits.apply(&cfg.Limits)

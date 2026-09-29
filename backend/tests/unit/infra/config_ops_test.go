@@ -7,7 +7,39 @@ import (
 	"mempalace/internal/infra"
 )
 
-// 12-factor F8/F9: disposability settings via env only (same as SESSION_*),
+// Session lifetimes and env name live in the file like other non-secrets;
+// env still wins for single-key overrides.
+func TestSessionFileConfig(t *testing.T) {
+	path := writeFile(t, `{
+		"env": "dev",
+		"sessionTtl": "48h",
+		"sessionSliding": "12h",
+		"sessionAbsolute": "240h"
+	}`)
+	t.Setenv("APPSETTINGS", path)
+
+	cfg := infra.Load()
+	if cfg.Env != "dev" {
+		t.Errorf("file env: want dev got %q", cfg.Env)
+	}
+	if cfg.SessionTTL != 48*time.Hour || cfg.SessionSliding != 12*time.Hour ||
+		cfg.SessionAbsolute != 240*time.Hour {
+		t.Errorf("file session lifetimes: got %v/%v/%v",
+			cfg.SessionTTL, cfg.SessionSliding, cfg.SessionAbsolute)
+	}
+}
+
+func TestSessionEnvBeatsFile(t *testing.T) {
+	path := writeFile(t, `{"sessionTtl": "168h"}`)
+	t.Setenv("APPSETTINGS", path)
+	t.Setenv("SESSION_TTL", "24h")
+
+	if cfg := infra.Load(); cfg.SessionTTL != 24*time.Hour {
+		t.Errorf("env must beat file for sessionTtl, got %v", cfg.SessionTTL)
+	}
+}
+
+// 12-factor F8/F9: disposability settings via env only,
 // defaults: 10s drain, janitor enabled (leader-only via false on replicas).
 func TestOpsDefaults(t *testing.T) {
 	isolate(t)
