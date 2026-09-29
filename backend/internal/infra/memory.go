@@ -20,6 +20,7 @@ type MemoryStore struct {
 	now      func() time.Time
 }
 
+// NewMemoryStore returns an empty store with the given round TTL.
 func NewMemoryStore(ttl time.Duration) *MemoryStore {
 	return &MemoryStore{
 		rounds: map[string]domain.Round{}, users: map[string]domain.User{},
@@ -28,6 +29,7 @@ func NewMemoryStore(ttl time.Duration) *MemoryStore {
 	}
 }
 
+// Save stores the round in memory.
 func (m *MemoryStore) Save(round domain.Round) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -35,6 +37,7 @@ func (m *MemoryStore) Save(round domain.Round) error {
 	return nil
 }
 
+// Get loads a round unless it is missing, expired, or already checked.
 func (m *MemoryStore) Get(id string) (domain.Round, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -52,6 +55,7 @@ func (m *MemoryStore) Get(id string) (domain.Round, error) {
 	return round, nil
 }
 
+// MarkChecked marks a round checked exactly once.
 func (m *MemoryStore) MarkChecked(id string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -69,6 +73,7 @@ func subKey(provider domain.Provider, sub string) string {
 	return string(provider) + "|" + sub
 }
 
+// Upsert inserts the user or refreshes profile fields on re-login.
 func (m *MemoryStore) Upsert(user domain.User) (domain.User, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -86,6 +91,7 @@ func (m *MemoryStore) Upsert(user domain.User) (domain.User, error) {
 	return user, nil
 }
 
+// GetByID loads a user or returns service.ErrNotFound.
 func (m *MemoryStore) GetByID(id string) (domain.User, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -96,6 +102,7 @@ func (m *MemoryStore) GetByID(id string) (domain.User, error) {
 	return user, nil
 }
 
+// CreateSession stores a new session.
 func (m *MemoryStore) CreateSession(sess domain.Session) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -103,6 +110,7 @@ func (m *MemoryStore) CreateSession(sess domain.Session) error {
 	return nil
 }
 
+// TouchSession extends the session expiry.
 func (m *MemoryStore) TouchSession(tokenHash string, expiresAt time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -115,6 +123,7 @@ func (m *MemoryStore) TouchSession(tokenHash string, expiresAt time.Time) error 
 	return nil
 }
 
+// GetSession loads a session or returns service.ErrNotFound.
 func (m *MemoryStore) GetSession(tokenHash string) (domain.Session, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -125,6 +134,7 @@ func (m *MemoryStore) GetSession(tokenHash string) (domain.Session, error) {
 	return sess, nil
 }
 
+// DeleteSession removes a session idempotently.
 func (m *MemoryStore) DeleteSession(tokenHash string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -132,6 +142,7 @@ func (m *MemoryStore) DeleteSession(tokenHash string) error {
 	return nil
 }
 
+// DeleteExpiredSessions purges sessions past either deadline.
 func (m *MemoryStore) DeleteExpiredSessions(now time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()

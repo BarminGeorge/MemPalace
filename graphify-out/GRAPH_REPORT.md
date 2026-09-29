@@ -1,16 +1,16 @@
 # Graph Report - MemPalace  (2026-09-29)
 
 ## Corpus Check
-- 80 files · ~26,531 words
+- 85 files · ~29,545 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 554 nodes · 927 edges · 47 communities (32 shown, 15 thin omitted)
+- 579 nodes · 947 edges · 54 communities (38 shown, 16 thin omitted)
 - Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 129 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d1162a83`
+- Built from commit: `3564c636`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,6 +56,13 @@
 - tasks.md
 - Spec: twelve-factor
 - tasks.md
+- SessionRepo
+- .Bind
+- Code comments rule (normative for this repo)
+- Design: file-headers
+- Docs: file-headers — Go package/symbol comments per Google norm
+- Spec: code-comments
+- tasks.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `NewMux()` - 25 edges
@@ -84,7 +91,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (47 total, 15 thin omitted)
+## Communities (54 total, 16 thin omitted)
 
 ### Community 0 - "Load"
 Cohesion: 0.14
@@ -95,8 +102,8 @@ Cohesion: 0.10
 Nodes (39): T, TestConfigHasAuthProviders(), TestLoginDisabledProvider404(), TestMeAndLogout(), T, TestApiConfigDefaults(), TestCustomLimitsEndToEnd(), authed() (+31 more)
 
 ### Community 2 - "Round"
-Cohesion: 0.06
-Nodes (17): CheckRequest, CreateRoundRequest, decodeStrict(), Context, Limits, clamp(), Limits, Time (+9 more)
+Cohesion: 0.07
+Nodes (12): clamp(), Limits, Time, Context, Duration, Pool, New(), Round (+4 more)
 
 ### Community 3 - "NewMux"
 Cohesion: 0.18
@@ -115,8 +122,8 @@ Cohesion: 0.17
 Nodes (11): AGENTS.md — MemPalace, Commands, Config precedence, Conventions, Dependency rules (enforced by review), Do NOT do, graphify, Layout (+3 more)
 
 ### Community 7 - "Limits"
-Cohesion: 0.06
-Nodes (24): Time, Duration, Mutex, Time, NewMemoryStore(), subKey(), Pool, Time (+16 more)
+Cohesion: 0.07
+Nodes (20): Time, Duration, Mutex, Time, NewMemoryStore(), subKey(), Pool, NewUser() (+12 more)
 
 ### Community 8 - "main"
 Cohesion: 0.06
@@ -190,20 +197,44 @@ Nodes (3): MUST, MUST NOT, Spec: auth
 Cohesion: 0.50
 Nodes (3): MUST, MUST NOT, Spec: twelve-factor
 
+### Community 47 - "SessionRepo"
+Cohesion: 0.27
+Nodes (4): Pool, Time, NewSession(), SessionRepo
+
+### Community 48 - ".Bind"
+Cohesion: 0.39
+Nodes (5): CheckRequest, CreateRoundRequest, decodeStrict(), Context, Limits
+
+### Community 49 - "Code comments rule (normative for this repo)"
+Cohesion: 0.29
+Nodes (6): Code comments rule (normative for this repo), Enforcement, Examples, Norm (Google/Go, open sources), Placement (primary files), Rule
+
+### Community 50 - "Design: file-headers"
+Cohesion: 0.33
+Nodes (5): Design: file-headers, Package comments (7, one per package, no new files), Rules file + pipeline hook, Symbol doc comments, Verification (no TDD — comments only, no behavior)
+
+### Community 51 - "Docs: file-headers — Go package/symbol comments per Google norm"
+Cohesion: 0.33
+Nodes (5): Docs: file-headers — Go package/symbol comments per Google norm, Out of scope, Problem, Proposed solution, Success criteria
+
+### Community 52 - "Spec: code-comments"
+Cohesion: 0.50
+Nodes (3): MUST, MUST NOT, Spec: code-comments
+
 ## Knowledge Gaps
-- **86 isolated node(s):** `$schema`, `.opencode/plugins/graphify.js`, `mempalace`, `Persistence`, `The ladder` (+81 more)
+- **102 isolated node(s):** `$schema`, `.opencode/plugins/graphify.js`, `mempalace`, `Persistence`, `The ladder` (+97 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `NewMux()` connect `memorize.js` to `newMuxWith`, `Service`, `NewAuth`, `main`, `setup.js`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **Why does `DefaultLimits()` connect `DefaultLimits` to `Load`, `newMuxWith`, `Round`?**
-  _High betweenness centrality (0.106) - this node is a cross-community bridge._
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Why does `Load()` connect `Load` to `main`, `DefaultLimits`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **Are the 16 inferred relationships involving `NewMux()` (e.g. with `main()` and `handleCallback()`) actually correct?**
   _`NewMux()` has 16 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 22 inferred relationships involving `DefaultLimits()` (e.g. with `Load()` and `TestApiConfigDefaults()`) actually correct?**

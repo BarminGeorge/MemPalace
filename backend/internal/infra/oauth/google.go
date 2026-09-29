@@ -17,6 +17,7 @@ type Google struct {
 	verifier *oidc.IDTokenVerifier
 }
 
+// NewGoogle discovers Google OIDC and wires a Relying Party for clientID.
 func NewGoogle(ctx context.Context, clientID, clientSecret, redirectURL string) (*Google, error) {
 	provider, err := oidc.NewProvider(ctx, "https://accounts.google.com")
 	if err != nil {
@@ -39,6 +40,7 @@ func newGoogleWith(cfg oauth2.Config, verifier *oidc.IDTokenVerifier) *Google {
 	return &Google{cfg: cfg, verifier: verifier}
 }
 
+// AuthURL builds the Google login URL with a PKCE S256 challenge and nonce.
 func (g *Google) AuthURL(state, verifier, nonce string) string {
 	return g.cfg.AuthCodeURL(state,
 		oauth2.SetAuthURLParam("code_challenge", Challenge(verifier)),
@@ -46,6 +48,8 @@ func (g *Google) AuthURL(state, verifier, nonce string) string {
 		oauth2.SetAuthURLParam("nonce", nonce))
 }
 
+// Exchange swaps the code for tokens, verifies the ID token and nonce, and
+// normalizes an OAuthProfile; unverified emails are rejected.
 func (g *Google) Exchange(ctx context.Context, code, verifier, nonce string) (service.OAuthProfile, error) {
 	token, err := g.cfg.Exchange(ctx, code, oauth2.SetAuthURLParam("code_verifier", verifier))
 	if err != nil {

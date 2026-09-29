@@ -17,6 +17,8 @@ type CreateRoundRequest struct {
 	MemorizeSec int    `json:"memorize_sec"`
 }
 
+// Bind decodes the JSON body strictly and validates type, length, and
+// memorize seconds against the runtime limits.
 func (r *CreateRoundRequest) Bind(c *gin.Context, limits domain.Limits) error {
 	if err := decodeStrict(c, r); err != nil {
 		return err
@@ -33,10 +35,12 @@ func (r *CreateRoundRequest) Bind(c *gin.Context, limits domain.Limits) error {
 	return nil
 }
 
+// CheckRequest carries the recalled answer for one round.
 type CheckRequest struct {
 	Answer []string `json:"answer"`
 }
 
+// Bind decodes the JSON body strictly and requires a non-empty answer.
 func (r *CheckRequest) Bind(c *gin.Context) error {
 	if err := decodeStrict(c, r); err != nil {
 		return err
@@ -47,6 +51,7 @@ func (r *CheckRequest) Bind(c *gin.Context) error {
 	return nil
 }
 
+// decodeStrict decodes the body and rejects unknown fields and malformed JSON.
 func decodeStrict(c *gin.Context, value any) error {
 	decoder := json.NewDecoder(c.Request.Body)
 	decoder.DisallowUnknownFields()

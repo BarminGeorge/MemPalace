@@ -8,6 +8,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// StartJanitor deletes expired rounds and sessions every interval until ctx
+// ends. A nil pool or a disabled flag runs nothing.
 func StartJanitor(ctx context.Context, pool *pgxpool.Pool, ttl, interval time.Duration, logger *slog.Logger, enabled bool) {
 	if pool == nil || !enabled {
 		return

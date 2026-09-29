@@ -27,6 +27,8 @@ type Limits struct {
 	CardSuits     []string
 }
 
+// DefaultLimits returns the built-in limits used when no config file or env
+// overrides exist; tests use it directly.
 func DefaultLimits() Limits {
 	return Limits{
 		MinLength:        3,
@@ -110,6 +112,7 @@ func (l Limits) NumbersDigits() int { return len(strconv.Itoa(l.NumbersDomain - 
 // NumbersMax is the largest generatable/accepted numbers value.
 func (l Limits) NumbersMax() int { return l.NumbersDomain - 1 }
 
+// ValidateLength reports whether length fits the configured range.
 func (l Limits) ValidateLength(length int) error {
 	if length < l.MinLength || length > l.MaxLength {
 		return fmt.Errorf("length must be %d..%d", l.MinLength, l.MaxLength)
@@ -117,6 +120,7 @@ func (l Limits) ValidateLength(length int) error {
 	return nil
 }
 
+// ValidateMemorizeSec reports whether sec fits the configured range.
 func (l Limits) ValidateMemorizeSec(sec int) error {
 	if sec < l.MinMemorizeSec || sec > l.MaxMemorizeSec {
 		return fmt.Errorf("memorize_sec must be %d..%d", l.MinMemorizeSec, l.MaxMemorizeSec)
@@ -124,6 +128,8 @@ func (l Limits) ValidateMemorizeSec(sec int) error {
 	return nil
 }
 
+// ValidateRoundParams validates a full create-round request: type, length,
+// and memorize seconds.
 func (l Limits) ValidateRoundParams(typ Type, length, memSec int) error {
 	if err := typ.Validate(); err != nil {
 		return err
@@ -142,6 +148,8 @@ func (l Limits) paletteSet() map[string]bool {
 	return set
 }
 
+// cardPattern matches rank+suit codes built from the configured deck;
+// rank and suit literals are quoted so none reads as a regexp operator.
 func (l Limits) cardPattern() *regexp.Regexp {
 	ranks := make([]string, len(l.CardRanks))
 	for i, r := range l.CardRanks {

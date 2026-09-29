@@ -1,3 +1,7 @@
+// Server wires config, PostgreSQL stores, services, and the HTTP router
+// into a single deployable. It serves the API and static UI by default,
+// or applies DDL once via the `migrate` subcommand. All state lives in
+// PostgreSQL; the process itself is stateless. DDL never runs on serve.
 package main
 
 import (
@@ -22,8 +26,8 @@ import (
 	"mempalace/internal/service"
 )
 
-// version is the immutable release id, set at build time via
-// ldflags `-X main.version=${VERSION}` (Ф5). "dev" outside Docker.
+// version is the immutable release id baked in at build time via ldflags;
+// "dev" outside Docker.
 var version = "dev"
 
 func main() {
@@ -38,8 +42,8 @@ func main() {
 		os.Exit(1)
 	}
 	ctx := context.Background()
-	// Ф12: DDL — только one-off `server migrate` тем же образом и env.
-	// Дефолтный serve миграций не выполняет (разделение release/run, Ф5).
+	// DDL runs only as the one-off `server migrate` process with the same
+	// image and env; the default serve path never migrates.
 	switch subcommand(os.Args) {
 	case "migrate":
 		os.Exit(runMigrate(ctx, cfg, logger))
@@ -66,8 +70,8 @@ func main() {
 		os.Exit(1)
 	}
 	defer pool.Close()
-	// Ф9: SIGINT/SIGTERM гасят in-flight запросы в пределах ShutdownTimeout.
-	// Тот же контекст отменяет janitor.
+	// Graceful drain: in-flight requests finish within ShutdownTimeout on
+	// SIGINT/SIGTERM, and the same context stops the janitor.
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -166,8 +170,11 @@ func buildProviders(ctx context.Context, cfg infra.Config, logger *slog.Logger) 
 	return providers
 }
 
+// migrationFiles lists the DDL applied in order by the one-off migrate process.
 var migrationFiles = []string{"0001_rounds.sql", "0002_users.sql", "0003_sessions_rounds_owner.sql"}
 
+// runMigrations applies each DDL file once with a 30s statement timeout,
+// trying the working directory first and the repo layout second.
 func runMigrations(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 	bases := []string{dir, filepath.Join("..", "..", dir)}
 	for _, file := range migrationFiles {

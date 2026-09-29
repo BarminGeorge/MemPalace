@@ -6,14 +6,16 @@ import (
 )
 
 // Provider is an OAuth identity source. Only google (OIDC) and github
-// (OAuth2-only) exist in mempalace-auth; no passwords by design (Q3).
+// (OAuth2-only) exist; no passwords by design.
 type Provider string
 
+// Supported identity providers.
 const (
 	ProviderGoogle Provider = "google"
 	ProviderGitHub Provider = "github"
 )
 
+// Validate reports whether p is a supported provider.
 func (p Provider) Validate() error {
 	switch p {
 	case ProviderGoogle, ProviderGitHub:
@@ -25,7 +27,7 @@ func (p Provider) Validate() error {
 
 // User is one row in `users`. Identity key is (Provider, ProviderSub);
 // email is informational only and never used for cross-provider linking
-// (anti-takeover, Q9).
+// (anti-takeover).
 type User struct {
 	ID          string
 	Provider    Provider
@@ -37,6 +39,7 @@ type User struct {
 	LastLoginAt time.Time
 }
 
+// Valid reports whether u carries the minimum fields for login.
 func (u User) Valid() bool {
 	return u.ID != "" && u.ProviderSub != "" && u.Email != "" && u.Provider.Validate() == nil
 }
@@ -51,6 +54,7 @@ type Session struct {
 	AbsoluteExpiresAt time.Time
 }
 
+// Expired reports whether s is past its sliding or absolute deadline.
 func (s Session) Expired(now time.Time) bool {
 	return !now.Before(s.ExpiresAt) || !now.Before(s.AbsoluteExpiresAt)
 }

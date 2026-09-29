@@ -5,6 +5,7 @@ import (
 	"strconv"
 )
 
+// Rand abstracts sequence randomness so generation stays pure and testable.
 type Rand interface {
 	Intn(n int) int
 }
@@ -56,6 +57,8 @@ func (l Limits) FullDeck() []string {
 	return deck
 }
 
+// Diff compares expected against actual position by position; true marks a
+// mismatch. A short actual counts its missing tail positions as mismatches.
 func Diff(expected, actual []string) []bool {
 	diff := make([]bool, len(expected))
 	for i := range expected {
@@ -64,6 +67,7 @@ func Diff(expected, actual []string) []bool {
 	return diff
 }
 
+// AllEqual reports whether diff contains no mismatches.
 func AllEqual(diff []bool) bool {
 	for _, mismatch := range diff {
 		if mismatch {
@@ -73,6 +77,8 @@ func AllEqual(diff []bool) bool {
 	return true
 }
 
+// ValidateAnswer checks that answer holds wantLen items valid for typ:
+// numbers in range, colors from the palette, cards well-formed and unique.
 func (l Limits) ValidateAnswer(typ Type, answer []string, wantLen int) error {
 	if err := typ.Validate(); err != nil {
 		return err

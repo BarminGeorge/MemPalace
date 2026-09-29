@@ -1,3 +1,6 @@
+// Package api is the HTTP edge of MemPalace: route map, JSON DTO binding,
+// and error-to-status mapping. Auth routes are public; rounds require a
+// session. It owns no business logic and never touches storage directly.
 package api
 
 import (
@@ -12,8 +15,9 @@ import (
 	"mempalace/internal/service"
 )
 
-// NewMux wires JSON API + static. Auth routes are public; rounds require
-// RequireSession (Q10). providers may be nil in tests without OAuth.
+// NewMux wires the JSON API, auth, health, version, config, and static
+// routes into one handler. Auth routes are public; rounds require a
+// session. providers may be nil in tests without OAuth.
 func NewMux(svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, authCfg AuthConfig, sessionTTL time.Duration, checkHealth func() bool, webDir string, limits domain.Limits, authProviders []string, version string) http.Handler {
 	engine := gin.New()
 	engine.Use(gin.Recovery(), requestLogger())

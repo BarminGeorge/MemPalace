@@ -12,6 +12,8 @@ import (
 	"mempalace/internal/service"
 )
 
+// Cookie names: SessionCookie carries the opaque session token;
+// StateCookie binds one OAuth flow to the browser.
 const (
 	SessionCookie = "mp_session"
 	StateCookie   = "mp_oauth_state"
@@ -23,10 +25,12 @@ type AuthConfig struct {
 	Env     string
 }
 
+// secureCookies reports whether cookies must carry the Secure flag;
+// plain HTTP stays usable in local dev.
 func secureCookies(env string) bool { return env != "dev" }
 
 // RequireSession resolves mp_session via authSvc and puts domain.User in context.
-// Missing/expired → 401 {error: unauthorized} (Q10).
+// Missing or expired sessions end in 401 {error: unauthorized}.
 func RequireSession(authSvc *service.AuthService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		raw, err := c.Cookie(SessionCookie)
@@ -73,6 +77,8 @@ type rateLimit struct {
 
 func newRateLimit() *rateLimit { return &rateLimit{hits: map[string][]time.Time{}} }
 
+// allow reports whether a hit from ip fits the 30/min budget, pruning
+// entries older than a minute first.
 func (l *rateLimit) allow(ip string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -92,6 +98,7 @@ func (l *rateLimit) allow(ip string) bool {
 	return true
 }
 
+// rateLimited aborts with 429 when the client IP exceeds its budget.
 func rateLimited(l *rateLimit) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if !l.allow(c.ClientIP()) {

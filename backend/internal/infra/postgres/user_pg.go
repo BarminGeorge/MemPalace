@@ -13,8 +13,11 @@ import (
 // UserRepo implements service.UserStore.
 type UserRepo struct{ pool *pgxpool.Pool }
 
+// NewUser wires a UserRepo.
 func NewUser(pool *pgxpool.Pool) *UserRepo { return &UserRepo{pool: pool} }
 
+// Upsert inserts the user or refreshes profile fields when the
+// (provider, provider_sub) pair already exists.
 func (r *UserRepo) Upsert(user domain.User) (domain.User, error) {
 	ctx := context.Background()
 	var existingID string
@@ -41,6 +44,7 @@ func (r *UserRepo) Upsert(user domain.User) (domain.User, error) {
 	return user, nil
 }
 
+// GetByID loads a user or returns service.ErrNotFound.
 func (r *UserRepo) GetByID(id string) (domain.User, error) {
 	var user domain.User
 	var provider string

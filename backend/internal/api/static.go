@@ -15,6 +15,8 @@ func serveRoot(webDir string) gin.HandlerFunc {
 	}
 }
 
+// serveStatic serves whitelisted assets, rejecting path traversal and
+// directory reads; HTML pages go through servePage for no-store headers.
 func serveStatic(webDir string) gin.HandlerFunc {
 	dir := resolveDir(webDir)
 	return func(c *gin.Context) {
@@ -53,6 +55,8 @@ func allowedAsset(rel string) bool {
 	}
 }
 
+// servePage serves HTML with Cache-Control: no-store so Back-button
+// restores cannot replay a memorization sequence.
 func servePage(c *gin.Context, path string) {
 	c.Header("Cache-Control", "no-store")
 	c.File(path)

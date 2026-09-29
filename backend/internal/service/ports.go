@@ -6,12 +6,15 @@ import (
 	"mempalace/internal/domain"
 )
 
+// RoundStore persists rounds. Get hides missing, expired, and checked
+// rounds behind ErrNotFound; MarkChecked succeeds exactly once per id.
 type RoundStore interface {
 	Save(round domain.Round) error
 	Get(id string) (domain.Round, error)
 	MarkChecked(id string) error
 }
 
+// IDGen mints round and user identifiers.
 type IDGen interface {
 	NewID() string
 }
@@ -22,7 +25,6 @@ type UserStore interface {
 	GetByID(id string) (domain.User, error)
 }
 
-// SessionStore persists opaque sessions keyed by sha256(raw) hex.
 // SessionStore persists opaque sessions keyed by sha256(raw) hex.
 // Method names avoid collision with RoundStore (same struct may implement both).
 type SessionStore interface {

@@ -1,3 +1,7 @@
+// Package infra adapts the outside world to the service ports: layered
+// config, crypto randomness, TTL cleanup, the PostgreSQL-backed helpers,
+// and a test-only memory store. Business rules arrive via domain.Limits
+// and are never decided here.
 package infra
 
 import (
@@ -25,14 +29,14 @@ type Config struct {
 	CleanupInterval time.Duration
 	ReadTimeout     time.Duration
 	WriteTimeout    time.Duration
-	// Ф9 disposability (env-only, прецедент SESSION_*): drain при SIGTERM
-	// и выключатель janitor для leader-only при репликах (Ф8).
+	// ShutdownTimeout bounds graceful drain on SIGTERM; JanitorEnabled
+	// selects the leader-only cleanup replica.
 	ShutdownTimeout time.Duration
 	JanitorEnabled  bool
 
 	Limits domain.Limits
 
-	// Auth (mempalace-auth). Empty client IDs disable the provider (Q12).
+	// Auth. Empty client IDs disable the provider.
 	GoogleClientID     string
 	GoogleClientSecret string
 	GitHubClientID     string
@@ -76,6 +80,9 @@ type limitsFile struct {
 	CardSuits        []string  `json:"cardSuits"`
 }
 
+// Load builds Config from built-in defaults, then the config file, then
+// environment. Bad file values warn on stderr and fall back; limits are
+// sanitized so the service never breaks.
 func Load() Config {
 	cfg := Config{
 		Port:            "8080",
@@ -204,6 +211,7 @@ func (fl limitsFile) apply(lim *domain.Limits) {
 	}
 }
 
+// parseDuration parses raw or warns on stderr and keeps the fallback.
 func parseDuration(raw string, fallback time.Duration, key string) time.Duration {
 	value, err := time.ParseDuration(strings.TrimSpace(raw))
 	if err != nil {

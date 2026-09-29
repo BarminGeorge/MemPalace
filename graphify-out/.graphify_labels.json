@@ -45,5 +45,12 @@
   "43": "login.js",
   "44": "tasks.md",
   "45": "Spec: twelve-factor",
-  "46": "tasks.md"
+  "46": "tasks.md",
+  "47": "SessionRepo",
+  "48": ".Bind",
+  "49": "Code comments rule (normative for this repo)",
+  "50": "Design: file-headers",
+  "51": "Docs: file-headers — Go package/symbol comments per Google norm",
+  "52": "Spec: code-comments",
+  "53": "tasks.md"
 }

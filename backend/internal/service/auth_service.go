@@ -10,18 +10,22 @@ import (
 	"mempalace/internal/domain"
 )
 
+// Auth errors: ErrUnauthorized for missing or expired sessions,
+// ErrAuthFailed for rejected provider profiles.
 var (
 	ErrUnauthorized = errors.New("unauthorized")
 	ErrAuthFailed   = errors.New("authentication failed")
 )
 
-// SessionTTL groups session lifetimes (Q4/Q12).
+// SessionTTL groups session lifetimes: total, sliding renewal, and absolute cap.
 type SessionTTL struct {
 	TTL      time.Duration
 	Sliding  time.Duration
 	Absolute time.Duration
 }
 
+// DefaultSessionTTL returns the built-in session lifetimes: 7d total with
+// 1d sliding renewal capped by a 30d absolute deadline.
 func DefaultSessionTTL() SessionTTL {
 	return SessionTTL{TTL: 7 * 24 * time.Hour, Sliding: 24 * time.Hour, Absolute: 30 * 24 * time.Hour}
 }
@@ -50,6 +54,8 @@ type AuthService struct {
 	ttl   SessionTTL
 }
 
+// NewAuth wires an AuthService; only verified provider profiles ever arrive
+// here, code exchange lives in infra.
 func NewAuth(users UserStore, sess SessionStore, idGen IDGen, ttl SessionTTL) *AuthService {
 	return &AuthService{users: users, sess: sess, idGen: idGen, now: time.Now, ttl: ttl}
 }

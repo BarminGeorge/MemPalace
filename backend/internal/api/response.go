@@ -10,6 +10,8 @@ import (
 	"mempalace/internal/service"
 )
 
+// writeServiceErr maps service errors to HTTP status codes and public
+// messages, hiding storage internals behind generic 500s.
 func writeServiceErr(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, service.ErrNotFound):

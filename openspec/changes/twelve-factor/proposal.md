@@ -1,7 +1,7 @@
 ---
 name: twelve-factor
 type: ops
-status: draft
+status: shipped 2026-09-29
 schema_version: 1
 ---
 

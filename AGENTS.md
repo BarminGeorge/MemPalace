@@ -30,7 +30,9 @@ the plan violates the layers or the spec.
    Expected values come from the spec, never recomputed from the code.
    Refactoring is NOT part of the loop.
 4. **refactor** — after green: ponytail pass (deletion over addition, shortest
-   diff, `ponytail:` comments for deliberate shortcuts), then `go vet ./...`
+   diff, `ponytail:` comments for deliberate shortcuts), new/changed
+   non-obvious code carries norm-shaped comments (`docs/code-comments.md`),
+   then `go vet ./...`
    + `go test ./...`, then commit. The pre-commit hook refreshes the
    knowledge graph and stages it into the same commit — never update the
    graph by hand for code changes
@@ -68,7 +70,7 @@ Docker image excludes `backend/tests/`. Health: `GET /healthz` (DB ping). API: `
   `backend/appsettings.json` (runtime config; `webDir` is `../frontend/web` for local dev from `backend/`, docker overrides via `WEB_DIR=web`).
 - `frontend/web/` — markup-only multi-page UI: `setup.html` → `memorize.html` → `recall.html` → `result.html`; `js/core.js`, `storage.js` (one-time sessionStorage handoff), `net.js`, `deck.js`, `ui.js`, `config.js`, `pages/`; `styles.css` + `css/`.
 - `deploy/` — `Dockerfile` + `docker-compose.yml` (build context is the repo root; `.dockerignore` stays at root — Docker reads it from the context root).
-- `openspec/changes/mempalace-mvp/` — approved spec (proposal, design, specs/, tasks). `docs/architecture.md` — normative architecture.
+- `openspec/changes/mempalace-mvp/` — approved spec (proposal, design, specs/, tasks). `docs/architecture.md` — normative architecture. `docs/code-comments.md` — normative comment rule.
 
 ## Dependency rules (enforced by review)
 
@@ -86,6 +88,10 @@ Bad file values warn on stderr and fall back; final `domain.Limits` are sanitize
 
 ## Conventions
 
+- Code comments: single rule in `docs/code-comments.md` (Google/Go norm —
+  one `Package X` comment per package, name-first doc sentences for every
+  export + non-obvious unexported, EN, self-contained). No file headers,
+  no `doc.go`, review-only enforcement.
 - Round lifecycle: second `check` on same id → 404 (checked flag); missing/expired → 404.
 - `display == expected` at creation; secrecy comes from hiding after Show (no anti-cheat in MVP).
 - UI handoff via one-time `sessionStorage` keys (`mp_memorize` → `mp_recall` → `mp_result` + `mp_settings`); refresh/Back/direct open → back to setup (loss by design). Static served `Cache-Control: no-store` + bfcache guard.

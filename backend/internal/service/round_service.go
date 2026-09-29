@@ -1,3 +1,7 @@
+// Package service implements the round use-cases CreateRound and CheckRound
+// plus login sessions, enforcing ownership, expiry, and single-check
+// semantics. It depends on domain plus the standard library only; storage
+// arrives through ports, never as SQL, HTTP codes, or HTML.
 package service
 
 import (
@@ -7,11 +11,15 @@ import (
 	"mempalace/internal/domain"
 )
 
+// Round errors: ErrNotFound covers missing, expired, checked, and foreign
+// rounds alike; ErrValidation wraps rule violations with detail.
 var (
 	ErrNotFound   = errors.New("round not found or expired")
 	ErrValidation = errors.New("validation error")
 )
 
+// CheckResult is the outcome of one CheckRound call: strict success plus
+// the expected answer, the given answer, and the per-position diff.
 type CheckResult struct {
 	Success  bool
 	Expected []string
@@ -19,6 +27,8 @@ type CheckResult struct {
 	Diff     []bool
 }
 
+// Service implements the round use-cases against a RoundStore, enforcing
+// ownership, expiry, and single-check semantics on every call.
 type Service struct {
 	store  RoundStore
 	rand   domain.Rand
@@ -27,10 +37,14 @@ type Service struct {
 	limits domain.Limits
 }
 
+// New wires a Service; limits are sanitized so bad config can never break
+// later validation or generation.
 func New(store RoundStore, rand domain.Rand, idGen IDGen, limits domain.Limits) *Service {
 	return &Service{store: store, rand: rand, idGen: idGen, now: time.Now, limits: limits.Sanitized()}
 }
 
+// CreateRound validates params against limits, generates the sequence,
+// persists the round, and returns it. An empty userID is ErrNotFound.
 func (s *Service) CreateRound(userID string, typ domain.Type, length, memSec int) (domain.Round, error) {
 	if userID == "" {
 		return domain.Round{}, ErrNotFound
@@ -57,6 +71,8 @@ func (s *Service) CreateRound(userID string, typ domain.Type, length, memSec int
 	return round, nil
 }
 
+// CheckRound enforces ownership, expiry, and single use, diffs the answer
+// strictly, marks the round checked, and returns the result.
 func (s *Service) CheckRound(userID, id string, answer []string) (CheckResult, error) {
 	round, err := s.store.Get(id)
 	if err != nil {
