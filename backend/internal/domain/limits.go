@@ -31,17 +31,17 @@ type Limits struct {
 // overrides exist; tests use it directly.
 func DefaultLimits() Limits {
 	return Limits{
-		MinLength:        3,
-		MaxLength:        15,
-		MinMemorizeSec:   3,
-		MaxMemorizeSec:   120,
-		DefaultType:      TypeNumbers,
-		DefaultLength:    5,
+		MinLength:          3,
+		MaxLength:          15,
+		MinMemorizeSec:     3,
+		MaxMemorizeSec:     120,
+		DefaultType:        TypeNumbers,
+		DefaultLength:      5,
 		DefaultMemorizeSec: 10,
-		NumbersDomain:    100,
-		Palette:          []string{"red", "blue", "green", "yellow", "purple", "orange"},
-		CardRanks:        []string{"2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"},
-		CardSuits:        []string{"S", "H", "D", "C"},
+		NumbersDomain:      100,
+		Palette:            []string{"red", "blue", "green", "yellow", "purple", "orange"},
+		CardRanks:          []string{"2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"},
+		CardSuits:          []string{"S", "H", "D", "C"},
 	}
 }
 
@@ -49,35 +49,13 @@ func DefaultLimits() Limits {
 // so a bad env var can never break validation or generation.
 func (l Limits) Sanitized() Limits {
 	def := DefaultLimits()
-	if l.MinLength < 1 {
-		l.MinLength = def.MinLength
-	}
-	if l.MaxLength < l.MinLength {
-		l.MaxLength = def.MaxLength
-		if l.MaxLength < l.MinLength {
-			l.MinLength = def.MinLength
-		}
-	}
-	if l.MinMemorizeSec < 1 {
-		l.MinMemorizeSec = def.MinMemorizeSec
-	}
-	if l.MaxMemorizeSec < l.MinMemorizeSec {
-		l.MaxMemorizeSec = def.MaxMemorizeSec
-		if l.MaxMemorizeSec < l.MinMemorizeSec {
-			l.MinMemorizeSec = def.MinMemorizeSec
-		}
-	}
+	l.MinLength, l.MaxLength = sanitizeRange(l.MinLength, l.MaxLength, def.MinLength, def.MaxLength)
+	l.MinMemorizeSec, l.MaxMemorizeSec = sanitizeRange(l.MinMemorizeSec, l.MaxMemorizeSec, def.MinMemorizeSec, def.MaxMemorizeSec)
 	if err := l.DefaultType.Validate(); err != nil {
 		l.DefaultType = def.DefaultType
 	}
-	if l.DefaultLength == 0 {
-		l.DefaultLength = def.DefaultLength
-	}
-	l.DefaultLength = clamp(l.DefaultLength, l.MinLength, l.MaxLength)
-	if l.DefaultMemorizeSec == 0 {
-		l.DefaultMemorizeSec = def.DefaultMemorizeSec
-	}
-	l.DefaultMemorizeSec = clamp(l.DefaultMemorizeSec, l.MinMemorizeSec, l.MaxMemorizeSec)
+	l.DefaultLength = sanitizeDefault(l.DefaultLength, def.DefaultLength, l.MinLength, l.MaxLength)
+	l.DefaultMemorizeSec = sanitizeDefault(l.DefaultMemorizeSec, def.DefaultMemorizeSec, l.MinMemorizeSec, l.MaxMemorizeSec)
 	if l.NumbersDomain < 2 {
 		l.NumbersDomain = def.NumbersDomain
 	}
@@ -91,6 +69,31 @@ func (l Limits) Sanitized() Limits {
 		l.CardSuits = def.CardSuits
 	}
 	return l
+}
+
+// sanitizeRange repairs a min..max pair with defaults: a min below 1 falls
+// back to defMin, a max below min falls back to defMax (and min to defMin
+// if still inverted), so the result is always a usable range.
+func sanitizeRange(min, max, defMin, defMax int) (int, int) {
+	if min < 1 {
+		min = defMin
+	}
+	if max < min {
+		max = defMax
+		if max < min {
+			min = defMin
+		}
+	}
+	return min, max
+}
+
+// sanitizeDefault replaces a zero default with fallback and clamps it into
+// the sanitized range.
+func sanitizeDefault(value, fallback, lo, hi int) int {
+	if value == 0 {
+		value = fallback
+	}
+	return clamp(value, lo, hi)
 }
 
 func clamp(v, lo, hi int) int {

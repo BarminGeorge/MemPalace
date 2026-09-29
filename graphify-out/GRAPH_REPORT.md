@@ -1,16 +1,16 @@
 # Graph Report - MemPalace  (2026-09-29)
 
 ## Corpus Check
-- 85 files · ~30,960 words
+- 85 files · ~31,286 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 579 nodes · 947 edges · 54 communities (38 shown, 16 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 129 edges (avg confidence: 0.8)
+- 589 nodes · 973 edges · 53 communities (37 shown, 16 thin omitted)
+- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 131 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `38e0e5eb`
+- Built from commit: `41b53158`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,7 +20,6 @@
 - Round
 - NewMux
 - DefaultLimits
-- Service
 - round_service_test.go
 - Limits
 - main
@@ -91,7 +90,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (54 total, 16 thin omitted)
+## Communities (53 total, 16 thin omitted)
 
 ### Community 0 - "Load"
 Cohesion: 0.14
@@ -103,19 +102,15 @@ Nodes (39): T, TestConfigHasAuthProviders(), TestLoginDisabledProvider404(), Tes
 
 ### Community 2 - "Round"
 Cohesion: 0.07
-Nodes (12): clamp(), Limits, Time, Context, Duration, Pool, New(), Round (+4 more)
+Nodes (22): typeNames(), AllEqual(), Diff(), Limits, joinList(), Time, Context, Duration (+14 more)
 
 ### Community 3 - "NewMux"
 Cohesion: 0.18
 Nodes (10): API, Architecture, Data (PostgreSQL), Design: mempalace-mvp, Edge cases, Non-goals, Other, POST /api/rounds (+2 more)
 
 ### Community 4 - "DefaultLimits"
-Cohesion: 0.13
-Nodes (28): DefaultLimits(), T, TestLimitsSanitized(), TestValidateLength(), TestValidateMemorizeSec(), TestValidateRoundParams(), TestValidateType(), T (+20 more)
-
-### Community 5 - "Service"
-Cohesion: 0.18
-Nodes (11): AllEqual(), Diff(), Limits, joinList(), Limits, Time, New(), Rand (+3 more)
+Cohesion: 0.08
+Nodes (33): clamp(), DefaultLimits(), Limits, sanitizeDefault(), sanitizeRange(), T, TestLimitsSanitized(), TestValidateLength() (+25 more)
 
 ### Community 6 - "round_service_test.go"
 Cohesion: 0.17
@@ -123,7 +118,7 @@ Nodes (11): AGENTS.md — MemPalace, Commands, Config precedence, Conventions, D
 
 ### Community 7 - "Limits"
 Cohesion: 0.07
-Nodes (20): Time, Duration, Mutex, Time, NewMemoryStore(), subKey(), Pool, NewUser() (+12 more)
+Nodes (21): Time, providerNames(), Duration, Mutex, Time, NewMemoryStore(), subKey(), Pool (+13 more)
 
 ### Community 8 - "main"
 Cohesion: 0.06
@@ -179,7 +174,7 @@ Nodes (14): API, Architecture, Config / ops, Data (PostgreSQL), Design: mempalac
 
 ### Community 39 - "NewAuth"
 Cohesion: 0.17
-Nodes (21): Context, DefaultSessionTTL(), Duration, Time, HashToken(), NewAuth(), newRawToken(), T (+13 more)
+Nodes (20): Context, DefaultSessionTTL(), Duration, Time, HashToken(), NewAuth(), newRawToken(), T (+12 more)
 
 ### Community 40 - "SessionRepo"
 Cohesion: 0.29
@@ -229,12 +224,12 @@ Nodes (3): MUST, MUST NOT, Spec: code-comments
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `NewMux()` connect `memorize.js` to `newMuxWith`, `Service`, `NewAuth`, `main`, `setup.js`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
-- **Why does `DefaultLimits()` connect `DefaultLimits` to `Load`, `newMuxWith`, `Round`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
-- **Why does `Load()` connect `Load` to `main`, `DefaultLimits`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
+- **Why does `NewMux()` connect `memorize.js` to `newMuxWith`, `Round`, `NewAuth`, `main`, `setup.js`?**
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+- **Why does `DefaultLimits()` connect `DefaultLimits` to `Load`, `newMuxWith`?**
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+- **Why does `Type` connect `Round` to `.Bind`, `Load`, `memorize.js`, `DefaultLimits`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
 - **Are the 16 inferred relationships involving `NewMux()` (e.g. with `main()` and `handleCallback()`) actually correct?**
   _`NewMux()` has 16 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 22 inferred relationships involving `DefaultLimits()` (e.g. with `Load()` and `TestApiConfigDefaults()`) actually correct?**

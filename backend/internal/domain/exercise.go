@@ -4,7 +4,11 @@
 // touches storage, time, or HTTP.
 package domain
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
 
 // Type is the exercise kind: numbers, colors, or cards.
 type Type string
@@ -16,12 +20,23 @@ const (
 	TypeCards   Type = "cards"
 )
 
+// supportedTypes is the canonical list in stable API order; Validate and
+// error text both derive from it so they can never disagree.
+var supportedTypes = []Type{TypeNumbers, TypeColors, TypeCards}
+
+// typeNames joins supported types for errors: "numbers|colors|cards".
+func typeNames() string {
+	names := make([]string, len(supportedTypes))
+	for i, t := range supportedTypes {
+		names[i] = string(t)
+	}
+	return strings.Join(names, "|")
+}
+
 // Validate reports whether t is a supported exercise type.
 func (t Type) Validate() error {
-	switch t {
-	case TypeNumbers, TypeColors, TypeCards:
+	if slices.Contains(supportedTypes, t) {
 		return nil
-	default:
-		return fmt.Errorf("type must be numbers|colors|cards")
 	}
+	return fmt.Errorf("type must be %s", typeNames())
 }

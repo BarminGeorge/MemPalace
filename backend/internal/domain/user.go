@@ -1,7 +1,8 @@
 package domain
 
 import (
-	"errors"
+	"fmt"
+	"strings"
 	"time"
 )
 
@@ -15,14 +16,27 @@ const (
 	ProviderGitHub Provider = "github"
 )
 
+// supportedProviders is the canonical list in stable API order; Validate
+// and error text both derive from it so they can never disagree.
+var supportedProviders = []Provider{ProviderGoogle, ProviderGitHub}
+
+// providerNames joins supported providers for errors: "google|github".
+func providerNames() string {
+	names := make([]string, len(supportedProviders))
+	for i, p := range supportedProviders {
+		names[i] = string(p)
+	}
+	return strings.Join(names, "|")
+}
+
 // Validate reports whether p is a supported provider.
 func (p Provider) Validate() error {
-	switch p {
-	case ProviderGoogle, ProviderGitHub:
-		return nil
-	default:
-		return errors.New("provider must be google|github")
+	for _, supported := range supportedProviders {
+		if p == supported {
+			return nil
+		}
 	}
+	return fmt.Errorf("provider must be %s", providerNames())
 }
 
 // User is one row in `users`. Identity key is (Provider, ProviderSub);

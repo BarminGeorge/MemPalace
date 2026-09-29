@@ -3,6 +3,7 @@ package domain
 import (
 	"fmt"
 	"strconv"
+	"strings"
 )
 
 // Rand abstracts sequence randomness so generation stays pure and testable.
@@ -20,30 +21,45 @@ func (l Limits) Generate(typ Type, length int, rand Rand) ([]string, error) {
 	}
 	switch typ {
 	case TypeNumbers:
-		out := make([]string, length)
-		for i := range out {
-			out[i] = strconv.Itoa(rand.Intn(l.NumbersDomain))
-		}
-		return out, nil
+		return l.generateNumbers(length, rand), nil
 	case TypeColors:
-		out := make([]string, length)
-		for i := range out {
-			out[i] = l.Palette[rand.Intn(len(l.Palette))]
-		}
-		return out, nil
+		return l.generateColors(length, rand), nil
 	case TypeCards:
-		if length > l.DeckSize() {
-			return nil, fmt.Errorf("length exceeds %d-card deck", l.DeckSize())
-		}
-		deck := l.FullDeck()
-		for i := len(deck) - 1; i > 0; i-- {
-			j := rand.Intn(i + 1)
-			deck[i], deck[j] = deck[j], deck[i]
-		}
-		return deck[:length], nil
+		return l.generateCards(length, rand)
 	default:
-		return nil, fmt.Errorf("type must be numbers|colors|cards")
+		return nil, fmt.Errorf("type must be %s", typeNames())
 	}
+}
+
+// generateNumbers builds length values in 0..NumbersDomain-1; repeats ok.
+func (l Limits) generateNumbers(length int, rand Rand) []string {
+	out := make([]string, length)
+	for i := range out {
+		out[i] = strconv.Itoa(rand.Intn(l.NumbersDomain))
+	}
+	return out
+}
+
+// generateColors picks length entries from the palette; repeats ok.
+func (l Limits) generateColors(length int, rand Rand) []string {
+	out := make([]string, length)
+	for i := range out {
+		out[i] = l.Palette[rand.Intn(len(l.Palette))]
+	}
+	return out
+}
+
+// generateCards shuffles a full deck (Fisher-Yates) and deals length cards.
+func (l Limits) generateCards(length int, rand Rand) ([]string, error) {
+	if length > l.DeckSize() {
+		return nil, fmt.Errorf("length exceeds %d-card deck", l.DeckSize())
+	}
+	deck := l.FullDeck()
+	for i := len(deck) - 1; i > 0; i-- {
+		j := rand.Intn(i + 1)
+		deck[i], deck[j] = deck[j], deck[i]
+	}
+	return deck[:length], nil
 }
 
 // FullDeck returns every rank+suit combination in a stable order.
@@ -88,47 +104,63 @@ func (l Limits) ValidateAnswer(typ Type, answer []string, wantLen int) error {
 	}
 	switch typ {
 	case TypeNumbers:
-		for _, item := range answer {
-			n, err := strconv.Atoi(item)
-			if err != nil || n < 0 || n >= l.NumbersDomain {
-				return fmt.Errorf("numbers answer must be 0..%d", l.NumbersMax())
-			}
-		}
-		return nil
+		return l.validateNumbersAnswer(answer)
 	case TypeColors:
-		set := l.paletteSet()
-		for _, item := range answer {
-			if !set[item] {
-				return fmt.Errorf("colors answer must be from %s", joinList(l.Palette))
-			}
-		}
-		return nil
+		return l.validateColorsAnswer(answer)
 	case TypeCards:
-		pattern := l.cardPattern()
-		seen := make(map[string]bool, len(answer))
-		for _, item := range answer {
-			if !pattern.MatchString(item) {
-				return fmt.Errorf("cards answer must be rank %s + suit %s",
-					joinList(l.CardRanks), joinList(l.CardSuits))
-			}
-			if seen[item] {
-				return fmt.Errorf("cards answer must not contain duplicates")
-			}
-			seen[item] = true
-		}
-		return nil
+		return l.validateCardsAnswer(answer)
 	default:
-		return fmt.Errorf("type must be numbers|colors|cards")
+		return fmt.Errorf("type must be %s", typeNames())
 	}
 }
 
+// validateNumbersAnswer reports whether every item is in 0..NumbersDomain-1.
+func (l Limits) validateNumbersAnswer(answer []string) error {
+	for _, item := range answer {
+		n, err := strconv.Atoi(item)
+		if err != nil || n < 0 || n >= l.NumbersDomain {
+			return fmt.Errorf("numbers answer must be 0..%d", l.NumbersMax())
+		}
+	}
+	return nil
+}
+
+// validateColorsAnswer reports whether every item comes from the palette.
+func (l Limits) validateColorsAnswer(answer []string) error {
+	set := l.paletteSet()
+	for _, item := range answer {
+		if !set[item] {
+			return fmt.Errorf("colors answer must be from %s", joinList(l.Palette))
+		}
+	}
+	return nil
+}
+
+// validateCardsAnswer reports whether every item is a well-formed deck code
+// with no duplicates.
+func (l Limits) validateCardsAnswer(answer []string) error {
+	pattern := l.cardPattern()
+	seen := make(map[string]bool, len(answer))
+	for _, item := range answer {
+		if !pattern.MatchString(item) {
+			return fmt.Errorf("cards answer must be rank %s + suit %s",
+				joinList(l.CardRanks), joinList(l.CardSuits))
+		}
+		if seen[item] {
+			return fmt.Errorf("cards answer must not contain duplicates")
+		}
+		seen[item] = true
+	}
+	return nil
+}
+
 func joinList(items []string) string {
-	out := ""
+	var out strings.Builder
 	for i, item := range items {
 		if i > 0 {
-			out += ","
+			out.WriteString(",")
 		}
-		out += item
+		out.WriteString(item)
 	}
-	return out
+	return out.String()
 }
