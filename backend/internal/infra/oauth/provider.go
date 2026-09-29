@@ -84,6 +84,8 @@ func (p *Providers) AuthURL(provider, state, verifier, nonce string) (string, er
 
 // Pending is a server-side single-use store for state->verifier+nonce
 // (replay protection, 10 min TTL).
+// ponytail: in-memory, single replica only; sticky routing or a shared
+// store if replicas ever serve OAuth callbacks.
 type Pending struct {
 	mu   sync.Mutex
 	vals map[string]pendingVal

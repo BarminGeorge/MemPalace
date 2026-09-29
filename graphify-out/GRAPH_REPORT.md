@@ -1,7 +1,7 @@
 # Graph Report - MemPalace  (2026-09-29)
 
 ## Corpus Check
-- 85 files · ~29,545 words
+- 85 files · ~30,960 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3564c636`
+- Built from commit: `38e0e5eb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

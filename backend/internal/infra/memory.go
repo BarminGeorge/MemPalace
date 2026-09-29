@@ -8,7 +8,7 @@ import (
 	"mempalace/internal/service"
 )
 
-// MemoryStore is the in-memory adapter for local dev (DATABASE_URL empty).
+// MemoryStore is a test-only adapter (unit/integration tests).
 // It implements service.RoundStore, service.UserStore and service.SessionStore.
 type MemoryStore struct {
 	mu       sync.Mutex

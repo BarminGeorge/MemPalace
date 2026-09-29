@@ -227,7 +227,7 @@ func applyEnv(cfg *Config) {
 	lim := &cfg.Limits
 	cfg.Port = env("PORT", cfg.Port)
 	if raw, ok := os.LookupEnv("DATABASE_URL"); ok {
-		// Explicitly empty DATABASE_URL selects the in-memory store,
+		// Explicitly empty DATABASE_URL fails fast in cmd/server,
 		// even if appsettings.json sets one.
 		cfg.DatabaseURL = strings.TrimSpace(raw)
 	}

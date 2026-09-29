@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-// 12-factor Ф5: неизменяемый релиз идентифицируем — версия из ldflags
-// видна по API (healthz-контракт не тронут).
+// 12-factor F5: immutable release is identifiable — ldflags version
+// exposed via API (healthz contract untouched).
 func TestApiVersionReportsBuild(t *testing.T) {
 	mux := newMuxWithVersion(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"x"}}, "1.2.3-test")
 	rec := doRequest(mux, "GET", "/api/version", "")

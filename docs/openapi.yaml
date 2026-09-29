@@ -1,0 +1,523 @@
+openapi: 3.1.0
+info:
+  title: MemPalace API
+  version: 1.0.0
+  description: >-
+    HTTP API of the MemPalace layered monolith (single Go binary + PostgreSQL +
+    static SPA). Source of truth for routes is `backend/internal/api/router.go`;
+    validation ranges are runtime config (`domain.Limits`, published via
+    `GET /api/config`). Auth is opaque sessions in PG (cookie `mp_session`);
+    rounds are single-use: second `check` on the same id returns 404.
+servers:
+  - url: http://localhost:8080
+    description: Local Go server (`cd backend && go run ./cmd/server`).
+  - url: http://localhost
+    description: Prod-like edge (Caddy `:80` -> Go `:8080`).
+tags:
+  - name: rounds
+    description: Create a memorization round and check the recalled answer.
+  - name: auth
+    description: Google OIDC / GitHub OAuth2 login, session info, logout.
+  - name: config
+    description: Public runtime config and build version.
+  - name: ops
+    description: Health probe.
+security:
+  - cookieAuth: []
+paths:
+  /api/rounds:
+    post:
+      tags: [rounds]
+      summary: Create a round
+      description: >-
+        Validates `type`/`length`/`memorize_sec` against runtime limits,
+        generates the sequence server-side and returns it as `display`
+        (`display == expected` at creation; secrecy comes from hiding after
+        Show). Body is decoded strictly: unknown fields and malformed JSON
+        return 400 `invalid JSON body`. Requires session.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoundRequest'
+            examples:
+              numbers:
+                value: {type: numbers, length: 5, memorize_sec: 10}
+              colors:
+                value: {type: colors, length: 5, memorize_sec: 10}
+              cards:
+                value: {type: cards, length: 5, memorize_sec: 10}
+      responses:
+        '201':
+          description: Round created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateRoundResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/rounds/{id}/check:
+    post:
+      tags: [rounds]
+      summary: Check a recalled answer
+      description: >-
+        Compares `answer` against the stored sequence position by position
+        (`domain.Diff`); `diff[i] == true` marks a mismatch. Missing, expired,
+        already-checked, foreign (other user), or second check on the same id
+        all return 404. Per-type answer rules: numbers `0..numbersDomain-1`,
+        colors from `palette`, cards `rank+suit` unique and well-formed.
+        Requires session.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Round id returned by `POST /api/rounds`.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckRequest'
+            examples:
+              numbers:
+                value: {answer: ['7', '42', '3', '0', '99']}
+              colors:
+                value: {answer: [red, blue, green, yellow, purple]}
+              cards:
+                value: {answer: ['AS', '10H', 'KD', '2C', 'JH']}
+      responses:
+        '200':
+          description: Check result (single-use; round is marked checked).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/RoundNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/config:
+    get:
+      tags: [config]
+      summary: Public runtime config
+      description: >-
+        Ranges, defaults, numbers domain, palette and deck. The frontend builds
+        sliders/inputs from this, so backend validation and UI can never
+        disagree. Served with `Cache-Control: no-store`. Public (no session).
+      responses:
+        '200':
+          description: Runtime limits snapshot.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigResponse'
+  /api/version:
+    get:
+      tags: [config]
+      summary: Build version
+      description: >-
+        Immutable release id baked in at build time (`Dockerfile ARG VERSION`
+        via ldflags `-X main.version`); `"dev"` outside Docker.
+        Served with `Cache-Control: no-store`. Public.
+      responses:
+        '200':
+          description: Version string.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponse'
+  /healthz:
+    get:
+      tags: [ops]
+      summary: Health probe
+      description: Returns 200 when the DB ping succeeds, else 503. Public.
+      responses:
+        '200':
+          description: Healthy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: DB not ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/auth/login/{provider}:
+    get:
+      tags: [auth]
+      summary: Start OAuth2 login
+      description: >-
+        Creates state/verifier/nonce, binds the flow to the browser via
+        `mp_oauth_state` cookie (10 min) and redirects (302) to the provider
+        authorization URL. Unknown/disabled provider returns 404. Rate-limited
+        per IP (30/min, else 429). Public.
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/AuthProvider'
+      responses:
+        '302':
+          description: Redirect to the provider authorization URL.
+          headers:
+            Location:
+              description: Provider authorization URL.
+              schema:
+                type: string
+                format: uri
+            Set-Cookie:
+              description: '`mp_oauth_state=<state>; HttpOnly` (10 min).'
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/auth/callback/{provider}:
+    get:
+      tags: [auth]
+      summary: OAuth2 callback
+      description: >-
+        Exchanges `code` (+ PKCE verifier, nonce for Google OIDC), upserts the
+        user, creates an opaque session (`mp_session`, `HttpOnly; SameSite=Lax`,
+        `Secure` outside dev) and redirects (302) to `/setup.html`. Any failure
+        (disabled provider, state mismatch, missing/expired flow, exchange
+        error) redirects to `/login.html?error=auth_failed`. Rate-limited per
+        IP (30/min). Public.
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/AuthProvider'
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: true
+          description: Must match the `mp_oauth_state` cookie.
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to `/setup.html` or `/login.html?error=auth_failed`.
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              description: '`mp_session=<token>; HttpOnly; SameSite=Lax` on success.'
+              schema:
+                type: string
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/me:
+    get:
+      tags: [auth]
+      summary: Current session user
+      description: Resolves `mp_session` via `AuthService.Me`. Requires session.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      summary: Logout
+      description: Deletes the session server-side and clears the `mp_session` cookie. Requires session.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Logged out.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: mp_session
+      description: Opaque session token (PG-backed, TTL 7d / sliding 1d / absolute 30d).
+  schemas:
+    ExerciseType:
+      type: string
+      enum: [numbers, colors, cards]
+      example: numbers
+    AuthProvider:
+      type: string
+      enum: [google, github]
+      example: google
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: Public EN error message (never storage internals).
+          examples:
+            - invalid JSON body
+            - type must be numbers|colors|cards
+            - length must be 3..15
+            - memorize_sec must be 3..120
+            - answer must be an array
+            - round not found or expired
+            - unauthorized
+            - too many requests
+            - internal error
+    CreateRoundRequest:
+      type: object
+      required: [type, length, memorize_sec]
+      additionalProperties: false
+      properties:
+        type:
+          $ref: '#/components/schemas/ExerciseType'
+        length:
+          type: integer
+          description: Sequence length; validated against `minLength..maxLength` (defaults 3..15).
+          minimum: 1
+          example: 5
+        memorize_sec:
+          type: integer
+          description: Show-phase timer; validated against `minMemorizeSec..maxMemorizeSec` (defaults 3..120).
+          minimum: 1
+          example: 10
+    CreateRoundResponse:
+      type: object
+      required: [id, type, length, memorize_sec, display]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        type:
+          $ref: '#/components/schemas/ExerciseType'
+        length:
+          type: integer
+          example: 5
+        memorize_sec:
+          type: integer
+          example: 10
+        display:
+          type: array
+          description: >-
+            Generated sequence to memorize. Numbers are `0..numbersDomain-1`
+            (repeats ok), colors from `palette` (repeats ok), cards are unique
+            `rank+suit` codes from the configured deck.
+          items:
+            type: string
+          examples:
+            - ['7', '42', '3', '0', '99']
+            - [red, blue, green, yellow, purple]
+            - ['AS', '10H', 'KD', '2C', 'JH']
+    CheckRequest:
+      type: object
+      required: [answer]
+      additionalProperties: false
+      properties:
+        answer:
+          type: array
+          description: Recalled sequence; must be non-empty (full-length enforced by domain rules).
+          minItems: 1
+          items:
+            type: string
+          examples:
+            - ['7', '42', '3', '0', '99']
+    CheckResponse:
+      type: object
+      required: [success, expected, actual, diff]
+      properties:
+        success:
+          type: boolean
+          description: True when every position matches.
+        expected:
+          type: array
+          items:
+            type: string
+        actual:
+          type: array
+          items:
+            type: string
+        diff:
+          type: array
+          description: Per-position mismatch flags (`true` = mismatch, same length as `expected`).
+          items:
+            type: boolean
+          example: [false, true, false, false, false]
+    ConfigResponse:
+      type: object
+      required: [minLength, maxLength, minMemorizeSec, maxMemorizeSec, defaultType,
+        defaultLength, defaultMemorizeSec, numbersDomain, numbersMaxDigits,
+        palette, cardRanks, cardSuits, authProviders]
+      properties:
+        minLength:
+          type: integer
+          example: 3
+        maxLength:
+          type: integer
+          example: 15
+        minMemorizeSec:
+          type: integer
+          example: 3
+        maxMemorizeSec:
+          type: integer
+          example: 120
+        defaultType:
+          $ref: '#/components/schemas/ExerciseType'
+        defaultLength:
+          type: integer
+          example: 5
+        defaultMemorizeSec:
+          type: integer
+          example: 10
+        numbersDomain:
+          type: integer
+          description: Exclusive upper bound; values are `0..numbersDomain-1`.
+          example: 100
+        numbersMaxDigits:
+          type: integer
+          example: 2
+        palette:
+          type: array
+          items:
+            type: string
+          example: [red, blue, green, yellow, purple, orange]
+        cardRanks:
+          type: array
+          items:
+            type: string
+          example: ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+        cardSuits:
+          type: array
+          items:
+            type: string
+          example: [S, H, D, C]
+        authProviders:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthProvider'
+          example: [google, github]
+    VersionResponse:
+      type: object
+      required: [version]
+      properties:
+        version:
+          type: string
+          description: Build version (`dev` outside Docker).
+          example: 1.2.3
+    HealthResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+          example: true
+    MeResponse:
+      type: object
+      required: [id, provider, email, name, avatar_url]
+      properties:
+        id:
+          type: string
+          format: uuid
+        provider:
+          $ref: '#/components/schemas/AuthProvider'
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+    LogoutResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+          example: true
+  responses:
+    BadRequest:
+      description: Validation or strict-JSON error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or expired `mp_session`.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: unauthorized
+    RoundNotFound:
+      description: Missing, expired, already-checked, or foreign round id (incl. second check).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: round not found or expired
+    NotFound:
+      description: Unknown path, disabled provider, or rejected static asset.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RateLimited:
+      description: Per-IP budget exceeded on login/callback (30/min).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: too many requests
+    InternalError:
+      description: Storage or provider failure (internals hidden).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: internal error

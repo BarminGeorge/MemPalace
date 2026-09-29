@@ -8,12 +8,12 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mempalace -d mempalace"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mempalace} -d ${POSTGRES_DB:-mempalace}"]
       interval: 3s
       timeout: 3s
       retries: 20
 
-  # One-off admin process (Ф12): same image + env as app, exits after DDL.
+  # One-off admin process (Factor 12): same image + env as app, exits after DDL.
   migrate:
     build:
       context: ..
@@ -66,7 +66,7 @@ services:
   # Edge reverse proxy (local profile): sole public entry (:80 → app:8080).
   # App publishes nothing; Caddyfile holds the (TLS-free) site block.
   caddy:
-    image: "caddy:2-alpine"
+    image: "caddy:2.10-alpine"
     ports:
       - "80:80"
     volumes:

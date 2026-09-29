@@ -6,9 +6,9 @@ import (
 	"mempalace/internal/infra"
 )
 
-// 12-factor Ф4/Ф6/Ф10: процесс stateless, состояние только в PG.
-// Пустой DATABASE_URL — fail fast с понятной ошибкой (memory store
-// остался только test-адаптером в tests/, cmd/server его не выбирает).
+// 12-factor F4/F6/F10: stateless process, state only in PG.
+// Empty DATABASE_URL fails fast with a clear error (memory store
+// is a test-only adapter in tests/, cmd/server never selects it).
 func TestValidateRuntimeRequiresDatabaseURL(t *testing.T) {
 	cfg := infra.Config{DatabaseURL: ""}
 	if err := validateRuntime(cfg); err == nil {
@@ -20,8 +20,8 @@ func TestValidateRuntimeRequiresDatabaseURL(t *testing.T) {
 	}
 }
 
-// 12-factor Ф12: миграции — one-off процесс тем же образом:
-// `server migrate`, дефолт — serve без DDL.
+// 12-factor F12: migrations are a one-off process with the same image:
+// `server migrate`, default is serve without DDL.
 func TestSubcommandDefaultsToServe(t *testing.T) {
 	if got := subcommand([]string{"server"}); got != "serve" {
 		t.Errorf("no args: want serve got %q", got)

@@ -70,8 +70,8 @@
     "semantic_hash": ""
   },
   "backend/cmd/server/main.go": {
-    "mtime": 1790670612.068692,
-    "ast_hash": "d3f051fd08d7e50a5a2d83bb7a22a0f8",
+    "mtime": 1790671235.6148365,
+    "ast_hash": "f9baee4404d464ae431e32c42eadaed0",
     "semantic_hash": ""
   },
   "backend/go.mod": {
@@ -130,8 +130,8 @@
     "semantic_hash": ""
   },
   "backend/internal/infra/config.go": {
-    "mtime": 1790670626.2391074,
-    "ast_hash": "158a3c4be8068610756ee752911760f6",
+    "mtime": 1790671252.3612206,
+    "ast_hash": "a74d60552b165fe3b86a92f2717cdfa1",
     "semantic_hash": ""
   },
   "backend/internal/infra/janitor.go": {
@@ -140,8 +140,8 @@
     "semantic_hash": ""
   },
   "backend/internal/infra/memory.go": {
-    "mtime": 1790670558.8204129,
-    "ast_hash": "501774f71fde45e83cd9425fc3cfc6a5",
+    "mtime": 1790671254.8901608,
+    "ast_hash": "bdfd397cbde135d992a9890156b23f67",
     "semantic_hash": ""
   },
   "backend/internal/infra/postgres/round_pg.go": {
@@ -275,8 +275,8 @@
     "semantic_hash": ""
   },
   "deploy/docker-compose.yml": {
-    "mtime": 1790668487.4760134,
-    "ast_hash": "67a5b12c0741f0113929fa2aa7821c1b",
+    "mtime": 1790671304.193246,
+    "ast_hash": "9aee65a9d17a040f6c6d80b2349d9f75",
     "semantic_hash": ""
   },
   "frontend/web/memorize.html": {
@@ -320,8 +320,8 @@
     "semantic_hash": ""
   },
   "backend/internal/infra/oauth/provider.go": {
-    "mtime": 1790670626.237039,
-    "ast_hash": "cb33b14dd1774bfedf583bfe9788d771",
+    "mtime": 1790671257.7984152,
+    "ast_hash": "a716545848220e80b1a580b352afa422",
     "semantic_hash": ""
   },
   "backend/internal/infra/postgres/session_pg.go": {
@@ -395,18 +395,18 @@
     "semantic_hash": ""
   },
   "backend/cmd/server/main_test.go": {
-    "mtime": 1790415947.812351,
-    "ast_hash": "95210dd583a8e03b2332ff3db14da5c4",
+    "mtime": 1790671241.6036646,
+    "ast_hash": "7bb2992e5a9a19501a5f337b182ad9ad",
     "semantic_hash": ""
   },
   "backend/tests/integration/version_test.go": {
-    "mtime": 1790415893.106741,
-    "ast_hash": "af61b110b69ccd6076fdb9bf29259288",
+    "mtime": 1790671247.8816357,
+    "ast_hash": "66da6c2e575a5b679530abe8d081b4ce",
     "semantic_hash": ""
   },
   "backend/tests/unit/infra/config_ops_test.go": {
-    "mtime": 1790416019.4021652,
-    "ast_hash": "47be240328b700ae628b128f3a7c5c2e",
+    "mtime": 1790671245.8243997,
+    "ast_hash": "559614e766af177fbe5c1df0504458da",
     "semantic_hash": ""
   },
   "deploy/docker-compose.override.yml": {
@@ -457,6 +457,11 @@
   "openspec/changes/file-headers/tasks.md": {
     "mtime": 1790670692.1954768,
     "ast_hash": "45acfc7fa5e0c9312cf1bee539901fa8",
+    "semantic_hash": ""
+  },
+  "docs/openapi.yaml": {
+    "mtime": 1790672090.48862,
+    "ast_hash": "737def87f810679ec8f327b8dafe5ebd",
     "semantic_hash": ""
   }
 }

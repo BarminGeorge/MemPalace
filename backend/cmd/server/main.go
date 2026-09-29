@@ -108,8 +108,8 @@ func main() {
 	}
 }
 
-// validateRuntime fail-fast: stateless процесс требует PG (Ф4/Ф6/Ф10).
-// MemoryStore остался только test-адаптером, cmd/server его не выбирает.
+// validateRuntime fail-fast: stateless process requires PG (F4/F6/F10).
+// MemoryStore is a test-only adapter, cmd/server never selects it.
 func validateRuntime(cfg infra.Config) error {
 	if strings.TrimSpace(cfg.DatabaseURL) == "" {
 		return errors.New("DATABASE_URL is required (local PG: docker compose -f deploy/docker-compose.yml up --build)")
@@ -117,7 +117,7 @@ func validateRuntime(cfg infra.Config) error {
 	return nil
 }
 
-// subcommand parses the one-off admin entrypoint (Ф12): `server migrate`
+// subcommand parses the one-off admin entrypoint (F12): `server migrate`
 // applies DDL and exits; anything else serves. Unknown args are usage.
 func subcommand(args []string) string {
 	if len(args) < 2 {

@@ -7,8 +7,8 @@ import (
 	"mempalace/internal/infra"
 )
 
-// 12-factor Ф8/Ф9: disposability-настройки — только env (прецедент SESSION_*),
-// дефолты: drain 10s, janitor включён (leader-only через false на репликах).
+// 12-factor F8/F9: disposability settings via env only (same as SESSION_*),
+// defaults: 10s drain, janitor enabled (leader-only via false on replicas).
 func TestOpsDefaults(t *testing.T) {
 	isolate(t)
 	cfg := infra.Load()
