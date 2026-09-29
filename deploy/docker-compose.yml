@@ -2,9 +2,9 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: mempalace
-      POSTGRES_PASSWORD: mempalace
-      POSTGRES_DB: mempalace
+      POSTGRES_USER: "${POSTGRES_USER:-mempalace}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in your shell or .env}"
+      POSTGRES_DB: "${POSTGRES_DB:-mempalace}"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -23,7 +23,9 @@ services:
     image: "mempalace:${VERSION:-dev}"
     command: ["migrate"]
     environment:
-      DATABASE_URL: "postgres://mempalace:mempalace@db:5432/mempalace?sslmode=disable"
+      # Derived from POSTGRES_* above, so the password lives in one place.
+      # Password must be URL-safe (or percent-encoded) to keep this URL valid.
+      DATABASE_URL: "postgres://${POSTGRES_USER:-mempalace}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-mempalace}?sslmode=disable"
       MIGRATIONS_DIR: "migrations"
     depends_on:
       db:
@@ -40,7 +42,7 @@ services:
       - "8080"
     environment:
       PORT: "8080"
-      DATABASE_URL: "postgres://mempalace:mempalace@db:5432/mempalace?sslmode=disable"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-mempalace}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-mempalace}?sslmode=disable"
       ROUND_TTL: "1h"
       WEB_DIR: "web"
       ENV: "prod"
@@ -57,7 +59,7 @@ services:
         condition: service_completed_successfully
     # Game rules live in the baked appsettings.json (see Dockerfile).
     # Env vars override individual keys without touching the file
-    # — see .env.example: MIN_LENGTH, MAX_LENGTH, PALETTE, ...
+    # — see backend/appsettings.json keys (MIN_LENGTH, MAX_LENGTH, PALETTE, ...).
     # Local dev convenience (live file without rebuild) lives in
     # docker-compose.override.yml, NOT in this prod base file.
 
