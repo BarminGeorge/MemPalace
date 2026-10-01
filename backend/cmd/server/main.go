@@ -40,12 +40,9 @@ func main() {
 		logger.Error("invalid runtime config", "err", err)
 		os.Exit(1)
 	}
-	if len(cfg.SessionSecret) < 32 {
-		logger.Error("SESSION_SECRET must be at least 32 bytes")
-		os.Exit(1)
-	}
 	// DDL runs only as the one-off `server migrate` process with the same
-	// image and env; the default serve path never migrates.
+	// image and env; the default serve path never migrates. The session
+	// secret is checked in runServe only: migrate never touches cookies.
 	switch subcommand(os.Args) {
 	case "migrate":
 		os.Exit(runMigrate(context.Background(), cfg, logger))
@@ -165,6 +162,10 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 // runServe connects stores, wires services and serves until SIGINT/SIGTERM
 // drains within ShutdownTimeout. Returns the process exit code.
 func runServe(cfg infra.Config, logger *slog.Logger) int {
+	if len(cfg.SessionSecret) < 32 {
+		logger.Error("SESSION_SECRET must be at least 32 bytes")
+		return 1
+	}
 	ctx := context.Background()
 	pool, err := openPool(ctx, cfg.DatabaseURL)
 	if err != nil {
@@ -208,9 +209,12 @@ func sessionTTL(cfg infra.Config) service.SessionTTL {
 // buildMux wires the JSON API, auth, health, version, config, and static
 // routes into one handler.
 func buildMux(cfg infra.Config, svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, checkHealth func() bool) http.Handler {
-	return api.NewMux(svc, authSvc, providers,
-		api.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env},
-		cfg.SessionTTL, checkHealth, cfg.WebDir, cfg.Limits, cfg.AuthProviders(), version)
+	return api.NewMux(api.Deps{
+		Rounds: svc, Auth: authSvc, Providers: providers,
+		AuthCfg:    api.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env},
+		SessionTTL: cfg.SessionTTL, CheckHealth: checkHealth, WebDir: cfg.WebDir,
+		Limits: cfg.Limits, AuthProviders: cfg.AuthProviders(), Version: version,
+	})
 }
 
 // awaitShutdown drains in-flight requests within timeout once sigCtx ends.
