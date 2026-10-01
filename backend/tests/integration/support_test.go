@@ -71,9 +71,13 @@ func newAuthedSetupVersionLimits(rand *fakeRand, ids *fakeIDs, limits domain.Lim
 		panic(err)
 	}
 	providers := &oauth.Providers{Pending: oauth.NewPending()}
-	mux := api.NewMux(svc, authSvc, providers,
-		api.AuthConfig{Env: "dev"}, 7*24*time.Hour,
-		func() bool { return true }, "../../../frontend/web", limits, []string{"google", "github"}, version)
+	mux := api.NewMux(api.Deps{
+		Rounds: svc, Auth: authSvc, Providers: providers,
+		AuthCfg:    api.AuthConfig{Env: "dev"},
+		SessionTTL: 7 * 24 * time.Hour, CheckHealth: func() bool { return true },
+		WebDir: "../../../frontend/web", Limits: limits,
+		AuthProviders: []string{"google", "github"}, Version: version,
+	})
 	return &testSetup{
 		mux: mux, authSvc: authSvc,
 		cookie: &http.Cookie{Name: "mp_session", Value: raw},

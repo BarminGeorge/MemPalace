@@ -15,10 +15,28 @@ import (
 	"mempalace/internal/service"
 )
 
+// Deps groups everything the HTTP edge needs in one parameter.
+// Route registration itself lives next to the handlers:
+// auth.go, handlers.go, config_handler.go, and static.go.
+type Deps struct {
+	Rounds    *service.Service
+	Auth      *service.AuthService
+	Providers *oauth.Providers
+	AuthCfg   AuthConfig
+
+	SessionTTL  time.Duration
+	CheckHealth func() bool
+	WebDir      string
+
+	Limits        domain.Limits
+	AuthProviders []string
+	Version       string
+}
+
 // NewMux wires the JSON API, auth, health, version, config, and static
 // routes into one handler. Auth routes are public; rounds require a
 // session. providers may be nil in tests without OAuth.
-func NewMux(svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, authCfg AuthConfig, sessionTTL time.Duration, checkHealth func() bool, webDir string, limits domain.Limits, authProviders []string, version string) http.Handler {
+func NewMux(d Deps) http.Handler {
 	engine := gin.New()
 	engine.Use(gin.Recovery(), requestLogger())
 	// Behind Caddy the peer is the proxy, not the browser: trust loopback +
@@ -27,18 +45,10 @@ func NewMux(svc *service.Service, authSvc *service.AuthService, providers *oauth
 	_ = engine.SetTrustedProxies([]string{
 		"127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
 	})
-	limiter := newRateLimit()
-	engine.GET("/api/auth/login/:provider", rateLimited(limiter), handleLogin(providers))
-	engine.GET("/api/auth/callback/:provider", rateLimited(limiter), handleCallback(authSvc, providers, authCfg, sessionTTL))
-	engine.GET("/api/auth/me", RequireSession(authSvc), handleMe())
-	engine.POST("/api/auth/logout", RequireSession(authSvc), handleLogout(authSvc, authCfg))
-	engine.POST("/api/rounds", RequireSession(authSvc), handleCreate(svc, limits))
-	engine.POST("/api/rounds/:id/check", RequireSession(authSvc), handleCheck(svc))
-	engine.GET("/api/config", handleConfig(limits, authProviders))
-	engine.GET("/api/version", handleVersion(version))
-	engine.GET("/healthz", handleHealth(checkHealth))
-	engine.GET("/", serveRoot(webDir))
-	engine.NoRoute(serveStatic(webDir))
+	registerAuthRoutes(engine, d)
+	registerRoundRoutes(engine, d)
+	registerMetaRoutes(engine, d)
+	registerStaticRoutes(engine, d)
 	return engine
 }
 

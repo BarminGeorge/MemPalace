@@ -1,16 +1,16 @@
-# Graph Report - MemPalace  (2026-09-29)
+# Graph Report - MemPalace  (2026-10-01)
 
 ## Corpus Check
-- 86 files · ~32,410 words
+- 87 files · ~33,952 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 608 nodes · 1017 edges · 61 communities (45 shown, 16 thin omitted)
-- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 135 edges (avg confidence: 0.8)
+- 635 nodes · 1053 edges · 56 communities (40 shown, 16 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 126 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `116474b9`
+- Built from commit: `ecd059c0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -63,25 +63,20 @@
 - Docs: file-headers — Go package/symbol comments per Google norm
 - Spec: code-comments
 - tasks.md
-- User
-- MemoryStore
-- Round
 - RoundRepo
 - MemPalace — Database (PostgreSQL 16)
-- UserRepo
-- TestProviderValidate
 
 ## God Nodes (most connected - your core abstractions)
-1. `NewMux()` - 25 edges
-2. `DefaultLimits()` - 25 edges
-3. `Load()` - 20 edges
-4. `MemoryStore` - 18 edges
-5. `Config` - 16 edges
-6. `AuthService` - 16 edges
-7. `newAuthedSetup()` - 16 edges
-8. `User` - 15 edges
-9. `runServe()` - 13 edges
-10. `Round` - 13 edges
+1. `DefaultLimits()` - 25 edges
+2. `Load()` - 20 edges
+3. `MemoryStore` - 18 edges
+4. `Config` - 16 edges
+5. `AuthService` - 16 edges
+6. `newAuthedSetup()` - 16 edges
+7. `User` - 15 edges
+8. `runServe()` - 13 edges
+9. `Round` - 13 edges
+10. `Providers` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `handleLogin()` --calls--> `NewState()`  [INFERRED]
@@ -98,7 +93,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (61 total, 16 thin omitted)
+## Communities (56 total, 16 thin omitted)
 
 ### Community 0 - "Load"
 Cohesion: 0.13
@@ -109,16 +104,16 @@ Cohesion: 0.10
 Nodes (39): T, TestConfigHasAuthProviders(), TestLoginDisabledProvider404(), TestMeAndLogout(), T, TestApiConfigDefaults(), TestCustomLimitsEndToEnd(), authed() (+31 more)
 
 ### Community 2 - "Round"
-Cohesion: 0.13
-Nodes (13): typeNames(), AllEqual(), Diff(), Limits, joinList(), Limits, Time, New() (+5 more)
+Cohesion: 0.12
+Nodes (14): typeNames(), AllEqual(), Diff(), Limits, joinList(), Limits, Time, New() (+6 more)
 
 ### Community 3 - "NewMux"
 Cohesion: 0.18
 Nodes (10): API, Architecture, Data (PostgreSQL), Design: mempalace-mvp, Edge cases, Non-goals, Other, POST /api/rounds (+2 more)
 
 ### Community 4 - "DefaultLimits"
-Cohesion: 0.13
-Nodes (28): DefaultLimits(), T, TestLimitsSanitized(), TestValidateLength(), TestValidateMemorizeSec(), TestValidateRoundParams(), TestValidateType(), T (+20 more)
+Cohesion: 0.11
+Nodes (29): DefaultLimits(), T, TestLimitsSanitized(), TestValidateLength(), TestValidateMemorizeSec(), TestValidateRoundParams(), TestValidateType(), T (+21 more)
 
 ### Community 5 - "Limits"
 Cohesion: 0.18
@@ -129,8 +124,8 @@ Cohesion: 0.17
 Nodes (11): AGENTS.md — MemPalace, Commands, Config precedence, Conventions, Dependency rules (enforced by review), Do NOT do, graphify, Layout (+3 more)
 
 ### Community 7 - "Limits"
-Cohesion: 0.17
-Nodes (5): Time, Mutex, Time, Session, fakeSessions
+Cohesion: 0.06
+Nodes (23): Time, Time, providerNames(), Duration, Mutex, Time, NewMemoryStore(), subKey() (+15 more)
 
 ### Community 8 - "main"
 Cohesion: 0.06
@@ -145,16 +140,16 @@ Cohesion: 0.29
 Nodes (6): Decisions log (grilling R1–R3), Feature: mempalace-mvp — Anonymous memory training (numbers, colors, cards), Out of scope (v2), Problem, Proposed solution, Success criteria
 
 ### Community 11 - "memorize.js"
-Cohesion: 0.10
-Nodes (38): AuthConfig, rateLimit, clearSessionCookie(), currentUser(), Context, Duration, HandlerFunc, Mutex (+30 more)
+Cohesion: 0.07
+Nodes (54): AuthConfig, Deps, rateLimit, clearSessionCookie(), currentUser(), Context, Duration, Engine (+46 more)
 
 ### Community 12 - "recall.js"
 Cohesion: 0.14
 Nodes (13): 0. Auth (mempalace-auth delta), 1. Goals / constraints, 2. Runtime view, 3. Code layout, 4. Layer responsibilities, 5.1 Create round, 5.2 Check round, 5. Flows (+5 more)
 
 ### Community 13 - "setup.js"
-Cohesion: 0.46
-Nodes (7): allowedAsset(), Context, HandlerFunc, resolveDir(), servePage(), serveRoot(), serveStatic()
+Cohesion: 0.11
+Nodes (17): 1. Доменная область, 2. Стек реализации, 3. Основные сущности, 4. Соответствие методологии двенадцати факторов, Отчёт по приложению MemPalace, Фактор 10. Паритет разработки и продакшена, Фактор 11. Логирование, Фактор 12. Административные задачи (+9 more)
 
 ### Community 15 - "config.js"
 Cohesion: 0.60
@@ -186,7 +181,7 @@ Nodes (14): API, Architecture, Config / ops, Data (PostgreSQL), Design: mempalac
 
 ### Community 39 - "NewAuth"
 Cohesion: 0.17
-Nodes (21): Context, DefaultSessionTTL(), Duration, Time, HashToken(), NewAuth(), newRawToken(), T (+13 more)
+Nodes (20): Context, DefaultSessionTTL(), Duration, Time, HashToken(), NewAuth(), newRawToken(), T (+12 more)
 
 ### Community 40 - "SessionRepo"
 Cohesion: 0.29
@@ -205,7 +200,7 @@ Cohesion: 0.50
 Nodes (3): MUST, MUST NOT, Spec: twelve-factor
 
 ### Community 47 - "SessionRepo"
-Cohesion: 0.36
+Cohesion: 0.27
 Nodes (4): Pool, Time, NewSession(), SessionRepo
 
 ### Community 48 - ".Bind"
@@ -228,36 +223,16 @@ Nodes (5): Docs: file-headers — Go package/symbol comments per Google norm, Ou
 Cohesion: 0.50
 Nodes (3): MUST, MUST NOT, Spec: code-comments
 
-### Community 54 - "User"
-Cohesion: 0.27
-Nodes (4): providerNames(), Provider, User, fakeUsers
-
-### Community 55 - "MemoryStore"
-Cohesion: 0.24
-Nodes (6): Duration, Mutex, Time, NewMemoryStore(), subKey(), MemoryStore
-
-### Community 56 - "Round"
-Cohesion: 0.22
-Nodes (3): Time, Round, fakeStore
-
 ### Community 57 - "RoundRepo"
-Cohesion: 0.36
+Cohesion: 0.31
 Nodes (5): Context, Duration, Pool, New(), RoundRepo
 
 ### Community 58 - "MemPalace — Database (PostgreSQL 16)"
 Cohesion: 0.25
 Nodes (7): Caveats, Lifecycle / cleanup, MemPalace — Database (PostgreSQL 16), Overview, rounds, sessions, users
 
-### Community 59 - "UserRepo"
-Cohesion: 0.83
-Nodes (3): Pool, NewUser(), UserRepo
-
-### Community 60 - "TestProviderValidate"
-Cohesion: 0.67
-Nodes (3): T, TestProviderValidate(), TestSessionExpired()
-
 ## Knowledge Gaps
-- **108 isolated node(s):** `$schema`, `.opencode/plugins/graphify.js`, `mempalace`, `Persistence`, `The ladder` (+103 more)
+- **123 isolated node(s):** `$schema`, `.opencode/plugins/graphify.js`, `mempalace`, `Persistence`, `The ladder` (+118 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -265,16 +240,16 @@ Nodes (3): T, TestProviderValidate(), TestSessionExpired()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `DefaultLimits()` connect `DefaultLimits` to `Load`, `newMuxWith`, `Limits`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
-- **Why does `Type` connect `Round` to `Load`, `Limits`, `memorize.js`, `.Bind`, `Round`?**
-  _High betweenness centrality (0.084) - this node is a cross-community bridge._
-- **Why does `NewMux()` connect `memorize.js` to `newMuxWith`, `Round`, `NewAuth`, `main`, `setup.js`?**
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
+- **Why does `Type` connect `Round` to `Load`, `Limits`, `Limits`, `memorize.js`, `.Bind`?**
   _High betweenness centrality (0.080) - this node is a cross-community bridge._
-- **Are the 16 inferred relationships involving `NewMux()` (e.g. with `buildMux()` and `handleCallback()`) actually correct?**
-  _`NewMux()` has 16 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Load()` connect `Load` to `main`, `DefaultLimits`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Are the 22 inferred relationships involving `DefaultLimits()` (e.g. with `Load()` and `TestApiConfigDefaults()`) actually correct?**
   _`DefaultLimits()` has 22 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 14 inferred relationships involving `Load()` (e.g. with `main()` and `DefaultLimits()`) actually correct?**
   _`Load()` has 14 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `$schema`, `.opencode/plugins/graphify.js`, `mempalace` to the rest of the system?**
-  _108 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _123 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Load` be split into smaller, more focused modules?**
+  _Cohesion score 0.1349206349206349 - nodes in this community are weakly interconnected._

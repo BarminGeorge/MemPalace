@@ -70,8 +70,8 @@
     "semantic_hash": ""
   },
   "backend/cmd/server/main.go": {
-    "mtime": 1790689120.3930564,
-    "ast_hash": "e39bb348ac3026ac091bd3e65fbd1e16",
+    "mtime": 1790838194.111132,
+    "ast_hash": "9aa7fa65e25d28ef61b107f2e2af18c4",
     "semantic_hash": ""
   },
   "backend/go.mod": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "backend/internal/api/config_handler.go": {
-    "mtime": 1790670535.8161256,
-    "ast_hash": "f0cd6b4477e8c70c76309d65bbbf2463",
+    "mtime": 1790701874.5459409,
+    "ast_hash": "37ca1ce74763870056a0ea766eeb5785",
     "semantic_hash": ""
   },
   "backend/internal/api/dto.go": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "backend/internal/api/handlers.go": {
-    "mtime": 1790170557.579215,
-    "ast_hash": "7319496be71417f222f32ec53d122d3a",
+    "mtime": 1790701797.820507,
+    "ast_hash": "2c6730eb18af277ae9e624a7445fba1f",
     "semantic_hash": ""
   },
   "backend/internal/api/response.go": {
@@ -100,13 +100,13 @@
     "semantic_hash": ""
   },
   "backend/internal/api/router.go": {
-    "mtime": 1790670535.7675004,
-    "ast_hash": "2f57fc1987c75d79cf1022c41953d4dd",
+    "mtime": 1790701576.5950253,
+    "ast_hash": "ed07301001e852326b900da0cb7589b2",
     "semantic_hash": ""
   },
   "backend/internal/api/static.go": {
-    "mtime": 1790670535.8423152,
-    "ast_hash": "3a582213976ad3a6e043d1fe41254a62",
+    "mtime": 1790701877.9065526,
+    "ast_hash": "a0ab28cc20c8b81bfe02d03bbabe76ce",
     "semantic_hash": ""
   },
   "backend/internal/domain/exercise.go": {
@@ -185,8 +185,8 @@
     "semantic_hash": ""
   },
   "backend/tests/integration/support_test.go": {
-    "mtime": 1790415915.2248938,
-    "ast_hash": "39a9ab6773a0ab403f0cfff834cbf6fc",
+    "mtime": 1790701891.0095236,
+    "ast_hash": "edbde698b76b0091e19d9bfb3db2cc1e",
     "semantic_hash": ""
   },
   "backend/tests/unit/domain/exercise_test.go": {
@@ -300,8 +300,8 @@
     "semantic_hash": ""
   },
   "backend/internal/api/auth.go": {
-    "mtime": 1790670626.237039,
-    "ast_hash": "e954f147cfe9e5cc7ca8e32f737b907b",
+    "mtime": 1790701781.9007106,
+    "ast_hash": "d62c1c885572bccebd1681bfd9da61ed",
     "semantic_hash": ""
   },
   "backend/internal/domain/user.go": {
@@ -467,6 +467,11 @@
   "docs/database.md": {
     "mtime": 1790675971.156985,
     "ast_hash": "b0e286338bb4831ac316a33f6bfeb3f9",
+    "semantic_hash": ""
+  },
+  "\u041e\u0442\u0447\u0451\u0442.md": {
+    "mtime": 1790691241.9305992,
+    "ast_hash": "29ca118b2e3822b13da47251832204ad",
     "semantic_hash": ""
   }
 }

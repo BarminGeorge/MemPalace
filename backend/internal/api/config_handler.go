@@ -37,6 +37,12 @@ func handleConfig(limits domain.Limits, authProviders []string) gin.HandlerFunc 
 	}
 }
 
+// registerMetaRoutes mounts config, version, and the health probe.
+func registerMetaRoutes(engine *gin.Engine, d Deps) {
+	engine.GET("/api/config", handleConfig(d.Limits, d.AuthProviders))
+	engine.GET("/api/version", handleVersion(d.Version))
+	engine.GET("/healthz", handleHealth(d.CheckHealth))
+}
 // handleVersion reports the immutable release id baked in at build time.
 // Set via ldflags; "dev" outside Docker.
 func handleVersion(version string) gin.HandlerFunc {
@@ -46,5 +52,16 @@ func handleVersion(version string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
 		writeJSON(c, http.StatusOK, gin.H{"version": version})
+	}
+}
+
+// handleHealth reports DB readiness for the container orchestrator.
+func handleHealth(checkHealth func() bool) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if checkHealth != nil && !checkHealth() {
+			writeErr(c, http.StatusServiceUnavailable, "db not ready")
+			return
+		}
+		writeJSON(c, http.StatusOK, gin.H{"ok": true})
 	}
 }

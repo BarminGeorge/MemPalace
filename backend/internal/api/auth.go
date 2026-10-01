@@ -29,6 +29,16 @@ type AuthConfig struct {
 // plain HTTP stays usable in local dev.
 func secureCookies(env string) bool { return env != "dev" }
 
+// registerAuthRoutes mounts login, callback, me, and logout. The
+// login/callback limiter is per-engine, so replicas don't share budgets.
+func registerAuthRoutes(engine *gin.Engine, d Deps) {
+	limiter := newRateLimit()
+	engine.GET("/api/auth/login/:provider", rateLimited(limiter), handleLogin(d.Providers))
+	engine.GET("/api/auth/callback/:provider", rateLimited(limiter), handleCallback(d.Auth, d.Providers, d.AuthCfg, d.SessionTTL))
+	engine.GET("/api/auth/me", RequireSession(d.Auth), handleMe())
+	engine.POST("/api/auth/logout", RequireSession(d.Auth), handleLogout(d.Auth, d.AuthCfg))
+}
+
 // RequireSession resolves mp_session via authSvc and puts domain.User in context.
 // Missing or expired sessions end in 401 {error: unauthorized}.
 func RequireSession(authSvc *service.AuthService) gin.HandlerFunc {
@@ -94,6 +104,9 @@ func (l *rateLimit) allow(ip string) bool {
 		l.hits[ip] = kept
 		return false
 	}
+	if len(kept) == 0 {
+		delete(l.hits, ip)
+	}
 	l.hits[ip] = append(kept, now)
 	return true
 }
@@ -127,7 +140,11 @@ func handleLogin(providers *oauth.Providers) gin.HandlerFunc {
 			writeErr(c, http.StatusInternalServerError, "internal error")
 			return
 		}
-		nonce, _ := oauth.NewState()
+		nonce, err := oauth.NewState()
+		if err != nil {
+			writeErr(c, http.StatusInternalServerError, "internal error")
+			return
+		}
 		providers.Pending.Put(state, verifier, nonce)
 		c.SetSameSite(http.SameSiteLaxMode)
 		// State cookie binds the flow to the browser (10 min).

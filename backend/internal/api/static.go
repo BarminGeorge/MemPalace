@@ -9,6 +9,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// registerStaticRoutes serves the SPA entry point plus whitelisted assets.
+func registerStaticRoutes(engine *gin.Engine, d Deps) {
+	engine.GET("/", serveRoot(d.WebDir))
+	engine.NoRoute(serveStatic(d.WebDir))
+}
+
 func serveRoot(webDir string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		servePage(c, filepath.Join(resolveDir(webDir), "login.html"))

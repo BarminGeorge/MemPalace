@@ -57,12 +57,10 @@ func handleCheck(svc *service.Service) gin.HandlerFunc {
 	}
 }
 
-func handleHealth(checkHealth func() bool) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		if checkHealth != nil && !checkHealth() {
-			writeErr(c, http.StatusServiceUnavailable, "db not ready")
-			return
-		}
-		writeJSON(c, http.StatusOK, gin.H{"ok": true})
-	}
+// registerRoundRoutes mounts the training loop. Both endpoints require
+// a session; the middleware runs once per route via requireAuth.
+func registerRoundRoutes(engine *gin.Engine, d Deps) {
+	requireAuth := RequireSession(d.Auth)
+	engine.POST("/api/rounds", requireAuth, handleCreate(d.Rounds, d.Limits))
+	engine.POST("/api/rounds/:id/check", requireAuth, handleCheck(d.Rounds))
 }
