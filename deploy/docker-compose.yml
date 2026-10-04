@@ -12,6 +12,8 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+    networks:
+      - backend
 
   # One-off admin process (Factor 12): same image + env as app, exits after DDL.
   migrate:
@@ -30,6 +32,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - backend
 
   app:
     build:
@@ -57,6 +61,10 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+    networks:
+      - frontend
+      - backend
+
     # Game rules live in the baked appsettings.json (see Dockerfile).
     # Env vars override individual keys without touching the file
     # — see backend/appsettings.json keys (MIN_LENGTH, MAX_LENGTH, PALETTE, ...).
@@ -75,8 +83,17 @@ services:
       - caddy_config:/config
     depends_on:
       - app
+    networks:
+      - frontend
 
 volumes:
   pgdata:
   caddy_data:
   caddy_config:
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true
