@@ -29,10 +29,6 @@ npm-debug.log*
 # OpenSpecPM local state/logs (real specs live in openspec/)
 .openspecpm/
 
-# graphify machine-local byproducts (graph itself is committed)
-graphify-out/.graphify_root
-graphify-out/[0-9]*/
-
 # OS / IDE
 .DS_Store
 Thumbs.db

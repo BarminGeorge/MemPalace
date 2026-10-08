@@ -12,7 +12,6 @@ docs/
 openspec/
 .opencode/
 .openspecpm/
-graphify-out/
 *.md
 .vscode/
 .idea/
