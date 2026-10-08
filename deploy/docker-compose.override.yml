@@ -1,7 +1,3 @@
-# Local-dev convenience only (auto-loaded by `docker compose up` next to
-# docker-compose.yml). Live-mounts appsettings.json so game-rule edits
-# apply without rebuilding the image. PROD uses the base file alone:
-# immutable baked config + env overrides (12-factor: build/release/run).
 services:
   app:
     volumes:

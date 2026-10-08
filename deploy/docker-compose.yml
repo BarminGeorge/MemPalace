@@ -15,7 +15,6 @@ services:
     networks:
       - backend
 
-  # One-off admin process (Factor 12): same image + env as app, exits after DDL.
   migrate:
     build:
       context: ..
@@ -25,8 +24,6 @@ services:
     image: "mempalace:${VERSION:-dev}"
     command: ["migrate"]
     environment:
-      # Derived from POSTGRES_* above, so the password lives in one place.
-      # Password must be URL-safe (or percent-encoded) to keep this URL valid.
       DATABASE_URL: "postgres://${POSTGRES_USER:-mempalace}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-mempalace}?sslmode=disable"
       MIGRATIONS_DIR: "migrations"
     depends_on:
@@ -65,14 +62,6 @@ services:
       - frontend
       - backend
 
-    # Game rules live in the baked appsettings.json (see Dockerfile).
-    # Env vars override individual keys without touching the file
-    # — see backend/appsettings.json keys (MIN_LENGTH, MAX_LENGTH, PALETTE, ...).
-    # Local dev convenience (live file without rebuild) lives in
-    # docker-compose.override.yml, NOT in this prod base file.
-
-  # Edge reverse proxy (local profile): sole public entry (:80 → app:8080).
-  # App publishes nothing; Caddyfile holds the (TLS-free) site block.
   caddy:
     image: "caddy:2.10-alpine"
     ports:

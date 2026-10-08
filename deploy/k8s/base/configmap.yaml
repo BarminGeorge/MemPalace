@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  PORT: "8080"
+  WEB_DIR: "web"
+  ENV: "dev"
+  ROUND_TTL: "1h"
+  MIGRATIONS_DIR: "migrations"
+  OAUTH_BASE_URL: "http://mempalace.local"
