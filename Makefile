@@ -1,4 +1,4 @@
-.PHONY: build vet test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop
+.PHONY: build vet test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down
 
 build:
 	cd backend && go build ./...
@@ -59,3 +59,17 @@ k8s-down:
 
 k8s-stop:
 	minikube stop
+
+VLS_VERSION ?= 0.13.10
+COLLECTOR_VERSION ?= 0.3.8
+
+logs-up:
+	kubectl apply -f deploy/k8s/logging/namespace.yaml
+	helm upgrade --install vls vm/victoria-logs-single --version $(VLS_VERSION) --namespace logging --wait -f deploy/k8s/logging/vls-values.yaml
+	helm upgrade --install collector vm/victoria-logs-collector --version $(COLLECTOR_VERSION) --namespace logging --wait -f deploy/k8s/logging/collector-values.yaml
+	kubectl apply -f deploy/k8s/logging/ingress.yaml
+
+logs-down:
+	kubectl delete -f deploy/k8s/logging/ingress.yaml --ignore-not-found
+	helm uninstall collector --namespace logging
+	helm uninstall vls --namespace logging

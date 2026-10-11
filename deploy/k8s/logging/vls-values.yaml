@@ -1,0 +1,6 @@
+# Pinned values for vm/victoria-logs-single (see Makefile logs-up).
+# Matches the running release: retention 7d, data PVC 5Gi.
+server:
+  retentionPeriod: 7d
+  persistentVolume:
+    size: 5Gi

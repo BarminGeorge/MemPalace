@@ -1,0 +1,5 @@
+# Pinned values for vm/victoria-logs-collector (see Makefile logs-up).
+# DaemonSet on vlagent tails /var/log/pods on every node and ships
+# every container stdout to the single-node VictoriaLogs in ns logging.
+remoteWrite:
+  - url: http://vls-victoria-logs-single-server:9428
