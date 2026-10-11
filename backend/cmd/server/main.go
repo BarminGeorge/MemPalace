@@ -7,6 +7,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -34,8 +35,11 @@ func main() {
 	gin.SetMode(gin.ReleaseMode)
 	logger := newLogger()
 
-	cfg := infra.Load()
+	cfg, warnings := infra.LoadWithWarnings()
 	logger.Info("config loaded", "source", cfg.Source)
+	for _, warning := range warnings {
+		logger.Warn("config warning", "detail", warning)
+	}
 	if err := validateRuntime(cfg); err != nil {
 		logger.Error("invalid runtime config", "err", err)
 		os.Exit(1)
@@ -53,9 +57,15 @@ func main() {
 	os.Exit(runServe(cfg, logger))
 }
 
-// newLogger installs a text slog on stdout as the default logger.
+// newLogger installs a JSON slog on stdout as the default logger.
 func newLogger() *slog.Logger {
-	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	return newLoggerTo(os.Stdout)
+}
+
+// newLoggerTo builds the JSON logger for w, tagging every line with the
+// service name; tests pass a buffer instead of stdout.
+func newLoggerTo(w io.Writer) *slog.Logger {
+	logger := slog.New(infra.JSONHandler(w)).With("service.name", infra.ServiceName)
 	slog.SetDefault(logger)
 	return logger
 }

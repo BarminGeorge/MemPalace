@@ -38,7 +38,7 @@ type Deps struct {
 // session. providers may be nil in tests without OAuth.
 func NewMux(d Deps) http.Handler {
 	engine := gin.New()
-	engine.Use(gin.Recovery(), requestLogger())
+	engine.Use(recoveryLogger(), requestLogger())
 	// Behind Caddy the peer is the proxy, not the browser: trust loopback +
 	// RFC1918 so ClientIP() follows X-Forwarded-For from our own edge.
 	// An outside RemoteAddr never matches, so spoofed XFF is ignored.
@@ -52,13 +52,76 @@ func NewMux(d Deps) http.Handler {
 	return engine
 }
 
+// skipLog reports whether path is a silent probe excluded from logs.
+func skipLog(path string) bool {
+	return path == "/healthz" || path == "/api/version"
+}
+
+// controllerFor names the per-controller bucket for a request; unknown
+// routes fall back to static.
+func controllerFor(c *gin.Context) string {
+	switch c.FullPath() {
+	case "/api/rounds":
+		return "rounds.create"
+	case "/api/rounds/:id/check":
+		return "rounds.check"
+	case "/api/auth/login/:provider":
+		return "auth.login"
+	case "/api/auth/callback/:provider":
+		return "auth.callback"
+	case "/api/auth/me":
+		return "auth.me"
+	case "/api/auth/logout":
+		return "auth.logout"
+	case "/api/config":
+		return "config.get"
+	default:
+		return "static"
+	}
+}
+
+// requestLogger emits one JSON line per request (2xx info, 4xx warn,
+// 5xx error), carrying the controller and the acting user when a session
+// is present. Sequences, tokens and OAuth codes are never logged.
 func requestLogger() gin.HandlerFunc {
-	logger := slog.Default()
 	return func(c *gin.Context) {
 		start := time.Now()
 		c.Next()
-		logger.Info("request",
+		if skipLog(c.Request.URL.Path) {
+			return
+		}
+		status := c.Writer.Status()
+		attrs := []any{
 			"method", c.Request.Method, "path", c.Request.URL.Path,
-			"status", c.Writer.Status(), "ms", time.Since(start).Milliseconds())
+			"controller", controllerFor(c),
+			"status", status, "ms", time.Since(start).Milliseconds(),
+		}
+		if id := currentUser(c).ID; id != "" {
+			attrs = append(attrs, "user_id", id)
+		}
+		switch logger := slog.Default(); {
+		case status >= 500:
+			logger.Error("request", attrs...)
+		case status >= 400:
+			logger.Warn("request", attrs...)
+		default:
+			logger.Info("request", attrs...)
+		}
+	}
+}
+
+// recoveryLogger converts panics into a JSON error line and a 500,
+// replacing gin.Recovery so nothing is printed to stderr.
+func recoveryLogger() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				slog.Default().Error("panic",
+					"method", c.Request.Method, "path", c.Request.URL.Path,
+					"controller", controllerFor(c), "panic", recovered)
+				c.AbortWithStatus(http.StatusInternalServerError)
+			}
+		}()
+		c.Next()
 	}
 }

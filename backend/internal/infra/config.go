@@ -85,9 +85,19 @@ type limitsFile struct {
 }
 
 // Load builds Config from built-in defaults, then the config file, then
-// environment. Bad file values warn on stderr and fall back; limits are
-// sanitized so the service never breaks.
+// environment. File warnings are discarded; use LoadWithWarnings to
+// surface them. Limits are sanitized so the service never breaks.
 func Load() Config {
+	cfg, _ := LoadWithWarnings()
+	return cfg
+}
+
+// LoadWithWarnings builds Config from built-in defaults, then the config
+// file, then environment, returning human-readable warnings for bad file
+// values instead of printing them. Limits are sanitized so the service
+// never breaks.
+func LoadWithWarnings() (Config, []string) {
+	var warnings []string
 	cfg := Config{
 		Port:            "8080",
 		RoundTTL:        time.Hour,
@@ -108,15 +118,15 @@ func Load() Config {
 	if path := resolveConfigPath(); path != "" {
 		fc, err := readConfigFile(path)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "warning: config %q ignored: %v\n", path, err)
+			warnings = append(warnings, fmt.Sprintf("config %q ignored: %v", path, err))
 		} else {
-			fc.apply(&cfg)
+			warnings = append(warnings, fc.apply(&cfg)...)
 			cfg.Source = path
 		}
 	}
 	applyEnv(&cfg)
 	cfg.Limits = cfg.Limits.Sanitized()
-	return cfg
+	return cfg, warnings
 }
 
 // resolveConfigPath returns the file to load: $APPSETTINGS, then
@@ -149,46 +159,44 @@ func readConfigFile(path string) (configFile, error) {
 	return fc, nil
 }
 
-func (fc configFile) apply(cfg *Config) {
+func (fc configFile) apply(cfg *Config) []string {
+	var warnings []string
+	keep := func(raw *string, dst *time.Duration, key string) {
+		if raw == nil {
+			return
+		}
+		value, warning := parseDuration(*raw, *dst, key)
+		*dst = value
+		if warning != "" {
+			warnings = append(warnings, warning)
+		}
+	}
 	if fc.Port != nil {
 		cfg.Port = *fc.Port
 	}
 	if fc.DatabaseURL != nil {
 		cfg.DatabaseURL = *fc.DatabaseURL
 	}
-	if fc.RoundTTL != nil {
-		cfg.RoundTTL = parseDuration(*fc.RoundTTL, cfg.RoundTTL, "roundTtl")
-	}
+	keep(fc.RoundTTL, &cfg.RoundTTL, "roundTtl")
 	if fc.WebDir != nil {
 		cfg.WebDir = *fc.WebDir
 	}
 	if fc.MigrationsDir != nil {
 		cfg.MigrationsDir = *fc.MigrationsDir
 	}
-	if fc.CleanupInterval != nil {
-		cfg.CleanupInterval = parseDuration(*fc.CleanupInterval, cfg.CleanupInterval, "cleanupInterval")
-	}
-	if fc.HTTPReadTimeout != nil {
-		cfg.ReadTimeout = parseDuration(*fc.HTTPReadTimeout, cfg.ReadTimeout, "httpReadTimeout")
-	}
-	if fc.HTTPWriteTimeout != nil {
-		cfg.WriteTimeout = parseDuration(*fc.HTTPWriteTimeout, cfg.WriteTimeout, "httpWriteTimeout")
-	}
+	keep(fc.CleanupInterval, &cfg.CleanupInterval, "cleanupInterval")
+	keep(fc.HTTPReadTimeout, &cfg.ReadTimeout, "httpReadTimeout")
+	keep(fc.HTTPWriteTimeout, &cfg.WriteTimeout, "httpWriteTimeout")
 	if fc.Env != nil {
 		cfg.Env = *fc.Env
 	}
-	if fc.SessionTTL != nil {
-		cfg.SessionTTL = parseDuration(*fc.SessionTTL, cfg.SessionTTL, "sessionTtl")
-	}
-	if fc.SessionSliding != nil {
-		cfg.SessionSliding = parseDuration(*fc.SessionSliding, cfg.SessionSliding, "sessionSliding")
-	}
-	if fc.SessionAbsolute != nil {
-		cfg.SessionAbsolute = parseDuration(*fc.SessionAbsolute, cfg.SessionAbsolute, "sessionAbsolute")
-	}
+	keep(fc.SessionTTL, &cfg.SessionTTL, "sessionTtl")
+	keep(fc.SessionSliding, &cfg.SessionSliding, "sessionSliding")
+	keep(fc.SessionAbsolute, &cfg.SessionAbsolute, "sessionAbsolute")
 	if fc.Limits != nil {
 		fc.Limits.apply(&cfg.Limits)
 	}
+	return warnings
 }
 
 func (fl limitsFile) apply(lim *domain.Limits) {
@@ -227,14 +235,14 @@ func (fl limitsFile) apply(lim *domain.Limits) {
 	}
 }
 
-// parseDuration parses raw or warns on stderr and keeps the fallback.
-func parseDuration(raw string, fallback time.Duration, key string) time.Duration {
+// parseDuration parses raw, returning the fallback plus a warning on
+// bad input so the caller can log it.
+func parseDuration(raw string, fallback time.Duration, key string) (time.Duration, string) {
 	value, err := time.ParseDuration(strings.TrimSpace(raw))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "warning: config key %q: bad duration %q, keeping %v\n", key, raw, fallback)
-		return fallback
+		return fallback, fmt.Sprintf("config key %q: bad duration %q, keeping %v", key, raw, fallback)
 	}
-	return value
+	return value, ""
 }
 
 // applyEnv overlays environment variables on top of the file.
