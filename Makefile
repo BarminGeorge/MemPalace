@@ -1,4 +1,4 @@
-.PHONY: build vet test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down
+.PHONY: build vet test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui
 
 build:
 	cd backend && go build ./...
@@ -23,6 +23,9 @@ up:
 down:
 	docker compose --env-file .env -f deploy/docker-compose.yml -f deploy/docker-compose.override.yml down
 
+all-up: k8s-start k8s-up logs-up k8s-tunnel
+
+all-down: logs-down k8s-down k8s-stop
 
 
 
@@ -33,6 +36,7 @@ IMAGE ?= mempalace:dev
 k8s-start:
 	minikube start
 	minikube addons enable ingress
+	kubectl wait --namespace ingress-nginx --for=condition=available deploy/ingress-nginx-controller --timeout=180s
 
 k8s-tunnel:
 	minikube tunnel
@@ -73,3 +77,6 @@ logs-down:
 	kubectl delete -f deploy/k8s/logging/ingress.yaml --ignore-not-found
 	helm uninstall collector --namespace logging
 	helm uninstall vls --namespace logging
+
+logs-ui:
+	kubectl -n logging port-forward svc/vls-victoria-logs-single-server 9428:9428

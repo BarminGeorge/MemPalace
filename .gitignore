@@ -23,12 +23,9 @@ coverage.html
 *.sql.gz
 /pgdata/
 
-# Node (openspecpm CLI)
+# Node
 /node_modules/
 npm-debug.log*
-
-# OpenSpecPM local state/logs (real specs live in openspec/)
-.openspecpm/
 
 # OS / IDE
 .DS_Store

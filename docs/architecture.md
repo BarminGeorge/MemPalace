@@ -1,7 +1,5 @@
 # MemPalace — Architecture (MVP)
 
-Status: mempalace-auth in progress (supersedes anonymous MVP 2026-09-23:
-`openspec/changes/mempalace-mvp` shipped, `openspec/changes/mempalace-auth` draft).
 Style: **layered monolith** (single Go binary + PostgreSQL + static SPA).
 Explicitly NOT modular monolith: no per-type modules, no internal boundaries between numbers/colors/cards.
 

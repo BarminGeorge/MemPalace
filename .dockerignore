@@ -9,9 +9,7 @@ deploy/docker-compose*.yml
 .env.*
 backend/tests/
 docs/
-openspec/
 .opencode/
-.openspecpm/
 *.md
 .vscode/
 .idea/
