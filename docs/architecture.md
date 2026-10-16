@@ -45,8 +45,12 @@ Single deployable. No background jobs except in-process TTL janitor (1 goroutine
 
 ```
 backend/                         # Go module (module mempalace)
-├── cmd/server/main.go           # wiring only: config, db pool, repos, services, router, static
+├── cmd/server/main.go           # thin entrypoint: signal context -> app.Run
 ├── internal/
+│   ├── app/                     # composition root: config, pool, repos, services, router
+│   │   ├── app.go               # Run(ctx, args, version): load config + dispatch serve|migrate
+│   │   ├── serve.go             # http.Server lifecycle, OAuth providers, graceful shutdown
+│   │   └── migrate.go           # one-off DDL apply
 │   ├── domain/                  # pure Go, no imports from service/infra/api
 │   │   ├── round.go             # Round{ID, Type, Length, MemorizeSec, Expected, CreatedAt, CheckedAt}
 │   │   ├── exercise.go          # Type enum + Length(3..15) + MemorizeSec(3..120) validation

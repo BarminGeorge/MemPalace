@@ -1,0 +1,95 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+
+	"mempalace/internal/api"
+	"mempalace/internal/infra"
+	"mempalace/internal/infra/oauth"
+	"mempalace/internal/infra/postgres"
+	"mempalace/internal/service"
+)
+
+func runServe(ctx context.Context, cfg infra.Config, version string, logger *slog.Logger) error {
+	if len(cfg.SessionSecret) < 32 {
+		err := errors.New("SESSION_SECRET must be at least 32 bytes")
+		logger.Error(err.Error())
+		return err
+	}
+	gin.SetMode(gin.ReleaseMode)
+
+	pool, err := openPool(ctx, cfg.DatabaseURL)
+	if err != nil {
+		logger.Error("db connect failed", "err", err)
+		return err
+	}
+	defer pool.Close()
+
+	roundRepo := postgres.New(pool, cfg.RoundTTL)
+	infra.StartJanitor(ctx, pool, cfg.RoundTTL, cfg.CleanupInterval, logger, cfg.JanitorEnabled)
+	logger.Info("using postgres store")
+
+	providers := buildProviders(ctx, cfg, logger)
+	svc := service.New(roundRepo, infra.CryptoRand{}, infra.UUIDv7Gen{}, cfg.Limits)
+	authSvc := service.NewAuth(postgres.NewUser(pool), postgres.NewSession(pool), infra.UUIDv7Gen{}, sessionTTL(cfg))
+
+	server := &http.Server{
+		Addr:         ":" + cfg.Port,
+		Handler:      buildMux(cfg, svc, authSvc, providers, version, func() bool { return roundRepo.Ping(ctx) == nil }),
+		ReadTimeout:  cfg.ReadTimeout,
+		WriteTimeout: cfg.WriteTimeout,
+	}
+	go awaitShutdown(server, ctx, cfg.ShutdownTimeout, logger) //nolint:gosec // drain deadline must outlive the cancelled signal ctx
+	logger.Info("listening", "port", cfg.Port)
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		logger.Error("server failed", "err", err)
+		return err
+	}
+	return nil
+}
+
+func sessionTTL(cfg infra.Config) service.SessionTTL {
+	return service.SessionTTL{TTL: cfg.SessionTTL, Sliding: cfg.SessionSliding, Absolute: cfg.SessionAbsolute}
+}
+
+func buildProviders(ctx context.Context, cfg infra.Config, logger *slog.Logger) *oauth.Providers {
+	providers := &oauth.Providers{Pending: oauth.NewPending()}
+	if cfg.GoogleClientID != "" && cfg.GoogleClientSecret != "" {
+		redirect := cfg.OAuthBaseURL + "/api/auth/callback/google"
+		google, err := oauth.NewGoogle(ctx, cfg.GoogleClientID, cfg.GoogleClientSecret, redirect)
+		if err != nil {
+			logger.Warn("google OIDC disabled: discovery failed", "err", err)
+		} else {
+			providers.Google = google
+		}
+	}
+	if cfg.GitHubClientID != "" && cfg.GitHubClientSecret != "" {
+		redirect := cfg.OAuthBaseURL + "/api/auth/callback/github"
+		providers.GitHub = oauth.NewGitHub(cfg.GitHubClientID, cfg.GitHubClientSecret, redirect)
+	}
+	return providers
+}
+
+func buildMux(cfg infra.Config, svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, version string, checkHealth func() bool) http.Handler {
+	return api.NewMux(api.Deps{
+		Rounds: svc, Auth: authSvc, Providers: providers,
+		AuthCfg:    api.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env},
+		SessionTTL: cfg.SessionTTL, CheckHealth: checkHealth, WebDir: cfg.WebDir,
+		Limits: cfg.Limits, AuthProviders: cfg.AuthProviders(), Version: version,
+	})
+}
+
+func awaitShutdown(server *http.Server, ctx context.Context, timeout time.Duration, logger *slog.Logger) {
+	<-ctx.Done()
+	shutCtx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	if err := server.Shutdown(shutCtx); err != nil {
+		logger.Error("graceful shutdown failed", "err", err)
+	}
+}

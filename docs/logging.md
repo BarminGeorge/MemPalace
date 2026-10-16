@@ -39,7 +39,7 @@ sequenceDiagram
 ## Логи приложения: формат, уровни, где пишутся
 
 Куда: только stdout, одна JSON-строка на событие. Логгер собирается в
-`cmd/server/main.go` (`newLoggerTo` → `infra.JSONHandler` + тег
+`internal/app/logger.go` (`newLoggerTo` → `infra.JSONHandler` + тег
 `"service.name": "mempalace"`, ставится как `slog.Default()`). Уровень-фильтр
 не настроен — действует дефолт slog, то есть пишутся `info` и выше, `debug`
 отсекается (его и нет в прод-коде).

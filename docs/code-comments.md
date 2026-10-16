@@ -43,6 +43,7 @@ from that: `gopls`/`golint`/`revive` may hint
 | Package | File |
 |---|---|
 | `main` | `backend/cmd/server/main.go` |
+| `app` | `backend/internal/app/doc.go` |
 | `api` | `backend/internal/api/doc.go` |
 | `domain` | `backend/internal/domain/doc.go` |
 | `service` | `backend/internal/service/doc.go` |
