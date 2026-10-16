@@ -8,10 +8,6 @@ import (
 	"mempalace/internal/domain"
 )
 
-// handleConfig serves the public runtime config: ranges, defaults,
-// palette and deck. The frontend builds its sliders and inputs from this,
-// so backend validation and UI can never disagree. Single source of truth:
-// environment variables, changeable without recompiling.
 func handleConfig(limits domain.Limits, authProviders []string) gin.HandlerFunc {
 	if authProviders == nil {
 		authProviders = []string{}
@@ -37,14 +33,12 @@ func handleConfig(limits domain.Limits, authProviders []string) gin.HandlerFunc 
 	}
 }
 
-// registerMetaRoutes mounts config, version, and the health probe.
 func registerMetaRoutes(engine *gin.Engine, d Deps) {
 	engine.GET("/api/config", handleConfig(d.Limits, d.AuthProviders))
 	engine.GET("/api/version", handleVersion(d.Version))
 	engine.GET("/healthz", handleHealth(d.CheckHealth))
 }
-// handleVersion reports the immutable release id baked in at build time.
-// Set via ldflags; "dev" outside Docker.
+
 func handleVersion(version string) gin.HandlerFunc {
 	if version == "" {
 		version = "dev"
@@ -55,7 +49,6 @@ func handleVersion(version string) gin.HandlerFunc {
 	}
 }
 
-// handleHealth reports DB readiness for the container orchestrator.
 func handleHealth(checkHealth func() bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if checkHealth != nil && !checkHealth() {

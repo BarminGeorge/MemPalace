@@ -1,6 +1,3 @@
-// Package oauth logs users in through Google OIDC and GitHub OAuth2 with
-// PKCE S256, state, and nonce, then normalizes verified profiles for
-// service.Login. A nil provider entry means that upstream is disabled.
 package oauth
 
 import (
@@ -14,15 +11,12 @@ import (
 	"mempalace/internal/service"
 )
 
-// Providers holds enabled upstream IdPs. A nil entry means that upstream
-// is disabled.
 type Providers struct {
-	Google *Google
-	GitHub *GitHub
+	Google  *Google
+	GitHub  *GitHub
 	Pending *Pending
 }
 
-// Enabled reports whether the named provider is configured.
 func (p *Providers) Enabled(name string) bool {
 	switch name {
 	case "google":
@@ -34,7 +28,6 @@ func (p *Providers) Enabled(name string) bool {
 	}
 }
 
-// Names lists the configured providers.
 func (p *Providers) Names() []string {
 	var out []string
 	if p.Google != nil {
@@ -46,7 +39,6 @@ func (p *Providers) Names() []string {
 	return out
 }
 
-// Exchange verifies code and returns a normalized profile for service.Login.
 func (p *Providers) Exchange(ctx context.Context, provider, code, verifier, nonce string) (service.OAuthProfile, error) {
 	switch provider {
 	case "google":
@@ -64,7 +56,6 @@ func (p *Providers) Exchange(ctx context.Context, provider, code, verifier, nonc
 	}
 }
 
-// AuthURL builds the provider login URL for an in-flight flow.
 func (p *Providers) AuthURL(provider, state, verifier, nonce string) (string, error) {
 	switch provider {
 	case "google":
@@ -82,10 +73,6 @@ func (p *Providers) AuthURL(provider, state, verifier, nonce string) (string, er
 	}
 }
 
-// Pending is a server-side single-use store for state->verifier+nonce
-// (replay protection, 10 min TTL).
-// ponytail: in-memory, single replica only; sticky routing or a shared
-// store if replicas ever serve OAuth callbacks.
 type Pending struct {
 	mu   sync.Mutex
 	vals map[string]pendingVal
@@ -97,10 +84,8 @@ type pendingVal struct {
 	exp      time.Time
 }
 
-// NewPending returns an empty single-use store.
 func NewPending() *Pending { return &Pending{vals: map[string]pendingVal{}} }
 
-// Put stores verifier and nonce under state for 10 minutes.
 func (s *Pending) Put(state, verifier, nonce string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -108,7 +93,6 @@ func (s *Pending) Put(state, verifier, nonce string) {
 	s.vals[state] = pendingVal{verifier: verifier, nonce: nonce, exp: time.Now().Add(10 * time.Minute)}
 }
 
-// Take consumes state exactly once, rejecting unknown or expired entries.
 func (s *Pending) Take(state string) (verifier, nonce string, ok bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -132,7 +116,6 @@ func (s *Pending) gc() {
 	}
 }
 
-// NewState returns a random state token.
 func NewState() (string, error) {
 	var buf [32]byte
 	if _, err := rand.Read(buf[:]); err != nil {
@@ -141,7 +124,6 @@ func NewState() (string, error) {
 	return base64.RawURLEncoding.EncodeToString(buf[:]), nil
 }
 
-// NewVerifier returns a random PKCE verifier.
 func NewVerifier() (string, error) {
 	var buf [48]byte
 	if _, err := rand.Read(buf[:]); err != nil {
@@ -150,7 +132,6 @@ func NewVerifier() (string, error) {
 	return base64.RawURLEncoding.EncodeToString(buf[:]), nil
 }
 
-// Challenge returns base64url(sha256(verifier)) for PKCE S256.
 func Challenge(verifier string) string {
 	sum := sha256.Sum256([]byte(verifier))
 	return base64.RawURLEncoding.EncodeToString(sum[:])

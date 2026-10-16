@@ -14,14 +14,11 @@ import (
 	"mempalace/internal/service"
 )
 
-// GitHub is OAuth2-only (no ID token): profile via GET /user + /user/emails.
 type GitHub struct {
 	cfg    oauth2.Config
 	client *http.Client
 }
 
-// NewGitHub wires OAuth2-only login with the read:user and user:email
-// scopes and a 10s HTTP client.
 func NewGitHub(clientID, clientSecret, redirectURL string) *GitHub {
 	return &GitHub{
 		cfg: oauth2.Config{
@@ -35,15 +32,12 @@ func NewGitHub(clientID, clientSecret, redirectURL string) *GitHub {
 	}
 }
 
-// AuthURL builds the GitHub login URL with a PKCE S256 challenge.
 func (g *GitHub) AuthURL(state, verifier string) string {
 	return g.cfg.AuthCodeURL(state,
 		oauth2.SetAuthURLParam("code_challenge", Challenge(verifier)),
 		oauth2.SetAuthURLParam("code_challenge_method", "S256"))
 }
 
-// Exchange swaps the code for a token, fetches the profile plus the verified
-// primary email, and normalizes an OAuthProfile.
 func (g *GitHub) Exchange(ctx context.Context, code, verifier string) (service.OAuthProfile, error) {
 	token, err := g.cfg.Exchange(ctx, code, oauth2.SetAuthURLParam("code_verifier", verifier))
 	if err != nil {
@@ -67,7 +61,7 @@ func (g *GitHub) Exchange(ctx context.Context, code, verifier string) (service.O
 		Provider:    domain.ProviderGitHub,
 		ProviderSub: fmt.Sprintf("%d", user.ID),
 		Email:       user.Email,
-		EmailVerify: true, // verified primary email enforced by fetchPrimaryEmail
+		EmailVerify: true,
 		Name:        user.Name,
 		AvatarURL:   user.AvatarURL,
 	}, nil
@@ -81,7 +75,6 @@ type ghUser struct {
 	AvatarURL string `json:"avatar_url"`
 }
 
-// fetchUser loads the GitHub profile, falling back to login for an empty name.
 func (g *GitHub) fetchUser(ctx context.Context, accessToken string) (ghUser, error) {
 	req, _ := http.NewRequestWithContext(ctx, "GET", "https://api.github.com/user", nil)
 	req.Header.Set("Authorization", "Bearer "+accessToken)
@@ -95,9 +88,6 @@ func (g *GitHub) fetchUser(ctx context.Context, accessToken string) (ghUser, err
 		return ghUser{}, fmt.Errorf("github user: %d", res.StatusCode)
 	}
 	var user ghUser
-	if user.Name == "" {
-		// keep login as fallback after decode
-	}
 	if err := json.NewDecoder(res.Body).Decode(&user); err != nil {
 		return ghUser{}, err
 	}
@@ -107,7 +97,6 @@ func (g *GitHub) fetchUser(ctx context.Context, accessToken string) (ghUser, err
 	return user, nil
 }
 
-// fetchPrimaryEmail returns the verified primary email or an error.
 func (g *GitHub) fetchPrimaryEmail(ctx context.Context, accessToken string) (string, error) {
 	req, _ := http.NewRequestWithContext(ctx, "GET", "https://api.github.com/user/emails", nil)
 	req.Header.Set("Authorization", "Bearer "+accessToken)

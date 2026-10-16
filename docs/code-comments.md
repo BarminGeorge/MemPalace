@@ -1,49 +1,56 @@
 # Code comments rule (normative for this repo)
 
-Single source of truth for how Go code is documented. `AGENTS.md`
-(Conventions, Workflow §4) points here; code itself stays
-self-contained and never links back.
+Single source of truth for how Go code is documented in this repo.
+`AGENTS.md` points here; code itself stays self-contained and never links
+back.
 
-## Norm (Google/Go, open sources)
+## Norm
 
-1. `https://go.dev/doc/comment` — doc comments sit immediately before
-   top-level declarations; one package comment per package.
-2. `https://go.dev/doc/effective_go#commentary` — every package gets a
-   package comment; every exported name gets a doc comment; full
-   sentences starting with the declared name.
-3. `https://google.github.io/styleguide/go/decisions.html`
-   (Commentary, Doc comments, Package comments) — first sentence
-   `Package X ...` (binary name, capitalized, for `main`); `doc.go`
-   only with no obvious primary file; maintainer notes go after
-   imports; wrap ~80–100 cols; no star banners.
+Document packages, not symbols.
 
-## Rule
+- Exactly one package comment per package, written as `doc.go` in the
+  package directory. `cmd/server` is the exception: it keeps its package
+  comment in `main.go`.
+- Body: what the package owns, its key invariants, and what is
+  deliberately NOT here. Full EN sentences, no links, HTML, tables, or
+  banners.
+- The package comment is the home for non-obvious rules. An invariant that
+  would otherwise sit above a function belongs here instead.
+- Symbol comments (functions, methods, types, constants, fields) are
+  omitted by default. Add a short manual comment above a symbol only when
+  its behavior is genuinely non-obvious and does not fit the package doc;
+  name-first, one line.
+- Deliberate simplifications and maintainer notes live in the package doc
+  (for example the `ponytail:` marker), never above the symbol.
+- No file-header banners.
 
-- Exactly one package comment per package, immediately above the
-  `package` clause, no blank line. Body: what the package owns, its key
-  invariant (paraphrased, no links), what is deliberately NOT here.
-- Every exported symbol: full EN sentence(s), starting with the name,
-  ending with a period.
-- Unexported symbols: comment only when behavior is non-obvious, same
-  name-first style. Trivial helpers: no comment.
-- Maintainer notes about a whole file go after the imports (never
-  confused with the package comment).
-- EN only. No file-header banners, no `doc.go` (each package below has
-  an obvious primary file), no links/HTML/tables in doc comments.
+Rationale: this is an application, not a public library, so `go doc` for
+the symbol surface is not a goal. Keeping all rules in one place per
+package prevents drift between a symbol comment and the package it lives
+in.
 
-## Placement (primary files)
+## Trade-off
+
+The Go style guides (`https://go.dev/doc/comment`,
+`https://go.dev/doc/effective_go#commentary`, the Google Go style guide)
+recommend a doc comment on every exported name. We deliberately depart
+from that: `gopls`/`golint`/`revive` may hint
+`exported X should have comment`. That is accepted. `go build` and
+`go vet` do not inspect comments, so nothing breaks.
+
+## Placement (doc.go per package)
 
 | Package | File |
 |---|---|
 | `main` | `backend/cmd/server/main.go` |
-| `api` | `backend/internal/api/router.go` |
-| `domain` | `backend/internal/domain/exercise.go` |
-| `service` | `backend/internal/service/round_service.go` |
-| `infra` | `backend/internal/infra/config.go` |
-| `postgres` | `backend/internal/infra/postgres/round_pg.go` |
-| `oauth` | `backend/internal/infra/oauth/provider.go` |
+| `api` | `backend/internal/api/doc.go` |
+| `domain` | `backend/internal/domain/doc.go` |
+| `service` | `backend/internal/service/doc.go` |
+| `infra` | `backend/internal/infra/doc.go` |
+| `postgres` | `backend/internal/infra/postgres/doc.go` |
+| `oauth` | `backend/internal/infra/oauth/doc.go` |
 
-## Examples
+## Example
 
 Package comment:
 
@@ -52,27 +59,21 @@ Package comment:
 // sequence generation, and answer checking. It depends on the standard
 // library only; randomness arrives as a Rand parameter, and it never
 // touches storage, time, or HTTP.
+//
+// Limits holds everything tunable without recompiling. NumbersDomain is the
+// exclusive upper bound (values 0..NumbersDomain-1), and Sanitized replaces
+// an invalid value with its built-in default.
 package domain
 ```
 
-Symbol doc:
+Rare symbol comment (only when the package doc cannot carry the rule):
 
 ```go
-// Generate builds a random sequence for the exercise type within the limits.
-func (l Limits) Generate(typ Type, length int, rand Rand) ([]string, error) {
-```
-
-Maintainer note (after imports, not Godoc-surfaced):
-
-```go
-import (
-	"time"
-)
-
-// Retry budget: upstream allows 3 attempts per minute per IP.
+// Intn returns a value in [0, n); non-positive n yields 0.
+func (CryptoRand) Intn(n int) int {
 ```
 
 ## Enforcement
 
-Review only. No CI check, no hook. Workflow §4 refactor checklist:
-new or changed non-obvious code carries norm-shaped comments.
+Review only. No CI check, no hook. `make build` and `make vet` must stay
+green; neither inspects comments.

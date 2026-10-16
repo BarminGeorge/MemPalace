@@ -1,6 +1,3 @@
-// Package postgres implements the service stores on PostgreSQL via pgx:
-// rounds, users, and opaque sessions. Missing, expired, and checked rows
-// surface as service.ErrNotFound, never as driver errors.
 package postgres
 
 import (
@@ -14,19 +11,15 @@ import (
 	"mempalace/internal/service"
 )
 
-// RoundRepo implements service.RoundStore on PostgreSQL. Get hides missing,
-// expired, and checked rounds behind service.ErrNotFound.
 type RoundRepo struct {
 	pool *pgxpool.Pool
 	ttl  time.Duration
 }
 
-// New wires a RoundRepo with the round TTL used for expiry.
 func New(pool *pgxpool.Pool, ttl time.Duration) *RoundRepo {
 	return &RoundRepo{pool: pool, ttl: ttl}
 }
 
-// Save persists a new round with its expected sequence.
 func (repo *RoundRepo) Save(round domain.Round) error {
 	expected, err := json.Marshal(round.Expected)
 	if err != nil {
@@ -39,7 +32,6 @@ func (repo *RoundRepo) Save(round domain.Round) error {
 	return err
 }
 
-// Get loads a round unless it is missing, expired, or already checked.
 func (repo *RoundRepo) Get(id string) (domain.Round, error) {
 	var round domain.Round
 	var typeName string
@@ -65,8 +57,6 @@ func (repo *RoundRepo) Get(id string) (domain.Round, error) {
 	return round, nil
 }
 
-// MarkChecked marks a round checked exactly once; missing or
-// already-checked ids are service.ErrNotFound.
 func (repo *RoundRepo) MarkChecked(id string) error {
 	result, err := repo.pool.Exec(context.Background(),
 		`UPDATE rounds SET checked_at = now() WHERE id = $1 AND checked_at IS NULL`, id)
@@ -79,5 +69,4 @@ func (repo *RoundRepo) MarkChecked(id string) error {
 	return nil
 }
 
-// Ping checks DB connectivity.
 func (repo *RoundRepo) Ping(ctx context.Context) error { return repo.pool.Ping(ctx) }

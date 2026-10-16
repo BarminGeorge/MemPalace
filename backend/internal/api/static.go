@@ -9,7 +9,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// registerStaticRoutes serves the SPA entry point plus whitelisted assets.
 func registerStaticRoutes(engine *gin.Engine, d Deps) {
 	engine.GET("/", serveRoot(d.WebDir))
 	engine.NoRoute(serveStatic(d.WebDir))
@@ -21,8 +20,6 @@ func serveRoot(webDir string) gin.HandlerFunc {
 	}
 }
 
-// serveStatic serves whitelisted assets, rejecting path traversal and
-// directory reads; HTML pages go through servePage for no-store headers.
 func serveStatic(webDir string) gin.HandlerFunc {
 	dir := resolveDir(webDir)
 	return func(c *gin.Context) {
@@ -61,8 +58,6 @@ func allowedAsset(rel string) bool {
 	}
 }
 
-// servePage serves HTML with Cache-Control: no-store so Back-button
-// restores cannot replay a memorization sequence.
 func servePage(c *gin.Context, path string) {
 	c.Header("Cache-Control", "no-store")
 	c.File(path)

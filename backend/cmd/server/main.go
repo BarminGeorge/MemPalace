@@ -1,7 +1,16 @@
 // Server wires config, PostgreSQL stores, services, and the HTTP router
 // into a single deployable. It serves the API and static UI by default,
 // or applies DDL once via the `migrate` subcommand. All state lives in
-// PostgreSQL; the process itself is stateless. DDL never runs on serve.
+// PostgreSQL; the process itself is stateless (12-factor F4/F6/F10).
+//
+// DDL never runs on serve: `migrate` is a one-off process with the same
+// image and env, and the >=32-byte SESSION_SECRET is checked only in serve
+// because migrate never touches cookies. A missing DATABASE_URL aborts
+// startup. Migrations run with a 30s statement timeout, trying the working
+// directory first and the repo layout second. On SIGINT/SIGTERM in-flight
+// requests drain within ShutdownTimeout and the same context stops the
+// janitor. The version string is baked in at build time via ldflags, "dev"
+// outside Docker.
 package main
 
 import (
@@ -27,8 +36,6 @@ import (
 	"mempalace/internal/service"
 )
 
-// version is the immutable release id baked in at build time via ldflags;
-// "dev" outside Docker.
 var version = "dev"
 
 func main() {
@@ -44,9 +51,6 @@ func main() {
 		logger.Error("invalid runtime config", "err", err)
 		os.Exit(1)
 	}
-	// DDL runs only as the one-off `server migrate` process with the same
-	// image and env; the default serve path never migrates. The session
-	// secret is checked in runServe only: migrate never touches cookies.
 	switch subcommand(os.Args) {
 	case "migrate":
 		os.Exit(runMigrate(context.Background(), cfg, logger))
@@ -57,21 +61,16 @@ func main() {
 	os.Exit(runServe(cfg, logger))
 }
 
-// newLogger installs a JSON slog on stdout as the default logger.
 func newLogger() *slog.Logger {
 	return newLoggerTo(os.Stdout)
 }
 
-// newLoggerTo builds the JSON logger for w, tagging every line with the
-// service name; tests pass a buffer instead of stdout.
 func newLoggerTo(w io.Writer) *slog.Logger {
 	logger := slog.New(infra.JSONHandler(w)).With("service.name", infra.ServiceName)
 	slog.SetDefault(logger)
 	return logger
 }
 
-// validateRuntime fail-fast: stateless process requires PG (F4/F6/F10).
-// MemoryStore is a test-only adapter, cmd/server never selects it.
 func validateRuntime(cfg infra.Config) error {
 	if strings.TrimSpace(cfg.DatabaseURL) == "" {
 		return errors.New("DATABASE_URL is required (local PG: docker compose -f deploy/docker-compose.yml up --build)")
@@ -79,8 +78,6 @@ func validateRuntime(cfg infra.Config) error {
 	return nil
 }
 
-// subcommand parses the one-off admin entrypoint (F12): `server migrate`
-// applies DDL and exits; anything else serves. Unknown args are usage.
 func subcommand(args []string) string {
 	if len(args) < 2 {
 		return "serve"
@@ -95,13 +92,10 @@ func subcommand(args []string) string {
 	}
 }
 
-// openPool connects to PostgreSQL; serve and migrate share it.
 func openPool(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
 	return pgxpool.New(ctx, databaseURL)
 }
 
-// runMigrate applies DDL as a one-off admin process with the same image
-// and env as serve. Returns the process exit code.
 func runMigrate(ctx context.Context, cfg infra.Config, logger *slog.Logger) int {
 	pool, err := openPool(ctx, cfg.DatabaseURL)
 	if err != nil {
@@ -117,8 +111,6 @@ func runMigrate(ctx context.Context, cfg infra.Config, logger *slog.Logger) int 
 	return 0
 }
 
-// buildProviders wires enabled upstreams. Discovery/network failures only
-// disable that provider (warn), never crash the server.
 func buildProviders(ctx context.Context, cfg infra.Config, logger *slog.Logger) *oauth.Providers {
 	providers := &oauth.Providers{Pending: oauth.NewPending()}
 	if cfg.GoogleClientID != "" && cfg.GoogleClientSecret != "" {
@@ -137,11 +129,8 @@ func buildProviders(ctx context.Context, cfg infra.Config, logger *slog.Logger) 
 	return providers
 }
 
-// migrationFiles lists the DDL applied in order by the one-off migrate process.
 var migrationFiles = []string{"0001_rounds.sql", "0002_users.sql", "0003_sessions_rounds_owner.sql"}
 
-// runMigrations applies each DDL file once with a 30s statement timeout,
-// trying the working directory first and the repo layout second.
 func runMigrations(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 	bases := []string{dir, filepath.Join("..", "..", dir)}
 	for _, file := range migrationFiles {
@@ -169,8 +158,6 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 	return nil
 }
 
-// runServe connects stores, wires services and serves until SIGINT/SIGTERM
-// drains within ShutdownTimeout. Returns the process exit code.
 func runServe(cfg infra.Config, logger *slog.Logger) int {
 	if len(cfg.SessionSecret) < 32 {
 		logger.Error("SESSION_SECRET must be at least 32 bytes")
@@ -183,8 +170,6 @@ func runServe(cfg infra.Config, logger *slog.Logger) int {
 		return 1
 	}
 	defer pool.Close()
-	// Graceful drain: in-flight requests finish within ShutdownTimeout on
-	// SIGINT/SIGTERM, and the same context stops the janitor.
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -211,13 +196,10 @@ func runServe(cfg infra.Config, logger *slog.Logger) int {
 	return 0
 }
 
-// sessionTTL maps config durations onto the service session lifetimes.
 func sessionTTL(cfg infra.Config) service.SessionTTL {
 	return service.SessionTTL{TTL: cfg.SessionTTL, Sliding: cfg.SessionSliding, Absolute: cfg.SessionAbsolute}
 }
 
-// buildMux wires the JSON API, auth, health, version, config, and static
-// routes into one handler.
 func buildMux(cfg infra.Config, svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, checkHealth func() bool) http.Handler {
 	return api.NewMux(api.Deps{
 		Rounds: svc, Auth: authSvc, Providers: providers,
@@ -227,7 +209,6 @@ func buildMux(cfg infra.Config, svc *service.Service, authSvc *service.AuthServi
 	})
 }
 
-// awaitShutdown drains in-flight requests within timeout once sigCtx ends.
 func awaitShutdown(server *http.Server, sigCtx context.Context, timeout time.Duration, logger *slog.Logger) {
 	<-sigCtx.Done()
 	shutCtx, cancel := context.WithTimeout(context.Background(), timeout)

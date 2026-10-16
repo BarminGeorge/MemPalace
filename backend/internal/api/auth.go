@@ -12,25 +12,18 @@ import (
 	"mempalace/internal/service"
 )
 
-// Cookie names: SessionCookie carries the opaque session token;
-// StateCookie binds one OAuth flow to the browser.
 const (
 	SessionCookie = "mp_session"
 	StateCookie   = "mp_oauth_state"
 )
 
-// AuthConfig carries non-secret auth wiring for handlers.
 type AuthConfig struct {
 	BaseURL string
 	Env     string
 }
 
-// secureCookies reports whether cookies must carry the Secure flag;
-// plain HTTP stays usable in local dev.
 func secureCookies(env string) bool { return env != "dev" }
 
-// registerAuthRoutes mounts login, callback, me, and logout. The
-// login/callback limiter is per-engine, so replicas don't share budgets.
 func registerAuthRoutes(engine *gin.Engine, d Deps) {
 	limiter := newRateLimit()
 	engine.GET("/api/auth/login/:provider", rateLimited(limiter), handleLogin(d.Providers))
@@ -39,8 +32,6 @@ func registerAuthRoutes(engine *gin.Engine, d Deps) {
 	engine.POST("/api/auth/logout", RequireSession(d.Auth), handleLogout(d.Auth, d.AuthCfg))
 }
 
-// RequireSession resolves mp_session via authSvc and puts domain.User in context.
-// Missing or expired sessions end in 401 {error: unauthorized}.
 func RequireSession(authSvc *service.AuthService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		raw, err := c.Cookie(SessionCookie)
@@ -79,7 +70,6 @@ func clearSessionCookie(c *gin.Context, env string) {
 	c.SetCookie(SessionCookie, "", -1, "/", "", secureCookies(env), true)
 }
 
-// rateLimit is a tiny in-memory per-IP limiter for login/callback (30/min).
 type rateLimit struct {
 	mu   sync.Mutex
 	hits map[string][]time.Time
@@ -87,8 +77,6 @@ type rateLimit struct {
 
 func newRateLimit() *rateLimit { return &rateLimit{hits: map[string][]time.Time{}} }
 
-// allow reports whether a hit from ip fits the 30/min budget, pruning
-// entries older than a minute first.
 func (l *rateLimit) allow(ip string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -111,7 +99,6 @@ func (l *rateLimit) allow(ip string) bool {
 	return true
 }
 
-// rateLimited aborts with 429 when the client IP exceeds its budget.
 func rateLimited(l *rateLimit) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if !l.allow(c.ClientIP()) {
@@ -147,7 +134,6 @@ func handleLogin(providers *oauth.Providers) gin.HandlerFunc {
 		}
 		providers.Pending.Put(state, verifier, nonce)
 		c.SetSameSite(http.SameSiteLaxMode)
-		// State cookie binds the flow to the browser (10 min).
 		c.SetCookie(StateCookie, state, 600, "/", "", false, true)
 		url, err := providers.AuthURL(provider, state, verifier, nonce)
 		if err != nil {

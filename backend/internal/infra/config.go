@@ -1,7 +1,3 @@
-// Package infra adapts the outside world to the service ports: layered
-// config, crypto randomness, TTL cleanup, the PostgreSQL-backed helpers,
-// and a test-only memory store. Business rules arrive via domain.Limits
-// and are never decided here.
 package infra
 
 import (
@@ -16,9 +12,6 @@ import (
 	"mempalace/internal/domain"
 )
 
-// Config is the full runtime configuration. Precedence (lowest first):
-// built-in defaults < appsettings.json < environment variables.
-// See appsettings.json and .env.example. Nothing requires recompiling.
 type Config struct {
 	Port          string
 	DatabaseURL   string
@@ -29,14 +22,12 @@ type Config struct {
 	CleanupInterval time.Duration
 	ReadTimeout     time.Duration
 	WriteTimeout    time.Duration
-	// ShutdownTimeout bounds graceful drain on SIGTERM; JanitorEnabled
-	// selects the leader-only cleanup replica.
+
 	ShutdownTimeout time.Duration
 	JanitorEnabled  bool
 
 	Limits domain.Limits
 
-	// Auth. Empty client IDs disable the provider.
 	GoogleClientID     string
 	GoogleClientSecret string
 	GitHubClientID     string
@@ -48,12 +39,9 @@ type Config struct {
 	SessionSliding     time.Duration
 	SessionAbsolute    time.Duration
 
-	// Source is the config file that was applied, or "(built-in defaults)".
 	Source string
 }
 
-// configFile mirrors appsettings.json. Pointers distinguish "key absent"
-// (keep current value) from explicit values; durations are strings ("1h").
 type configFile struct {
 	Port             *string     `json:"port"`
 	DatabaseURL      *string     `json:"databaseUrl"`
@@ -84,18 +72,11 @@ type limitsFile struct {
 	CardSuits          []string `json:"cardSuits"`
 }
 
-// Load builds Config from built-in defaults, then the config file, then
-// environment. File warnings are discarded; use LoadWithWarnings to
-// surface them. Limits are sanitized so the service never breaks.
 func Load() Config {
 	cfg, _ := LoadWithWarnings()
 	return cfg
 }
 
-// LoadWithWarnings builds Config from built-in defaults, then the config
-// file, then environment, returning human-readable warnings for bad file
-// values instead of printing them. Limits are sanitized so the service
-// never breaks.
 func LoadWithWarnings() (Config, []string) {
 	var warnings []string
 	cfg := Config{
@@ -129,9 +110,6 @@ func LoadWithWarnings() (Config, []string) {
 	return cfg, warnings
 }
 
-// resolveConfigPath returns the file to load: $APPSETTINGS, then
-// ./appsettings.json, then ../../appsettings.json (dev: `go run ./cmd/server`).
-// Empty means "no file, use built-in defaults".
 func resolveConfigPath() string {
 	if path := os.Getenv("APPSETTINGS"); path != "" {
 		return path
@@ -235,8 +213,6 @@ func (fl limitsFile) apply(lim *domain.Limits) {
 	}
 }
 
-// parseDuration parses raw, returning the fallback plus a warning on
-// bad input so the caller can log it.
 func parseDuration(raw string, fallback time.Duration, key string) (time.Duration, string) {
 	value, err := time.ParseDuration(strings.TrimSpace(raw))
 	if err != nil {
@@ -245,14 +221,10 @@ func parseDuration(raw string, fallback time.Duration, key string) (time.Duratio
 	return value, ""
 }
 
-// applyEnv overlays environment variables on top of the file.
-// A var that is unset or blank keeps the file value.
 func applyEnv(cfg *Config) {
 	lim := &cfg.Limits
 	cfg.Port = env("PORT", cfg.Port)
 	if raw, ok := os.LookupEnv("DATABASE_URL"); ok {
-		// Explicitly empty DATABASE_URL fails fast in cmd/server,
-		// even if appsettings.json sets one.
 		cfg.DatabaseURL = strings.TrimSpace(raw)
 	}
 	cfg.RoundTTL = envDuration("ROUND_TTL", cfg.RoundTTL)
@@ -290,7 +262,6 @@ func applyEnv(cfg *Config) {
 	cfg.SessionAbsolute = envDuration("SESSION_ABSOLUTE", cfg.SessionAbsolute)
 }
 
-// AuthProviders returns enabled provider names for GET /api/config.
 func (c Config) AuthProviders() []string {
 	var out []string
 	if c.GoogleClientID != "" && c.GoogleClientSecret != "" {
@@ -302,7 +273,6 @@ func (c Config) AuthProviders() []string {
 	return out
 }
 
-// lookup returns the trimmed value and whether it is set and non-blank.
 func lookup(key string) (string, bool) {
 	value := strings.TrimSpace(os.Getenv(key))
 	if value == "" {
@@ -354,7 +324,6 @@ func envBool(key string, fallback bool) bool {
 	return value
 }
 
-// envList parses "a,b,c" (spaces tolerated). Unset/blank keeps the fallback.
 func envList(key string, fallback []string) []string {
 	raw := os.Getenv(key)
 	if raw == "" {

@@ -6,12 +6,10 @@ import (
 	"strings"
 )
 
-// Rand abstracts sequence randomness so generation stays pure and testable.
 type Rand interface {
 	Intn(n int) int
 }
 
-// Generate builds a random sequence for the exercise type within the limits.
 func (l Limits) Generate(typ Type, length int, rand Rand) ([]string, error) {
 	if err := typ.Validate(); err != nil {
 		return nil, err
@@ -31,7 +29,6 @@ func (l Limits) Generate(typ Type, length int, rand Rand) ([]string, error) {
 	}
 }
 
-// generateNumbers builds length values in 0..NumbersDomain-1; repeats ok.
 func (l Limits) generateNumbers(length int, rand Rand) []string {
 	out := make([]string, length)
 	for i := range out {
@@ -40,7 +37,6 @@ func (l Limits) generateNumbers(length int, rand Rand) []string {
 	return out
 }
 
-// generateColors picks length entries from the palette; repeats ok.
 func (l Limits) generateColors(length int, rand Rand) []string {
 	out := make([]string, length)
 	for i := range out {
@@ -49,7 +45,6 @@ func (l Limits) generateColors(length int, rand Rand) []string {
 	return out
 }
 
-// generateCards shuffles a full deck (Fisher-Yates) and deals length cards.
 func (l Limits) generateCards(length int, rand Rand) ([]string, error) {
 	if length > l.DeckSize() {
 		return nil, fmt.Errorf("length exceeds %d-card deck", l.DeckSize())
@@ -62,7 +57,6 @@ func (l Limits) generateCards(length int, rand Rand) ([]string, error) {
 	return deck[:length], nil
 }
 
-// FullDeck returns every rank+suit combination in a stable order.
 func (l Limits) FullDeck() []string {
 	deck := make([]string, 0, l.DeckSize())
 	for _, suit := range l.CardSuits {
@@ -73,8 +67,6 @@ func (l Limits) FullDeck() []string {
 	return deck
 }
 
-// Diff compares expected against actual position by position; true marks a
-// mismatch. A short actual counts its missing tail positions as mismatches.
 func Diff(expected, actual []string) []bool {
 	diff := make([]bool, len(expected))
 	for i := range expected {
@@ -83,7 +75,6 @@ func Diff(expected, actual []string) []bool {
 	return diff
 }
 
-// AllEqual reports whether diff contains no mismatches.
 func AllEqual(diff []bool) bool {
 	for _, mismatch := range diff {
 		if mismatch {
@@ -93,8 +84,6 @@ func AllEqual(diff []bool) bool {
 	return true
 }
 
-// ValidateAnswer checks that answer holds wantLen items valid for typ:
-// numbers in range, colors from the palette, cards well-formed and unique.
 func (l Limits) ValidateAnswer(typ Type, answer []string, wantLen int) error {
 	if err := typ.Validate(); err != nil {
 		return err
@@ -114,7 +103,6 @@ func (l Limits) ValidateAnswer(typ Type, answer []string, wantLen int) error {
 	}
 }
 
-// validateNumbersAnswer reports whether every item is in 0..NumbersDomain-1.
 func (l Limits) validateNumbersAnswer(answer []string) error {
 	for _, item := range answer {
 		n, err := strconv.Atoi(item)
@@ -125,7 +113,6 @@ func (l Limits) validateNumbersAnswer(answer []string) error {
 	return nil
 }
 
-// validateColorsAnswer reports whether every item comes from the palette.
 func (l Limits) validateColorsAnswer(answer []string) error {
 	set := l.paletteSet()
 	for _, item := range answer {
@@ -136,8 +123,6 @@ func (l Limits) validateColorsAnswer(answer []string) error {
 	return nil
 }
 
-// validateCardsAnswer reports whether every item is a well-formed deck code
-// with no duplicates.
 func (l Limits) validateCardsAnswer(answer []string) error {
 	pattern := l.cardPattern()
 	seen := make(map[string]bool, len(answer))

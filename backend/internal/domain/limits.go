@@ -7,9 +7,6 @@ import (
 	"strings"
 )
 
-// Limits holds the tunable game rules. Everything that may change without
-// recompiling (ranges, palette, deck, numbers domain) lives here and is
-// populated from environment in infra.Load. Use DefaultLimits in tests.
 type Limits struct {
 	MinLength      int
 	MaxLength      int
@@ -20,15 +17,12 @@ type Limits struct {
 	DefaultLength      int
 	DefaultMemorizeSec int
 
-	// NumbersDomain is the exclusive upper bound: values are 0..NumbersDomain-1.
 	NumbersDomain int
 	Palette       []string
 	CardRanks     []string
 	CardSuits     []string
 }
 
-// DefaultLimits returns the built-in limits used when no config file or env
-// overrides exist; tests use it directly.
 func DefaultLimits() Limits {
 	return Limits{
 		MinLength:          3,
@@ -45,8 +39,6 @@ func DefaultLimits() Limits {
 	}
 }
 
-// Sanitized returns a copy with invalid values replaced by defaults,
-// so a bad env var can never break validation or generation.
 func (l Limits) Sanitized() Limits {
 	def := DefaultLimits()
 	l.MinLength, l.MaxLength = sanitizeRange(l.MinLength, l.MaxLength, def.MinLength, def.MaxLength)
@@ -71,9 +63,6 @@ func (l Limits) Sanitized() Limits {
 	return l
 }
 
-// sanitizeRange repairs a min..max pair with defaults: a min below 1 falls
-// back to defMin, a max below min falls back to defMax (and min to defMin
-// if still inverted), so the result is always a usable range.
 func sanitizeRange(min, max, defMin, defMax int) (int, int) {
 	if min < 1 {
 		min = defMin
@@ -87,8 +76,6 @@ func sanitizeRange(min, max, defMin, defMax int) (int, int) {
 	return min, max
 }
 
-// sanitizeDefault replaces a zero default with fallback and clamps it into
-// the sanitized range.
 func sanitizeDefault(value, fallback, lo, hi int) int {
 	if value == 0 {
 		value = fallback
@@ -106,16 +93,12 @@ func clamp(v, lo, hi int) int {
 	return v
 }
 
-// DeckSize is the number of distinct cards (ranks × suits).
 func (l Limits) DeckSize() int { return len(l.CardRanks) * len(l.CardSuits) }
 
-// NumbersDigits is how many decimal digits a numbers answer item can hold.
 func (l Limits) NumbersDigits() int { return len(strconv.Itoa(l.NumbersDomain - 1)) }
 
-// NumbersMax is the largest generatable/accepted numbers value.
 func (l Limits) NumbersMax() int { return l.NumbersDomain - 1 }
 
-// ValidateLength reports whether length fits the configured range.
 func (l Limits) ValidateLength(length int) error {
 	if length < l.MinLength || length > l.MaxLength {
 		return fmt.Errorf("length must be %d..%d", l.MinLength, l.MaxLength)
@@ -123,7 +106,6 @@ func (l Limits) ValidateLength(length int) error {
 	return nil
 }
 
-// ValidateMemorizeSec reports whether sec fits the configured range.
 func (l Limits) ValidateMemorizeSec(sec int) error {
 	if sec < l.MinMemorizeSec || sec > l.MaxMemorizeSec {
 		return fmt.Errorf("memorize_sec must be %d..%d", l.MinMemorizeSec, l.MaxMemorizeSec)
@@ -131,8 +113,6 @@ func (l Limits) ValidateMemorizeSec(sec int) error {
 	return nil
 }
 
-// ValidateRoundParams validates a full create-round request: type, length,
-// and memorize seconds.
 func (l Limits) ValidateRoundParams(typ Type, length, memSec int) error {
 	if err := typ.Validate(); err != nil {
 		return err
@@ -151,8 +131,6 @@ func (l Limits) paletteSet() map[string]bool {
 	return set
 }
 
-// cardPattern matches rank+suit codes built from the configured deck;
-// rank and suit literals are quoted so none reads as a regexp operator.
 func (l Limits) cardPattern() *regexp.Regexp {
 	ranks := make([]string, len(l.CardRanks))
 	for i, r := range l.CardRanks {

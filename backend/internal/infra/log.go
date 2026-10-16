@@ -7,11 +7,8 @@ import (
 	"time"
 )
 
-// ServiceName tags every log line so backends filter a single service.
 const ServiceName = "mempalace"
 
-// JSONHandler returns a slog handler emitting timestamp, lowercase level
-// and message keys instead of the slog defaults time/level/msg.
 func JSONHandler(w io.Writer) slog.Handler {
 	return slog.NewJSONHandler(w, &slog.HandlerOptions{
 		ReplaceAttr: func(_ []string, a slog.Attr) slog.Attr {
