@@ -83,7 +83,7 @@ func (g *GitHub) fetchUser(ctx context.Context, accessToken string) (ghUser, err
 	if err != nil {
 		return ghUser{}, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		return ghUser{}, fmt.Errorf("github user: %d", res.StatusCode)
 	}
@@ -105,7 +105,7 @@ func (g *GitHub) fetchPrimaryEmail(ctx context.Context, accessToken string) (str
 	if err != nil {
 		return "", err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("github emails: %d", res.StatusCode)
 	}

@@ -137,7 +137,7 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 		applied := false
 		var lastErr error
 		for _, base := range bases {
-			sql, err := os.ReadFile(filepath.Join(base, file))
+			sql, err := os.ReadFile(filepath.Join(base, file)) //nolint:gosec // filenames come from a fixed migration list
 			if err != nil {
 				lastErr = err
 				continue

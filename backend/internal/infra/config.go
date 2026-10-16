@@ -127,7 +127,7 @@ func resolveConfigPath() string {
 
 func readConfigFile(path string) (configFile, error) {
 	var fc configFile
-	raw, err := os.ReadFile(path)
+	raw, err := os.ReadFile(path) //nolint:gosec // config path is operator-controlled
 	if err != nil {
 		return fc, err
 	}

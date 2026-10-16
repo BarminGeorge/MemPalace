@@ -1,6 +1,9 @@
+//go:build integration
+
 package api_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -10,7 +13,7 @@ import (
 func TestStaticPages(t *testing.T) {
 	mux := newMuxWith(&fakeRand{values: []int{0}}, &fakeIDs{ids: []string{"id"}})
 	for _, path := range []string{"/", "/login.html", "/setup.html", "/memorize.html", "/recall.html", "/result.html"} {
-		req := httptest.NewRequest("GET", path, nil)
+		req := httptest.NewRequestWithContext(context.Background(), "GET", path, nil)
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)
 		if rec.Code != 200 {
@@ -39,10 +42,10 @@ func TestStaticAssets(t *testing.T) {
 		"/js/core.js", "/js/storage.js", "/js/net.js", "/js/deck.js", "/js/ui.js", "/js/config.js",
 		"/js/pages/setup.js", "/js/pages/memorize.js",
 		"/js/pages/recall.js", "/js/pages/recall-numbers.js",
-		"/js/pages/recall-colors.js", 		"/js/pages/recall-cards.js",
+		"/js/pages/recall-colors.js", "/js/pages/recall-cards.js",
 		"/js/pages/result.js", "/js/pages/login.js",
 	} {
-		req := httptest.NewRequest("GET", path, nil)
+		req := httptest.NewRequestWithContext(context.Background(), "GET", path, nil)
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)
 		if rec.Code != 200 {
@@ -50,7 +53,7 @@ func TestStaticAssets(t *testing.T) {
 		}
 	}
 	for _, path := range []string{"/app.js", "/index.html", "/etc/passwd", "/api/nope.js"} {
-		req := httptest.NewRequest("GET", path, nil)
+		req := httptest.NewRequestWithContext(context.Background(), "GET", path, nil)
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)
 		if rec.Code != 404 {
@@ -61,7 +64,7 @@ func TestStaticAssets(t *testing.T) {
 
 func getBody(t *testing.T, mux http.Handler, path string) string {
 	t.Helper()
-	req := httptest.NewRequest("GET", path, nil)
+	req := httptest.NewRequestWithContext(context.Background(), "GET", path, nil)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
 	return rec.Body.String()

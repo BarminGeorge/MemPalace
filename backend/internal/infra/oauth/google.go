@@ -33,10 +33,6 @@ func NewGoogle(ctx context.Context, clientID, clientSecret, redirectURL string) 
 	}, nil
 }
 
-func newGoogleWith(cfg oauth2.Config, verifier *oidc.IDTokenVerifier) *Google {
-	return &Google{cfg: cfg, verifier: verifier}
-}
-
 func (g *Google) AuthURL(state, verifier, nonce string) string {
 	return g.cfg.AuthCodeURL(state,
 		oauth2.SetAuthURLParam("code_challenge", Challenge(verifier)),

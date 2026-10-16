@@ -18,7 +18,7 @@ func (CryptoRand) Intn(n int) int {
 	if _, err := rand.Read(buf[:]); err != nil {
 		return int(time.Now().UnixNano() % int64(n))
 	}
-	return int(binary.LittleEndian.Uint64(buf[:]) % uint64(n))
+	return int(binary.LittleEndian.Uint64(buf[:]) % uint64(n)) //nolint:gosec // modulo n keeps the value within int range
 }
 
 type UUIDv7Gen struct{}

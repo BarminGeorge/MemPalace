@@ -1,4 +1,4 @@
-.PHONY: build vet test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui
+.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui
 
 build:
 	cd backend && go build ./...
@@ -6,13 +6,16 @@ build:
 vet:
 	cd backend && go vet ./...
 
+lint:
+	cd backend && golangci-lint run
+
 test: test-unit test-integration
 
 test-unit:
 	cd backend && go test ./tests/unit/...
 
 test-integration:
-	cd backend && go test ./tests/integration/...
+	cd backend && go test -tags integration ./tests/integration/...
 
 run:
 	cd backend && go run ./cmd/server

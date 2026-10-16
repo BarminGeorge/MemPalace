@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -17,18 +19,18 @@ func TestApiConfigDefaults(t *testing.T) {
 		t.Errorf("config: want Cache-Control no-store, got %q", got)
 	}
 	var body struct {
-		MinLength        int      `json:"minLength"`
-		MaxLength        int      `json:"maxLength"`
-		MinMemorizeSec   int      `json:"minMemorizeSec"`
-		MaxMemorizeSec   int      `json:"maxMemorizeSec"`
-		DefaultType      string   `json:"defaultType"`
-		DefaultLength    int      `json:"defaultLength"`
-		DefaultMemorizeSec int    `json:"defaultMemorizeSec"`
-		NumbersDomain    int      `json:"numbersDomain"`
-		NumbersMaxDigits int      `json:"numbersMaxDigits"`
-		Palette          []string `json:"palette"`
-		CardRanks        []string `json:"cardRanks"`
-		CardSuits        []string `json:"cardSuits"`
+		MinLength          int      `json:"minLength"`
+		MaxLength          int      `json:"maxLength"`
+		MinMemorizeSec     int      `json:"minMemorizeSec"`
+		MaxMemorizeSec     int      `json:"maxMemorizeSec"`
+		DefaultType        string   `json:"defaultType"`
+		DefaultLength      int      `json:"defaultLength"`
+		DefaultMemorizeSec int      `json:"defaultMemorizeSec"`
+		NumbersDomain      int      `json:"numbersDomain"`
+		NumbersMaxDigits   int      `json:"numbersMaxDigits"`
+		Palette            []string `json:"palette"`
+		CardRanks          []string `json:"cardRanks"`
+		CardSuits          []string `json:"cardSuits"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("config body: %v", err)
@@ -57,8 +59,8 @@ func TestCustomLimitsEndToEnd(t *testing.T) {
 	limits := domain.Limits{
 		MinLength: 2, MaxLength: 4,
 		MinMemorizeSec: 5, MaxMemorizeSec: 60,
-		NumbersDomain:  10,
-		Palette:        []string{"pink", "cyan"},
+		NumbersDomain: 10,
+		Palette:       []string{"pink", "cyan"},
 	}.Sanitized()
 	setup := newAuthedSetupLimits(&fakeRand{values: []int{1}}, &fakeIDs{ids: []string{"u1"}}, limits)
 	mux := setup.mux

@@ -165,10 +165,10 @@ func TestCustomLimits(t *testing.T) {
 	lim := domain.Limits{
 		MinLength: 2, MaxLength: 4,
 		MinMemorizeSec: 5, MaxMemorizeSec: 60,
-		NumbersDomain:  10,
-		Palette:        []string{"pink", "cyan"},
-		CardRanks:      []string{"A", "K"},
-		CardSuits:      []string{"S", "H"},
+		NumbersDomain: 10,
+		Palette:       []string{"pink", "cyan"},
+		CardRanks:     []string{"A", "K"},
+		CardSuits:     []string{"S", "H"},
 	}.Sanitized()
 
 	if err := lim.ValidateLength(5); err == nil {

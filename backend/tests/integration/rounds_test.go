@@ -1,7 +1,10 @@
+//go:build integration
+
 package api_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -22,7 +25,7 @@ func doCookieRequest(mux http.Handler, method, path, body string, cookies []*htt
 	} else {
 		reader = bytes.NewReader([]byte(body))
 	}
-	req := httptest.NewRequest(method, path, reader)
+	req := httptest.NewRequestWithContext(context.Background(), method, path, reader)
 	for _, ck := range cookies {
 		req.AddCookie(ck)
 	}

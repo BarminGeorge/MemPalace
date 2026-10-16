@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -80,7 +82,7 @@ func newAuthedSetupVersionLimits(rand *fakeRand, ids *fakeIDs, limits domain.Lim
 	})
 	return &testSetup{
 		mux: mux, authSvc: authSvc,
-		cookie: &http.Cookie{Name: "mp_session", Value: raw},
+		cookie: &http.Cookie{Name: "mp_session", Value: raw}, //nolint:gosec // test-only session cookie
 		userID: user.ID,
 	}
 }
@@ -89,10 +91,6 @@ func newAuthedSetupVersionLimits(rand *fakeRand, ids *fakeIDs, limits domain.Lim
 // it returns an authed mux (rounds now require a session).
 func newMuxWith(rand *fakeRand, ids *fakeIDs) http.Handler {
 	return newAuthedSetup(rand, ids).mux
-}
-
-func newMuxWithLimits(rand *fakeRand, ids *fakeIDs, limits domain.Limits) http.Handler {
-	return newAuthedSetupLimits(rand, ids, limits).mux
 }
 
 func newMuxWithVersion(rand *fakeRand, ids *fakeIDs, version string) http.Handler {
