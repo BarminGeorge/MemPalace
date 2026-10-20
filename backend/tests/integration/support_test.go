@@ -3,6 +3,7 @@
 package api_test
 
 import (
+	"context"
 	"net/http"
 	"time"
 
@@ -62,10 +63,10 @@ func newAuthedSetupLimits(rand *fakeRand, ids *fakeIDs, limits game.Limits) *tes
 }
 
 func newAuthedSetupVersionLimits(rand *fakeRand, ids *fakeIDs, limits game.Limits, version string) *testSetup {
-	store := memory.NewMemoryStore(time.Hour)
-	svc := roundsvc.New(store, rand, ids, limits)
+	store := memory.NewMemoryStore()
+	svc := roundsvc.New(store, rand, ids, limits, time.Hour)
 	authSvc := authsvc.New(store, store, ids, authsvc.DefaultSessionTTL())
-	user, raw, err := authSvc.Login(authsvc.OAuthProfile{
+	user, raw, err := authSvc.Login(context.Background(), authsvc.OAuthProfile{
 		Provider:    identity.ProviderGoogle,
 		ProviderSub: "test-sub",
 		Email:       "test@example.com",
@@ -79,7 +80,7 @@ func newAuthedSetupVersionLimits(rand *fakeRand, ids *fakeIDs, limits game.Limit
 	mux := api.NewMux(api.Deps{
 		Rounds: svc, Auth: authSvc, Providers: providers,
 		AuthCfg:    session.AuthConfig{Env: "dev"},
-		SessionTTL: 7 * 24 * time.Hour, CheckHealth: func() bool { return true },
+		SessionTTL: 7 * 24 * time.Hour, CheckHealth: func(context.Context) bool { return true },
 		WebDir: "../../../frontend/web", Limits: limits,
 		AuthProviders: []string{"google", "github"}, Version: version,
 	})

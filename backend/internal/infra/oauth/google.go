@@ -44,7 +44,7 @@ func (g *Google) AuthURL(state, verifier, nonce string) string {
 func (g *Google) Exchange(ctx context.Context, code, verifier, nonce string) (authsvc.OAuthProfile, error) {
 	token, err := g.cfg.Exchange(ctx, code, oauth2.SetAuthURLParam("code_verifier", verifier))
 	if err != nil {
-		return authsvc.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, tokenExchangeError("google", err)
 	}
 	raw, ok := token.Extra("id_token").(string)
 	if !ok || raw == "" {
@@ -52,7 +52,7 @@ func (g *Google) Exchange(ctx context.Context, code, verifier, nonce string) (au
 	}
 	idToken, err := g.verifier.Verify(ctx, raw)
 	if err != nil {
-		return authsvc.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, googleVerifyError(err)
 	}
 	if idToken.Nonce != nonce {
 		return authsvc.OAuthProfile{}, service.ErrAuthFailed

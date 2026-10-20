@@ -4,6 +4,7 @@ package api_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -59,6 +60,38 @@ func TestStaticAssets(t *testing.T) {
 		if rec.Code != 404 {
 			t.Errorf("GET %s: want 404 got %d", path, rec.Code)
 		}
+	}
+}
+
+func TestAPIUnknownRouteIsJSON404(t *testing.T) {
+	mux := newMuxWith(&fakeRand{values: []int{0}}, &fakeIDs{ids: []string{"id"}})
+	rec := doRequest(mux, "GET", "/api/nope", "")
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("want 404, got %d", rec.Code)
+	}
+	var body map[string]string
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body["error"] == "" {
+		t.Errorf("unknown API route must answer JSON error, got %q", rec.Body.String())
+	}
+}
+
+func TestAPIWrongMethodIsJSON405(t *testing.T) {
+	mux := newMuxWith(&fakeRand{values: []int{0}}, &fakeIDs{ids: []string{"id"}})
+	rec := doRequest(mux, "GET", "/api/rounds", "")
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("want 405, got %d", rec.Code)
+	}
+	var body map[string]string
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body["error"] == "" {
+		t.Errorf("wrong method must answer JSON error, got %q", rec.Body.String())
+	}
+}
+
+func TestMalformedRoundIDIs404(t *testing.T) {
+	setup := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"u1", "s1"}})
+	rec := authed(setup.mux, setup, "POST", "/api/rounds/not-a-uuid/check", `{"answer":["red"]}`)
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("want 404, got %d (%s)", rec.Code, rec.Body.String())
 	}
 }
 

@@ -3,6 +3,7 @@ package rounds
 import (
 	"encoding/json"
 	"errors"
+	"io"
 
 	"github.com/gin-gonic/gin"
 
@@ -49,6 +50,10 @@ func decodeStrict(c *gin.Context, value any) error {
 	decoder := json.NewDecoder(c.Request.Body)
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(value); err != nil {
+		return errors.New("invalid JSON body")
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); !errors.Is(err, io.EOF) {
 		return errors.New("invalid JSON body")
 	}
 	return nil

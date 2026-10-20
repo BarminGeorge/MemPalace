@@ -1,6 +1,7 @@
 package session
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
@@ -8,6 +9,7 @@ import (
 
 	"mempalace/internal/api/httpx"
 	"mempalace/internal/domain/identity"
+	"mempalace/internal/service"
 	authsvc "mempalace/internal/service/auth"
 )
 
@@ -28,13 +30,32 @@ func RequireSession(authSvc *authsvc.AuthService) gin.HandlerFunc {
 			c.Abort()
 			return
 		}
-		user, err := authSvc.Me(raw)
-		if err != nil {
+		user, err := authSvc.Me(c.Request.Context(), raw)
+		if errors.Is(err, service.ErrUnauthorized) {
 			httpx.WriteErr(c, http.StatusUnauthorized, "unauthorized")
 			c.Abort()
 			return
 		}
+		if err != nil {
+			httpx.WriteServiceErr(c, err)
+			c.Abort()
+			return
+		}
 		c.Set("user", user)
+		c.Next()
+	}
+}
+
+// OptionalSession attaches the user when the cookie still resolves, but never
+// rejects the request. Logout uses it so a stale session is still logged with
+// the acting user when possible, while an absent one stays a successful no-op.
+func OptionalSession(authSvc *authsvc.AuthService) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if raw, err := c.Cookie(SessionCookie); err == nil && raw != "" {
+			if user, err := authSvc.Me(c.Request.Context(), raw); err == nil {
+				c.Set("user", user)
+			}
+		}
 		c.Next()
 	}
 }
@@ -46,6 +67,17 @@ func CurrentUser(c *gin.Context) identity.User {
 		}
 	}
 	return identity.User{}
+}
+
+// MustUser is for handlers mounted behind RequireSession: if the middleware
+// invariant is broken, fail fast (500 + panic log) instead of writing an
+// ownerless round.
+func MustUser(c *gin.Context) identity.User {
+	user := CurrentUser(c)
+	if user.ID == "" {
+		panic("session.MustUser called without an authenticated user")
+	}
+	return user
 }
 
 func SetCookie(c *gin.Context, env, raw string, ttl time.Duration) {

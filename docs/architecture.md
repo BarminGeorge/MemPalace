@@ -66,7 +66,7 @@ backend/                         # Go module (module mempalace)
 │   │       └── user.go          # Provider, User, Session entities
 │   ├── service/                 # application logic, defines ports
 │   │   ├── ports.go             # shared IDGen interface
-│   │   ├── errors.go            # shared ErrNotFound/ErrValidation/ErrUnauthorized/ErrAuthFailed
+│   │   ├── errors.go            # sentinels + ValidationError/UnavailableError (public detail vs infra)
 │   │   ├── rounds/
 │   │   │   └── round_service.go # RoundStore port, CreateRound / CheckRound
 │   │   └── auth/
@@ -90,11 +90,11 @@ backend/                         # Go module (module mempalace)
 │       ├── meta/                # /api/config, /api/version, /healthz
 │       ├── static/              # serves frontend/web/
 │       ├── middleware/          # metrics, request logging, panic recovery
-│       └── httpx/               # JSON/error mapping (400/404/500)
+│       └── httpx/               # JSON/error mapping (400/401/404/405/429/500/503)
 │       # every package above has its own doc.go package comment
 ├── tests/                       # excluded from the Docker image
 │   ├── unit/                    # domain table-tests, service with fake store
-│   └── integration/             # api httptest (400/404, static pages)
+│   └── integration/             # api httptest (400/401/404/405/429, static pages)
 ├── migrations/
 │   ├── 0001_rounds.sql
 │   └── 0002_users_attempts_placeholder.sql  # v2, NOT applied (comment only)
@@ -162,7 +162,8 @@ per MVP spec; no anti-cheat).
 ```
 UI [Check] → POST /api/rounds/{id}/check {answer}
  → api: parse UUID + array → service.CheckRound
- → store.Get(id): 404 if missing/expired/checked
+  → service: 404 if missing/foreign/expired/checked; malformed UUID is rejected
+    at the edge as 404 (store only reports absence)
  → domain.Diff(expected, actual): success = all equal
  → store.MarkChecked(id) → {success, expected, actual, diff}
  → UI: RESULT (green/red per position) + Next/Settings/Exit

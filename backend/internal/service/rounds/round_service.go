@@ -1,7 +1,9 @@
 package rounds
 
 import (
+	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"mempalace/internal/domain/game"
@@ -9,9 +11,9 @@ import (
 )
 
 type RoundStore interface {
-	Save(round game.Round) error
-	Get(id string) (game.Round, error)
-	MarkChecked(id string) error
+	Save(ctx context.Context, round game.Round) error
+	Get(ctx context.Context, id string) (game.Round, error)
+	MarkChecked(ctx context.Context, id string) error
 }
 
 type CheckResult struct {
@@ -27,22 +29,22 @@ type Service struct {
 	idGen  service.IDGen
 	now    func() time.Time
 	limits game.Limits
+	ttl    time.Duration
 }
 
-func New(store RoundStore, rand game.Rand, idGen service.IDGen, limits game.Limits) *Service {
-	return &Service{store: store, rand: rand, idGen: idGen, now: time.Now, limits: limits.Sanitized()}
+func New(store RoundStore, rand game.Rand, idGen service.IDGen, limits game.Limits, ttl time.Duration) *Service {
+	return &Service{store: store, rand: rand, idGen: idGen, now: time.Now, limits: limits.Sanitized(), ttl: ttl}
 }
 
-func (s *Service) CreateRound(userID string, typ game.Type, length, memSec int) (game.Round, error) {
-	if userID == "" {
-		return game.Round{}, service.ErrNotFound
-	}
+func (s *Service) CreateRound(ctx context.Context, userID string, typ game.Type, length, memSec int) (game.Round, error) {
 	if err := s.limits.ValidateRoundParams(typ, length, memSec); err != nil {
-		return game.Round{}, errors.Join(service.ErrValidation, err)
+		return game.Round{}, service.Invalid(err)
 	}
 	sequence, err := s.limits.Generate(typ, length, s.rand)
 	if err != nil {
-		return game.Round{}, errors.Join(service.ErrValidation, err)
+		// Parameters are already validated, so a failure here is a server-side
+		// problem (deck/config mismatch), not a 400 for the caller.
+		return game.Round{}, fmt.Errorf("generate %s sequence: %w", typ, err)
 	}
 	round := game.Round{
 		ID:          s.idGen.NewID(),
@@ -53,25 +55,31 @@ func (s *Service) CreateRound(userID string, typ game.Type, length, memSec int) 
 		Expected:    sequence,
 		CreatedAt:   s.now(),
 	}
-	if err := s.store.Save(round); err != nil {
-		return game.Round{}, err
+	if err := s.store.Save(ctx, round); err != nil {
+		return game.Round{}, fmt.Errorf("save round %q: %w", round.ID, err)
 	}
 	return round, nil
 }
 
-func (s *Service) CheckRound(userID, id string, answer []string) (CheckResult, error) {
-	round, err := s.store.Get(id)
-	if err != nil {
-		return CheckResult{}, service.ErrNotFound
+func (s *Service) CheckRound(ctx context.Context, userID, id string, answer []string) (CheckResult, error) {
+	round, err := s.store.Get(ctx, id)
+	if errors.Is(err, service.ErrNotFound) {
+		return CheckResult{}, service.Unavailable(service.ReasonMissing)
 	}
-	if userID == "" || round.UserID != userID {
-		return CheckResult{}, service.ErrNotFound
+	if err != nil {
+		return CheckResult{}, fmt.Errorf("get round %q: %w", id, err)
+	}
+	if round.UserID != userID {
+		return CheckResult{}, service.Unavailable(service.ReasonForeign)
 	}
 	if round.Checked() {
-		return CheckResult{}, service.ErrNotFound
+		return CheckResult{}, service.Unavailable(service.ReasonChecked)
+	}
+	if s.now().Sub(round.CreatedAt) > s.ttl {
+		return CheckResult{}, service.Unavailable(service.ReasonExpired)
 	}
 	if err := s.limits.ValidateAnswer(round.Type, answer, round.Length); err != nil {
-		return CheckResult{}, errors.Join(service.ErrValidation, err)
+		return CheckResult{}, service.Invalid(err)
 	}
 	diff := game.Diff(round.Expected, answer)
 	result := CheckResult{
@@ -80,8 +88,11 @@ func (s *Service) CheckRound(userID, id string, answer []string) (CheckResult, e
 		Actual:   append([]string(nil), answer...),
 		Diff:     diff,
 	}
-	if err := s.store.MarkChecked(id); err != nil {
-		return CheckResult{}, service.ErrNotFound
+	if err := s.store.MarkChecked(ctx, id); err != nil {
+		if errors.Is(err, service.ErrNotFound) {
+			return CheckResult{}, service.Unavailable(service.ReasonChecked)
+		}
+		return CheckResult{}, fmt.Errorf("mark round %q checked: %w", id, err)
 	}
 	return result, nil
 }

@@ -63,10 +63,12 @@ email is informational only and never links accounts across providers
 | `last_login_at` | TIMESTAMPTZ | NOT NULL DEFAULT `now()` | Refreshed on every login |
 | | | UNIQUE `(provider, provider_sub)` | Login lookup key |
 
-Login is an upsert (`UserRepo.Upsert`): existing `(provider, provider_sub)`
+Login is an upsert (`UserRepo.Upsert`): a single
+`INSERT ... ON CONFLICT (provider, provider_sub) DO UPDATE ... RETURNING`
 refreshes `email, name, avatar_url, last_login_at` and keeps the same `id`;
-new pairs insert. No other unique keys — the same email may exist under both
-providers as two unrelated rows.
+new pairs insert. This stays correct when two replicas race on a first login
+(the loser updates instead of hitting a unique violation). No other unique
+keys — the same email may exist under both providers as two unrelated rows.
 
 ## sessions
 
@@ -84,7 +86,8 @@ From `0003_sessions_rounds_owner.sql`.
 
 Indexes: `idx_sessions_user_exp (user_id, expires_at)`. Lookup is by PK
 (`GetSession`); a missing row is `service.ErrNotFound` → HTTP 401. Logout is a
-plain idempotent `DELETE`. Rows past either deadline are purged by the janitor.
+plain idempotent `DELETE`; a driver failure is propagated (HTTP 500), not
+swallowed. Rows past either deadline are purged by the janitor.
 
 ## rounds
 
@@ -106,7 +109,9 @@ check stamps `checked_at`, and checked rows read as not-found. From
 Indexes: `idx_rounds_created_at (created_at)`, `idx_rounds_user_created
 (user_id, created_at)`. `Get` hides missing, expired (`now - created_at >
 ROUND_TTL`), checked, and foreign-owner rows behind `service.ErrNotFound` →
-HTTP 404. The janitor deletes rows with `created_at < now() - ROUND_TTL`.
+HTTP 404. `user_id` is read with `COALESCE(user_id::text, '')` because the
+column is nullable in DDL. The janitor deletes rows with
+`created_at < now() - ROUND_TTL`.
 
 ## Lifecycle / cleanup
 
@@ -121,7 +126,11 @@ HTTP 404. The janitor deletes rows with `created_at < now() - ROUND_TTL`.
 - The `CHECK`s on `rounds.length` / `rounds.memorize_sec` are static
   (`3..15` / `3..120`), while the app validates against tunable runtime
   `domain/game.Limits`. Widening the limits via env without a matching DDL change
-  turns inserts into constraint violations (HTTP 500), so range changes need
-  both sides.
+  still fails the insert; `MapStoreError` turns `23514` into a generic HTTP 400
+  (constraint name only in the log), so range changes need both sides or the
+  app will silently reject valid requests.
+- A malformed UUID reaches Postgres as `22P02`; `MapStoreError` maps it to
+  `service.ErrNotFound`, so the API keeps the single round 404 instead of a 500.
+  Driver connect failures map to `service.ErrUnavailable` (HTTP 503).
 - Same for the `type` / `provider` `CHECK`s: adding an exercise type or
   provider needs a migration alongside the `domain` constants.

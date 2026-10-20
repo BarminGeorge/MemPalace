@@ -38,8 +38,15 @@ func authed(mux http.Handler, setup *testSetup, method, path, body string) *http
 	return doCookieRequest(mux, method, path, body, []*http.Cookie{setup.cookie})
 }
 
+const (
+	roundOneID   = "00000000-0000-0000-0000-000000000001"
+	roundTwoID   = "00000000-0000-0000-0000-000000000002"
+	sharedRound  = "00000000-0000-0000-0000-000000000003"
+	validationID = "00000000-0000-0000-0000-000000000004"
+)
+
 func TestHealthz(t *testing.T) {
-	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1", "test-id-1"}})
+	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1", validationID}})
 	rec := doRequest(setup.mux, "GET", "/healthz", "")
 	if rec.Code != 200 {
 		t.Fatalf("healthz: want 200 got %d", rec.Code)
@@ -61,7 +68,7 @@ func TestRoundsRequireAuth(t *testing.T) {
 }
 
 func TestCreateRoundValidation400(t *testing.T) {
-	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1", "test-id-1"}})
+	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1", validationID}})
 	for _, tc := range []struct {
 		name string
 		body string
@@ -73,6 +80,7 @@ func TestCreateRoundValidation400(t *testing.T) {
 		{"memorize out of range", `{"type":"colors","length":5,"memorize_sec":200}`, "memorize_sec must be 3..120"},
 		{"unknown field", `{"type":"numbers","length":5,"memorize_sec":10,"level":3}`, "invalid JSON body"},
 		{"broken json", `{"type":`, "invalid JSON body"},
+		{"trailing json", `{"type":"numbers","length":5,"memorize_sec":10}{"type":"colors"}`, "invalid JSON body"},
 	} {
 		rec := authed(setup.mux, setup, "POST", "/api/rounds", tc.body)
 		if rec.Code != 400 {
@@ -88,7 +96,7 @@ func TestCreateRoundValidation400(t *testing.T) {
 }
 
 func TestCreateAndCheckStrictDiff(t *testing.T) {
-	setup := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"u1", "round-1"}})
+	setup := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"u1", roundOneID}})
 
 	rec := authed(setup.mux, setup, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)
 	if rec.Code != 201 {
@@ -99,7 +107,7 @@ func TestCreateAndCheckStrictDiff(t *testing.T) {
 		Display []string `json:"display"`
 	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &created)
-	if created.ID != "round-1" || len(created.Display) != 3 {
+	if created.ID != roundOneID || len(created.Display) != 3 {
 		t.Fatalf("unexpected create body %s", rec.Body.String())
 	}
 
@@ -111,7 +119,7 @@ func TestCreateAndCheckStrictDiff(t *testing.T) {
 	checkBody, _ := json.Marshal(map[string]any{
 		"answer": []string{created.Display[0], wrong, created.Display[2]},
 	})
-	checkRec := authed(setup.mux, setup, "POST", "/api/rounds/round-1/check", string(checkBody))
+	checkRec := authed(setup.mux, setup, "POST", "/api/rounds/00000000-0000-0000-0000-000000000001/check", string(checkBody))
 	if checkRec.Code != 200 {
 		t.Fatalf("check: want 200 got %d (%s)", checkRec.Code, checkRec.Body.String())
 	}
@@ -127,14 +135,14 @@ func TestCreateAndCheckStrictDiff(t *testing.T) {
 		t.Errorf("want diff[1]=true, got %v", checked.Diff)
 	}
 
-	retryRec := authed(setup.mux, setup, "POST", "/api/rounds/round-1/check", string(checkBody))
+	retryRec := authed(setup.mux, setup, "POST", "/api/rounds/00000000-0000-0000-0000-000000000001/check", string(checkBody))
 	if retryRec.Code != 404 {
 		t.Fatalf("double check: want 404 got %d (%s)", retryRec.Code, retryRec.Body.String())
 	}
 }
 
 func TestCheckValidation400(t *testing.T) {
-	setup := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"u1", "round-1", "round-2"}})
+	setup := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"u1", roundOneID, roundTwoID}})
 	_ = authed(setup.mux, setup, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)
 	for _, tc := range []struct {
 		name string
@@ -146,7 +154,7 @@ func TestCheckValidation400(t *testing.T) {
 		{"answer wrong type", `{"answer":"red"}`, "invalid JSON body"},
 		{"unknown field", `{"answer":["red","blue","green"],"extra":1}`, "invalid JSON body"},
 	} {
-		rec := authed(setup.mux, setup, "POST", "/api/rounds/round-1/check", tc.body)
+		rec := authed(setup.mux, setup, "POST", "/api/rounds/00000000-0000-0000-0000-000000000001/check", tc.body)
 		if rec.Code != 400 {
 			t.Errorf("%s: want 400 got %d (%s)", tc.name, rec.Code, rec.Body.String())
 			continue
@@ -160,7 +168,7 @@ func TestCheckValidation400(t *testing.T) {
 }
 
 func TestCheckForeignRound404(t *testing.T) {
-	a := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"ua", "sa", "shared-round"}})
+	a := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"ua", "sa", sharedRound}})
 	b := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"ub", "sb"}})
 	// NOTE: separate stores — round from A unknown to B must 404 as well.
 	rec := authed(a.mux, a, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)

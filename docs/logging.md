@@ -71,25 +71,32 @@ flowchart TB
   (`deleted`, `sessions`), каждый успешный запрос (`message: request`, 2xx).
 - **warn** — деградация без падения: `config warning` (`detail` — какое значение
   откатилось на дефолт), `google OIDC disabled: discovery failed` (`err`),
+  отклонённый OAuth-вход (`auth flow failed`, `reason` — `provider_disabled`,
+  `invalid_state`, `flow_expired`, `provider_rejected`, `profile_rejected`),
   каждый клиентский сбой (`message: request`, 4xx).
 - **error** — требует действий: `invalid runtime config`, `db connect failed`,
   `migrations failed`, `SESSION_SECRET must be at least 32 bytes`,
   `server failed`, `graceful shutdown failed`, `janitor cleanup failed`
-  (`err`), `janitor sessions cleanup failed`, `panic`
+  (`err`), `janitor sessions cleanup failed`, `auth flow failed` с
+  инфраструктурной причиной (`provider_unavailable`, `login_failed`),
+  `storage constraint violation` (`constraint`, `err`), `panic`
   (`method`, `path`, `controller`, `panic`), каждый серверный сбой
   (`message: request`, 5xx).
 
 Запросы (`backend/internal/api/middleware/middleware.go`, `RequestLogger`):
 
 - Один JSON на запрос: `method`, `path`, `controller`, `status`, `ms`
-  (длительность), плюс `user_id`, если есть сессия.
+  (длительность), плюс `user_id`, если есть сессия, и `reason`, если сервис
+  отличил причину 404 (для раунда: `missing`/`expired`/`checked`/`foreign`),
+  при этом клиент по-прежнему видит один `round not found or expired`.
 - `controller` — корзина по маршруту: `rounds.create`, `rounds.check`,
   `auth.login`, `auth.callback`, `auth.me`, `auth.logout`, `config.get`,
   всё остальное — `static`.
 - Тихие пробы не пишутся вообще: `/healthz`, `/api/version` (`skipLog`).
 - Уровень по статусу: 2xx → info, 4xx → warn, 5xx → error.
-- Паники gin превращаются в `error`-строку `panic` и ответ 500
-  (`recoveryLogger`), в stderr ничего не печатается.
+- Паники gin превращаются в `error`-строку `panic` (со стеком) и JSON-ответ
+  500 `{"error":"internal error"}` (`recoveryLogger`), в stderr ничего не
+  печатается.
 
 Чего в логах **никогда нет** (специально): сами последовательности
 (`display`/`expected`/`answer`), токены сессий, OAuth-коды. Поэтому логи

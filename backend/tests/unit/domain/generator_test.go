@@ -98,6 +98,17 @@ func TestGenerateCards_TooLong(t *testing.T) {
 	}
 }
 
+func TestValidateRoundParams_CardDeckTooSmall(t *testing.T) {
+	lim := game.Limits{CardRanks: []string{"2", "3"}, CardSuits: []string{"S"}}.Sanitized()
+	err := lim.ValidateRoundParams(game.TypeCards, 3, 10)
+	if err == nil {
+		t.Fatal("want deck-capacity validation error, got nil")
+	}
+	if got := err.Error(); got != "length must be at most 2 for cards" {
+		t.Errorf("unexpected detail %q", got)
+	}
+}
+
 func TestGenerate_InvalidType(t *testing.T) {
 	if _, err := game.DefaultLimits().Generate("pairs", 5, &fakeRand{}); err == nil {
 		t.Error("invalid type: want error, got nil")

@@ -14,14 +14,13 @@ type MemoryStore struct {
 	users    map[string]identity.User
 	bySub    map[string]string
 	sessions map[string]identity.Session
-	ttl      time.Duration
 	now      func() time.Time
 }
 
-func NewMemoryStore(ttl time.Duration) *MemoryStore {
+func NewMemoryStore() *MemoryStore {
 	return &MemoryStore{
 		rounds: map[string]game.Round{}, users: map[string]identity.User{},
 		bySub: map[string]string{}, sessions: map[string]identity.Session{},
-		ttl: ttl, now: time.Now,
+		now: time.Now,
 	}
 }

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"net/http"
 	"time"
 
@@ -31,7 +32,7 @@ type Deps struct {
 	Metrics   HTTPMetrics
 
 	SessionTTL  time.Duration
-	CheckHealth func() bool
+	CheckHealth func(context.Context) bool
 	WebDir      string
 
 	Limits        game.Limits
@@ -41,6 +42,7 @@ type Deps struct {
 
 func NewMux(d Deps) http.Handler {
 	engine := gin.New()
+	engine.HandleMethodNotAllowed = true
 	engine.Use(middleware.Metrics(d.Metrics), middleware.RecoveryLogger(), middleware.RequestLogger())
 	_ = engine.SetTrustedProxies([]string{
 		"127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",

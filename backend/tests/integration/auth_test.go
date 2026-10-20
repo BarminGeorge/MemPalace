@@ -32,10 +32,45 @@ func TestMeAndLogout(t *testing.T) {
 	}
 }
 
+func TestLogoutIsIdempotent(t *testing.T) {
+	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1"}})
+
+	for attempt := 1; attempt <= 2; attempt++ {
+		rec := authed(setup.mux, setup, "POST", "/api/auth/logout", "")
+		if rec.Code != 200 {
+			t.Fatalf("logout attempt %d: want 200 got %d (%s)", attempt, rec.Code, rec.Body.String())
+		}
+	}
+
+	rec := doRequest(setup.mux, "POST", "/api/auth/logout", "")
+	if rec.Code != 200 {
+		t.Fatalf("logout without cookie: want 200 got %d (%s)", rec.Code, rec.Body.String())
+	}
+	if rec := authed(setup.mux, setup, "GET", "/api/auth/me", ""); rec.Code != 401 {
+		t.Errorf("me after logout: want 401 got %d", rec.Code)
+	}
+}
+
 func TestLoginDisabledProvider404(t *testing.T) {
 	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1"}})
 	if rec := doRequest(setup.mux, "GET", "/api/auth/login/apple", ""); rec.Code != 404 {
 		t.Errorf("unknown provider: want 404 got %d", rec.Code)
+	}
+}
+
+func TestLoginRateLimitHasRetryAfter(t *testing.T) {
+	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1"}})
+	for i := 0; i < 30; i++ {
+		if rec := doRequest(setup.mux, "GET", "/api/auth/login/apple", ""); rec.Code != 404 {
+			t.Fatalf("request %d: want 404, got %d", i+1, rec.Code)
+		}
+	}
+	rec := doRequest(setup.mux, "GET", "/api/auth/login/apple", "")
+	if rec.Code != 429 {
+		t.Fatalf("31st request: want 429, got %d", rec.Code)
+	}
+	if got := rec.Header().Get("Retry-After"); got != "60" {
+		t.Errorf("want Retry-After 60, got %q", got)
 	}
 }
 

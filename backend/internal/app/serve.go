@@ -37,18 +37,18 @@ func runServe(ctx context.Context, cfg config.Config, version string, logger *sl
 	}
 	defer pool.Close()
 
-	roundRepo := postgres.New(pool, cfg.RoundTTL)
+	roundRepo := postgres.New(pool)
 	janitor.StartJanitor(ctx, pool, cfg.RoundTTL, cfg.CleanupInterval, logger, cfg.JanitorEnabled)
 	logger.Info("using postgres store")
 
 	providers := buildProviders(ctx, cfg, logger)
-	svc := roundsvc.New(roundRepo, random.CryptoRand{}, random.UUIDv7Gen{}, cfg.Limits)
+	svc := roundsvc.New(roundRepo, random.CryptoRand{}, random.UUIDv7Gen{}, cfg.Limits, cfg.RoundTTL)
 	authSvc := authsvc.New(postgres.NewUser(pool), postgres.NewSession(pool), random.UUIDv7Gen{}, sessionTTL(cfg))
 
 	appMetrics := metrics.New()
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      buildMux(cfg, svc, authSvc, providers, appMetrics, version, func() bool { return roundRepo.Ping(ctx) == nil }),
+		Handler:      buildMux(cfg, svc, authSvc, providers, appMetrics, version, func(ctx context.Context) bool { return roundRepo.Ping(ctx) == nil }),
 		ReadTimeout:  cfg.ReadTimeout,
 		WriteTimeout: cfg.WriteTimeout,
 	}
@@ -104,7 +104,7 @@ func buildProviders(ctx context.Context, cfg config.Config, logger *slog.Logger)
 	return providers
 }
 
-func buildMux(cfg config.Config, svc *roundsvc.Service, authSvc *authsvc.AuthService, providers *oauth.Providers, appMetrics api.HTTPMetrics, version string, checkHealth func() bool) http.Handler {
+func buildMux(cfg config.Config, svc *roundsvc.Service, authSvc *authsvc.AuthService, providers *oauth.Providers, appMetrics api.HTTPMetrics, version string, checkHealth func(context.Context) bool) http.Handler {
 	return api.NewMux(api.Deps{
 		Rounds: svc, Auth: authSvc, Providers: providers, Metrics: appMetrics,
 		AuthCfg:    session.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env},

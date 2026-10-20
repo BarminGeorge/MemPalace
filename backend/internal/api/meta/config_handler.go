@@ -1,7 +1,9 @@
 package meta
 
 import (
+	"context"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -9,17 +11,20 @@ import (
 	"mempalace/internal/domain/game"
 )
 
+const defaultHealthTimeout = 2 * time.Second
+
 type Deps struct {
 	Limits        game.Limits
 	AuthProviders []string
 	Version       string
-	CheckHealth   func() bool
+	CheckHealth   func(context.Context) bool
+	HealthTimeout time.Duration
 }
 
 func Register(engine *gin.Engine, d Deps) {
 	engine.GET("/api/config", handleConfig(d.Limits, d.AuthProviders))
 	engine.GET("/api/version", handleVersion(d.Version))
-	engine.GET("/healthz", handleHealth(d.CheckHealth))
+	engine.GET("/healthz", handleHealth(d.CheckHealth, d.HealthTimeout))
 }
 
 func handleConfig(limits game.Limits, authProviders []string) gin.HandlerFunc {
@@ -57,11 +62,18 @@ func handleVersion(version string) gin.HandlerFunc {
 	}
 }
 
-func handleHealth(checkHealth func() bool) gin.HandlerFunc {
+func handleHealth(checkHealth func(context.Context) bool, timeout time.Duration) gin.HandlerFunc {
+	if timeout <= 0 {
+		timeout = defaultHealthTimeout
+	}
 	return func(c *gin.Context) {
-		if checkHealth != nil && !checkHealth() {
-			httpx.WriteErr(c, http.StatusServiceUnavailable, "db not ready")
-			return
+		if checkHealth != nil {
+			ctx, cancel := context.WithTimeout(c.Request.Context(), timeout)
+			defer cancel()
+			if !checkHealth(ctx) {
+				httpx.WriteErr(c, http.StatusServiceUnavailable, "db not ready")
+				return
+			}
 		}
 		httpx.WriteJSON(c, http.StatusOK, gin.H{"ok": true})
 	}

@@ -3,11 +3,13 @@ package middleware
 import (
 	"log/slog"
 	"net/http"
+	"runtime/debug"
 	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
 
+	"mempalace/internal/api/httpx"
 	"mempalace/internal/api/session"
 )
 
@@ -51,6 +53,9 @@ func RequestLogger() gin.HandlerFunc {
 		if id := session.CurrentUser(c).ID; id != "" {
 			attrs = append(attrs, "user_id", id)
 		}
+		if reason, ok := c.Get(httpx.ErrorReasonKey); ok {
+			attrs = append(attrs, "reason", reason)
+		}
 		switch logger := slog.Default(); {
 		case status >= 500:
 			logger.Error("request", attrs...)
@@ -68,8 +73,14 @@ func RecoveryLogger() gin.HandlerFunc {
 			if recovered := recover(); recovered != nil {
 				slog.Default().Error("panic",
 					"method", c.Request.Method, "path", c.Request.URL.Path,
-					"controller", controllerFor(c), "panic", recovered)
-				c.AbortWithStatus(http.StatusInternalServerError)
+					"controller", controllerFor(c), "panic", recovered,
+					"stack", string(debug.Stack()))
+				if c.Writer.Written() {
+					c.Abort()
+					return
+				}
+				httpx.WriteErr(c, http.StatusInternalServerError, "internal error")
+				c.Abort()
 			}
 		}()
 		c.Next()

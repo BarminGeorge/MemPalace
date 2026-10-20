@@ -42,6 +42,7 @@ func (l *rateLimit) allow(ip string) bool {
 func rateLimited(l *rateLimit) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if !l.allow(c.ClientIP()) {
+			c.Header("Retry-After", "60")
 			httpx.WriteErr(c, http.StatusTooManyRequests, "too many requests")
 			c.Abort()
 			return

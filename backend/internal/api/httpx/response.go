@@ -2,32 +2,53 @@ package httpx
 
 import (
 	"errors"
+	"log/slog"
 	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 
 	"mempalace/internal/service"
 )
 
+// ErrorReasonKey is the gin-context key where WriteServiceErr stores the
+// machine-readable business reason (for RequestLogger, never for the client).
+const ErrorReasonKey = "error_reason"
+
+const roundNotFound = "round not found or expired"
+
+// WriteServiceErr maps a service error to the public HTTP contract. Business
+// rejections keep the intentionally coarse messages required by the MVP:
+// missing, expired, checked and foreign rounds all answer the same 404. Their
+// real reason is attached to the request log instead of being discarded.
 func WriteServiceErr(c *gin.Context, err error) {
+	var validation *service.ValidationError
+	var unavailable *service.UnavailableError
+
 	switch {
-	case errors.Is(err, service.ErrNotFound):
-		WriteErr(c, http.StatusNotFound, "round not found or expired")
-	case errors.Is(err, service.ErrUnauthorized) || errors.Is(err, service.ErrAuthFailed):
+	case errors.As(err, &validation):
+		WriteErr(c, http.StatusBadRequest, validation.Detail().Error())
+	case errors.As(err, &unavailable):
+		c.Set(ErrorReasonKey, string(unavailable.Reason()))
+		WriteErr(c, http.StatusNotFound, roundNotFound)
+	case errors.Is(err, service.ErrUnauthorized):
 		WriteErr(c, http.StatusUnauthorized, "unauthorized")
+	case errors.Is(err, service.ErrAuthFailed):
+		WriteErr(c, http.StatusUnauthorized, "authentication failed")
+	case errors.Is(err, service.ErrUnavailable):
+		logServiceErr(c, err)
+		WriteErr(c, http.StatusServiceUnavailable, "service unavailable")
 	case errors.Is(err, service.ErrValidation):
-		WriteErr(c, http.StatusBadRequest, validationDetail(err))
+		// A sentinel without the typed wrapper has no safe detail to expose.
+		logServiceErr(c, err)
+		WriteErr(c, http.StatusBadRequest, "invalid request")
 	default:
+		logServiceErr(c, err)
 		WriteErr(c, http.StatusInternalServerError, "internal error")
 	}
 }
 
-func validationDetail(err error) string {
-	if _, detail, found := strings.Cut(err.Error(), "\n"); found && detail != "" {
-		return detail
-	}
-	return err.Error()
+func logServiceErr(c *gin.Context, err error) {
+	slog.Error("service error", "err", err, "method", c.Request.Method, "path", c.Request.URL.Path)
 }
 
 func WriteJSON(c *gin.Context, code int, value any) {

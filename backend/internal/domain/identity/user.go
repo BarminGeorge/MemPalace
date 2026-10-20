@@ -2,6 +2,7 @@ package identity
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -24,10 +25,8 @@ func providerNames() string {
 }
 
 func (p Provider) Validate() error {
-	for _, supported := range supportedProviders {
-		if p == supported {
-			return nil
-		}
+	if slices.Contains(supportedProviders, p) {
+		return nil
 	}
 	return fmt.Errorf("provider must be %s", providerNames())
 }

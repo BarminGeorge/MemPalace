@@ -12,6 +12,6 @@
 // Answer checking enforces numbers in range, colors from the palette, and
 // cards well-formed and unique.
 //
-// A Round is single-use: the first check stamps CheckedAt and hides it from
-// later reads.
+// A Round is single-use: the first check stamps CheckedAt, and the rounds
+// service rejects later checks.
 package game

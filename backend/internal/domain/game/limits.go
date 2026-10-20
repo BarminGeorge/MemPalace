@@ -118,5 +118,8 @@ func (l Limits) ValidateRoundParams(typ Type, length, memSec int) error {
 	if err := l.ValidateLength(length); err != nil {
 		return err
 	}
+	if typ == TypeCards && length > l.DeckSize() {
+		return fmt.Errorf("length must be at most %d for cards", l.DeckSize())
+	}
 	return l.ValidateMemorizeSec(memSec)
 }

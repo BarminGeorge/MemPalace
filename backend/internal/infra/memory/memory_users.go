@@ -1,6 +1,8 @@
 package memory
 
 import (
+	"context"
+
 	"mempalace/internal/domain/identity"
 	"mempalace/internal/service"
 )
@@ -9,7 +11,7 @@ func subKey(provider identity.Provider, sub string) string {
 	return string(provider) + "|" + sub
 }
 
-func (m *MemoryStore) Upsert(user identity.User) (identity.User, error) {
+func (m *MemoryStore) Upsert(ctx context.Context, user identity.User) (identity.User, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if id, ok := m.bySub[subKey(user.Provider, user.ProviderSub)]; ok {
@@ -26,7 +28,7 @@ func (m *MemoryStore) Upsert(user identity.User) (identity.User, error) {
 	return user, nil
 }
 
-func (m *MemoryStore) GetByID(id string) (identity.User, error) {
+func (m *MemoryStore) GetByID(ctx context.Context, id string) (identity.User, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	user, ok := m.users[id]

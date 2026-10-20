@@ -51,7 +51,7 @@ func requireSchema(t *testing.T, line map[string]any) {
 func TestRequestLogRoundsCreate(t *testing.T) {
 	buf, restore := captureLogs()
 	defer restore()
-	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1", "round-1"}})
+	setup := newAuthedSetup(&fakeRand{values: []int{7}}, &fakeIDs{ids: []string{"u1", "s1", roundOneID}})
 
 	rec := authed(setup.mux, setup, "POST", "/api/rounds", `{"type":"numbers","length":5,"memorize_sec":10}`)
 	if rec.Code != 201 {
@@ -139,6 +139,42 @@ func TestRequestLogConfigAndStatic(t *testing.T) {
 	}
 	if lines[1]["controller"] != "static" || lines[1]["level"] != "info" {
 		t.Errorf("static line: want info/static, got %v", lines[1])
+	}
+}
+
+// A rejected round keeps the coarse 404 for the client but records the real
+// reason (missing/expired/checked/foreign) in the request log.
+func TestRequestLogRoundUnavailableReason(t *testing.T) {
+	buf, restore := captureLogs()
+	defer restore()
+	setup := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"u1", roundOneID}})
+
+	rec := authed(setup.mux, setup, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)
+	if rec.Code != 201 {
+		t.Fatalf("create: want 201 got %d (%s)", rec.Code, rec.Body.String())
+	}
+	var created struct {
+		Display []string `json:"display"`
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &created)
+	answer, _ := json.Marshal(map[string]any{"answer": created.Display})
+	if rec := authed(setup.mux, setup, "POST", "/api/rounds/"+roundOneID+"/check", string(answer)); rec.Code != 200 {
+		t.Fatalf("first check: want 200 got %d (%s)", rec.Code, rec.Body.String())
+	}
+	if rec := authed(setup.mux, setup, "POST", "/api/rounds/"+roundOneID+"/check", string(answer)); rec.Code != 404 {
+		t.Fatalf("second check: want 404 got %d (%s)", rec.Code, rec.Body.String())
+	}
+
+	lines := logLines(t, buf)
+	if len(lines) != 3 {
+		t.Fatalf("want 3 log lines, got %d (%q)", len(lines), buf.String())
+	}
+	last := lines[len(lines)-1]
+	if last["level"] != "warn" || last["controller"] != "rounds.check" || last["status"] != float64(404) {
+		t.Errorf("want warn rounds.check 404, got %v", last)
+	}
+	if last["reason"] != "checked" {
+		t.Errorf("want reason checked, got %v", last["reason"])
 	}
 }
 

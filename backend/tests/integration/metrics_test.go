@@ -3,6 +3,7 @@
 package api_test
 
 import (
+	"context"
 	"testing"
 
 	"mempalace/internal/api"
@@ -32,7 +33,7 @@ func TestHTTPMetricsMiddleware(t *testing.T) {
 		Metrics:     fm,
 		Version:     "test",
 		WebDir:      "../../../frontend/web",
-		CheckHealth: func() bool { return true },
+		CheckHealth: func(context.Context) bool { return true },
 	})
 
 	rec := doRequest(mux, "GET", "/api/version", "")
