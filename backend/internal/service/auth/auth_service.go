@@ -46,16 +46,35 @@ func New(users UserStore, sess SessionStore, idGen service.IDGen, ttl SessionTTL
 }
 
 func (a *AuthService) Login(ctx context.Context, profile OAuthProfile) (identity.User, string, error) {
-	if err := profile.Provider.Validate(); err != nil {
-		return identity.User{}, "", service.ErrAuthFailed
-	}
-	if profile.ProviderSub == "" || profile.Email == "" {
-		return identity.User{}, "", service.ErrAuthFailed
-	}
-	if profile.Provider == identity.ProviderGoogle && !profile.EmailVerify {
-		return identity.User{}, "", service.ErrAuthFailed
+	if err := validateProfile(profile); err != nil {
+		return identity.User{}, "", err
 	}
 	now := a.now()
+	user, err := a.upsertUser(ctx, profile, now)
+	if err != nil {
+		return identity.User{}, "", err
+	}
+	raw, err := a.issueSession(ctx, user.ID, now)
+	if err != nil {
+		return identity.User{}, "", err
+	}
+	return user, raw, nil
+}
+
+func validateProfile(profile OAuthProfile) error {
+	if err := profile.Provider.Validate(); err != nil {
+		return service.ErrAuthFailed
+	}
+	if profile.ProviderSub == "" || profile.Email == "" {
+		return service.ErrAuthFailed
+	}
+	if profile.Provider == identity.ProviderGoogle && !profile.EmailVerify {
+		return service.ErrAuthFailed
+	}
+	return nil
+}
+
+func (a *AuthService) upsertUser(ctx context.Context, profile OAuthProfile, now time.Time) (identity.User, error) {
 	user, err := a.users.Upsert(ctx, identity.User{
 		ID:          a.idGen.NewID(),
 		Provider:    profile.Provider,
@@ -67,22 +86,26 @@ func (a *AuthService) Login(ctx context.Context, profile OAuthProfile) (identity
 		LastLoginAt: now,
 	})
 	if err != nil {
-		return identity.User{}, "", fmt.Errorf("upsert user: %w", err)
+		return identity.User{}, fmt.Errorf("upsert user: %w", err)
 	}
+	return user, nil
+}
+
+func (a *AuthService) issueSession(ctx context.Context, userID string, now time.Time) (string, error) {
 	raw, err := newRawToken()
 	if err != nil {
-		return identity.User{}, "", err
+		return "", err
 	}
 	if err := a.sess.CreateSession(ctx, identity.Session{
 		TokenHash:         HashToken(raw),
-		UserID:            user.ID,
+		UserID:            userID,
 		CreatedAt:         now,
 		ExpiresAt:         now.Add(a.ttl.TTL),
 		AbsoluteExpiresAt: now.Add(a.ttl.Absolute),
 	}); err != nil {
-		return identity.User{}, "", fmt.Errorf("create session: %w", err)
+		return "", fmt.Errorf("create session: %w", err)
 	}
-	return user, raw, nil
+	return raw, nil
 }
 
 func (a *AuthService) Me(ctx context.Context, raw string) (identity.User, error) {
@@ -90,36 +113,54 @@ func (a *AuthService) Me(ctx context.Context, raw string) (identity.User, error)
 		return identity.User{}, service.ErrUnauthorized
 	}
 	now := a.now()
+	sess, err := a.loadSession(ctx, raw, now)
+	if err != nil {
+		return identity.User{}, err
+	}
+	a.slideSession(ctx, sess, now)
+	return a.getUser(ctx, sess.UserID)
+}
+
+func (a *AuthService) loadSession(ctx context.Context, raw string, now time.Time) (identity.Session, error) {
 	sess, err := a.sess.GetSession(ctx, HashToken(raw))
 	if errors.Is(err, service.ErrNotFound) {
-		return identity.User{}, service.ErrUnauthorized
+		return identity.Session{}, service.ErrUnauthorized
 	}
 	if err != nil {
-		return identity.User{}, fmt.Errorf("get session: %w", err)
+		return identity.Session{}, fmt.Errorf("get session: %w", err)
 	}
 	if sess.Expired(now) {
 		if err := a.sess.DeleteSession(ctx, sess.TokenHash); err != nil {
 			slog.Warn("delete expired session", "err", err)
 		}
-		return identity.User{}, service.ErrUnauthorized
+		return identity.Session{}, service.ErrUnauthorized
 	}
-	if a.ttl.Sliding > 0 && sess.ExpiresAt.Before(now.Add(a.ttl.Sliding)) {
-		next := now.Add(a.ttl.TTL)
-		if next.After(sess.AbsoluteExpiresAt) {
-			next = sess.AbsoluteExpiresAt
-		}
-		if next.After(sess.ExpiresAt) {
-			if err := a.sess.TouchSession(ctx, sess.TokenHash, next); err != nil {
-				slog.Warn("touch session", "err", err)
-			}
-		}
+	return sess, nil
+}
+
+func (a *AuthService) slideSession(ctx context.Context, sess identity.Session, now time.Time) {
+	if a.ttl.Sliding <= 0 || !sess.ExpiresAt.Before(now.Add(a.ttl.Sliding)) {
+		return
 	}
-	user, err := a.users.GetByID(ctx, sess.UserID)
+	next := now.Add(a.ttl.TTL)
+	if next.After(sess.AbsoluteExpiresAt) {
+		next = sess.AbsoluteExpiresAt
+	}
+	if !next.After(sess.ExpiresAt) {
+		return
+	}
+	if err := a.sess.TouchSession(ctx, sess.TokenHash, next); err != nil {
+		slog.Warn("touch session", "err", err)
+	}
+}
+
+func (a *AuthService) getUser(ctx context.Context, id string) (identity.User, error) {
+	user, err := a.users.GetByID(ctx, id)
 	if errors.Is(err, service.ErrNotFound) {
 		return identity.User{}, service.ErrUnauthorized
 	}
 	if err != nil {
-		return identity.User{}, fmt.Errorf("get user %q: %w", sess.UserID, err)
+		return identity.User{}, fmt.Errorf("get user %q: %w", id, err)
 	}
 	return user, nil
 }
@@ -128,8 +169,6 @@ func (a *AuthService) Logout(ctx context.Context, raw string) error {
 	if raw == "" {
 		return nil
 	}
-	// Logout is idempotent: a session already gone by another click, a retry,
-	// or the janitor is still a successful logout.
 	if err := a.sess.DeleteSession(ctx, HashToken(raw)); err != nil && !errors.Is(err, service.ErrNotFound) {
 		return fmt.Errorf("delete session: %w", err)
 	}

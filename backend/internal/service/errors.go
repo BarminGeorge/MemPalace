@@ -2,14 +2,8 @@ package service
 
 import "errors"
 
-// Sentinels describe outcomes, never presentation text. Stores report an
-// absent row as ErrNotFound; the API layer owns the user-facing wording.
 var (
-	// ErrNotFound means a storage row is absent. Services translate it into
-	// a domain-specific outcome before it reaches the API.
 	ErrNotFound = errors.New("not found")
-	// ErrUnavailable means a dependency (database, provider) is down. It must
-	// never be confused with UnavailableError (a business rejection).
 	ErrUnavailable  = errors.New("dependency unavailable")
 	ErrValidation   = errors.New("validation error")
 	ErrUnauthorized = errors.New("unauthorized")

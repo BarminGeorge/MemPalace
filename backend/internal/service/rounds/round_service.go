@@ -42,8 +42,6 @@ func (s *Service) CreateRound(ctx context.Context, userID string, typ game.Type,
 	}
 	sequence, err := s.limits.Generate(typ, length, s.rand)
 	if err != nil {
-		// Parameters are already validated, so a failure here is a server-side
-		// problem (deck/config mismatch), not a 400 for the caller.
 		return game.Round{}, fmt.Errorf("generate %s sequence: %w", typ, err)
 	}
 	round := game.Round{
