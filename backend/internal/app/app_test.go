@@ -15,8 +15,21 @@ func TestValidateRuntimeRequiresDatabaseURL(t *testing.T) {
 		t.Fatal("empty DATABASE_URL must not start the server")
 	}
 	cfg.DatabaseURL = "postgres://mempalace:mempalace@localhost:5432/mempalace?sslmode=disable"
+	cfg.MetricsPort = "9090"
 	if err := validateRuntime(cfg); err != nil {
 		t.Fatalf("set DATABASE_URL must start, got %v", err)
+	}
+}
+
+// Two listeners cannot share a port; fail with a config error, not EADDRINUSE.
+func TestValidateRuntimeRejectsMetricsPortCollision(t *testing.T) {
+	cfg := infra.Config{
+		DatabaseURL: "postgres://localhost/mempalace",
+		Port:        "8080",
+		MetricsPort: "8080",
+	}
+	if err := validateRuntime(cfg); err == nil {
+		t.Fatal("same PORT and METRICS_PORT must not start")
 	}
 }
 

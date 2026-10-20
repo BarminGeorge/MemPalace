@@ -24,5 +24,8 @@ func validateRuntime(cfg infra.Config) error {
 	if strings.TrimSpace(cfg.DatabaseURL) == "" {
 		return errors.New("DATABASE_URL is required (local PG: docker compose -f deploy/docker-compose.yml up --build)")
 	}
+	if cfg.MetricsPort == cfg.Port {
+		return errors.New("METRICS_PORT must differ from PORT")
+	}
 	return nil
 }

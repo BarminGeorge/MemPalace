@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 
 	"mempalace/internal/api"
 	"mempalace/internal/infra"
+	"mempalace/internal/infra/metrics"
 	"mempalace/internal/infra/oauth"
 	"mempalace/internal/infra/postgres"
 	"mempalace/internal/service"
@@ -39,14 +41,36 @@ func runServe(ctx context.Context, cfg infra.Config, version string, logger *slo
 	svc := service.New(roundRepo, infra.CryptoRand{}, infra.UUIDv7Gen{}, cfg.Limits)
 	authSvc := service.NewAuth(postgres.NewUser(pool), postgres.NewSession(pool), infra.UUIDv7Gen{}, sessionTTL(cfg))
 
+	appMetrics := metrics.New()
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      buildMux(cfg, svc, authSvc, providers, version, func() bool { return roundRepo.Ping(ctx) == nil }),
+		Handler:      buildMux(cfg, svc, authSvc, providers, appMetrics, version, func() bool { return roundRepo.Ping(ctx) == nil }),
 		ReadTimeout:  cfg.ReadTimeout,
 		WriteTimeout: cfg.WriteTimeout,
 	}
-	go awaitShutdown(server, ctx, cfg.ShutdownTimeout, logger) //nolint:gosec // drain deadline must outlive the cancelled signal ctx
-	logger.Info("listening", "port", cfg.Port)
+
+	metricsServer := &http.Server{
+		Addr:         ":" + cfg.MetricsPort,
+		Handler:      appMetrics.Handler(),
+		ReadTimeout:  cfg.ReadTimeout,
+		WriteTimeout: cfg.WriteTimeout,
+	}
+	listenConfig := net.ListenConfig{}
+	metricsListener, err := listenConfig.Listen(ctx, "tcp", metricsServer.Addr)
+	if err != nil {
+		logger.Error("metrics listen failed", "port", cfg.MetricsPort, "err", err)
+		return err
+	}
+	defer func() { _ = metricsServer.Close() }()
+	go func() {
+		if err := metricsServer.Serve(metricsListener); err != nil && err != http.ErrServerClosed {
+			logger.Error("metrics server failed", "err", err)
+		}
+	}()
+
+	go awaitShutdown(server, ctx, cfg.ShutdownTimeout, logger)        //nolint:gosec // drain deadline must outlive the cancelled signal ctx
+	go awaitShutdown(metricsServer, ctx, cfg.ShutdownTimeout, logger) //nolint:gosec // drain deadline must outlive the cancelled signal ctx
+	logger.Info("listening", "port", cfg.Port, "metrics_port", cfg.MetricsPort)
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		logger.Error("server failed", "err", err)
 		return err
@@ -76,9 +100,9 @@ func buildProviders(ctx context.Context, cfg infra.Config, logger *slog.Logger) 
 	return providers
 }
 
-func buildMux(cfg infra.Config, svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, version string, checkHealth func() bool) http.Handler {
+func buildMux(cfg infra.Config, svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, appMetrics api.HTTPMetrics, version string, checkHealth func() bool) http.Handler {
 	return api.NewMux(api.Deps{
-		Rounds: svc, Auth: authSvc, Providers: providers,
+		Rounds: svc, Auth: authSvc, Providers: providers, Metrics: appMetrics,
 		AuthCfg:    api.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env},
 		SessionTTL: cfg.SessionTTL, CheckHealth: checkHealth, WebDir: cfg.WebDir,
 		Limits: cfg.Limits, AuthProviders: cfg.AuthProviders(), Version: version,

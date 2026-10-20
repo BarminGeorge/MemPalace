@@ -3,6 +3,7 @@ package api
 import (
 	"log/slog"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -12,11 +13,17 @@ import (
 	"mempalace/internal/service"
 )
 
+type HTTPMetrics interface {
+	RequestStarted()
+	RequestFinished(method, route, status string, seconds float64)
+}
+
 type Deps struct {
 	Rounds    *service.Service
 	Auth      *service.AuthService
 	Providers *oauth.Providers
 	AuthCfg   AuthConfig
+	Metrics   HTTPMetrics
 
 	SessionTTL  time.Duration
 	CheckHealth func() bool
@@ -29,7 +36,7 @@ type Deps struct {
 
 func NewMux(d Deps) http.Handler {
 	engine := gin.New()
-	engine.Use(recoveryLogger(), requestLogger())
+	engine.Use(metricsMiddleware(d.Metrics), recoveryLogger(), requestLogger())
 	_ = engine.SetTrustedProxies([]string{
 		"127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
 	})
@@ -62,6 +69,25 @@ func controllerFor(c *gin.Context) string {
 		return "config.get"
 	default:
 		return "static"
+	}
+}
+
+func metricsMiddleware(m HTTPMetrics) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if m == nil {
+			c.Next()
+			return
+		}
+		start := time.Now()
+		m.RequestStarted()
+		defer func() {
+			route := c.FullPath()
+			if route == "" {
+				route = "static"
+			}
+			m.RequestFinished(c.Request.Method, route, strconv.Itoa(c.Writer.Status()), time.Since(start).Seconds())
+		}()
+		c.Next()
 	}
 }
 

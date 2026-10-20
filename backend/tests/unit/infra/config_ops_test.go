@@ -79,3 +79,17 @@ func TestOpsBadEnvFallsBack(t *testing.T) {
 		t.Errorf("bad janitor flag must fall back to enabled")
 	}
 }
+
+// Metrics use a dedicated listener and must not collide with the public port.
+func TestMetricsPortDefaultAndEnv(t *testing.T) {
+	isolate(t)
+	t.Setenv("METRICS_PORT", "")
+	if cfg := infra.Load(); cfg.MetricsPort != "9090" {
+		t.Errorf("default metrics port: want 9090 got %q", cfg.MetricsPort)
+	}
+
+	t.Setenv("METRICS_PORT", "9191")
+	if cfg := infra.Load(); cfg.MetricsPort != "9191" {
+		t.Errorf("env metrics port: want 9191 got %q", cfg.MetricsPort)
+	}
+}

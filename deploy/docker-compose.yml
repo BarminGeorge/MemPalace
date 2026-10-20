@@ -41,8 +41,10 @@ services:
     image: "mempalace:${VERSION:-dev}"
     expose:
       - "8080"
+      - "9090"
     environment:
       PORT: "8080"
+      METRICS_PORT: "9090"
       DATABASE_URL: "postgres://${POSTGRES_USER:-mempalace}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-mempalace}?sslmode=disable"
       ROUND_TTL: "1h"
       WEB_DIR: "web"

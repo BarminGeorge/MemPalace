@@ -1,4 +1,4 @@
-.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui
+.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down helm-repos
 
 build:
 	cd backend && go build ./...
@@ -26,9 +26,9 @@ up:
 down:
 	docker compose --env-file .env -f deploy/docker-compose.yml -f deploy/docker-compose.override.yml down
 
-all-up: k8s-start k8s-up logs-up k8s-tunnel
+all-up: k8s-start k8s-up logs-up metrics-up k8s-tunnel
 
-all-down: logs-down k8s-down k8s-stop
+all-down: logs-down metrics-down k8s-down k8s-stop
 
 
 
@@ -70,7 +70,11 @@ k8s-stop:
 VLS_VERSION ?= 0.13.10
 COLLECTOR_VERSION ?= 0.3.8
 
-logs-up:
+helm-repos:
+	helm repo add vm https://victoriametrics.github.io/helm-charts/ --force-update
+	helm repo update vm
+
+logs-up: helm-repos
 	kubectl apply -f deploy/k8s/logging/namespace.yaml
 	helm upgrade --install vls vm/victoria-logs-single --version $(VLS_VERSION) --namespace logging --wait -f deploy/k8s/logging/vls-values.yaml
 	helm upgrade --install collector vm/victoria-logs-collector --version $(COLLECTOR_VERSION) --namespace logging --wait -f deploy/k8s/logging/collector-values.yaml
@@ -83,3 +87,15 @@ logs-down:
 
 logs-ui:
 	kubectl -n logging port-forward svc/vls-victoria-logs-single-server 9428:9428
+
+MONITORING_NS ?= monitoring
+VM_RELEASE ?= vm
+VM_VERSION ?= 0.95.2
+
+metrics-up: helm-repos
+	helm upgrade --install $(VM_RELEASE) vm/victoria-metrics-k8s-stack --version $(VM_VERSION) --namespace $(MONITORING_NS) --create-namespace --wait --timeout 10m -f deploy/k8s/monitoring/vm-values.yaml
+	kubectl apply -n $(MONITORING_NS) -f deploy/k8s/monitoring/vmpodscrape.yaml
+
+metrics-down:
+	kubectl delete -n $(MONITORING_NS) -f deploy/k8s/monitoring/vmpodscrape.yaml --ignore-not-found
+	helm uninstall $(VM_RELEASE) --namespace $(MONITORING_NS) --ignore-not-found

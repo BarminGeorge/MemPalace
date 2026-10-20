@@ -1,0 +1,4 @@
+# VictoriaMetrics k8s stack for MemPalace.
+# Grafana is intentionally disabled: it is a separate seminar step.
+grafana:
+  enabled: false

@@ -48,6 +48,7 @@ from that: `gopls`/`golint`/`revive` may hint
 | `domain` | `backend/internal/domain/doc.go` |
 | `service` | `backend/internal/service/doc.go` |
 | `infra` | `backend/internal/infra/doc.go` |
+| `metrics` | `backend/internal/infra/metrics/doc.go` |
 | `postgres` | `backend/internal/infra/postgres/doc.go` |
 | `oauth` | `backend/internal/infra/oauth/doc.go` |
 

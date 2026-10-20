@@ -14,6 +14,7 @@ import (
 
 type Config struct {
 	Port          string
+	MetricsPort   string
 	DatabaseURL   string
 	RoundTTL      time.Duration
 	WebDir        string
@@ -44,6 +45,7 @@ type Config struct {
 
 type configFile struct {
 	Port             *string     `json:"port"`
+	MetricsPort      *string     `json:"metricsPort"`
 	DatabaseURL      *string     `json:"databaseUrl"`
 	RoundTTL         *string     `json:"roundTtl"`
 	WebDir           *string     `json:"webDir"`
@@ -81,6 +83,7 @@ func LoadWithWarnings() (Config, []string) {
 	var warnings []string
 	cfg := Config{
 		Port:            "8080",
+		MetricsPort:     "9090",
 		RoundTTL:        time.Hour,
 		WebDir:          "web",
 		MigrationsDir:   "migrations",
@@ -151,6 +154,9 @@ func (fc configFile) apply(cfg *Config) []string {
 	}
 	if fc.Port != nil {
 		cfg.Port = *fc.Port
+	}
+	if fc.MetricsPort != nil {
+		cfg.MetricsPort = *fc.MetricsPort
 	}
 	if fc.DatabaseURL != nil {
 		cfg.DatabaseURL = *fc.DatabaseURL
@@ -224,6 +230,7 @@ func parseDuration(raw string, fallback time.Duration, key string) (time.Duratio
 func applyEnv(cfg *Config) {
 	lim := &cfg.Limits
 	cfg.Port = env("PORT", cfg.Port)
+	cfg.MetricsPort = env("METRICS_PORT", cfg.MetricsPort)
 	if raw, ok := os.LookupEnv("DATABASE_URL"); ok {
 		cfg.DatabaseURL = strings.TrimSpace(raw)
 	}

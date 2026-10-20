@@ -33,10 +33,10 @@ RUN chmod 755 ./server \
  && chmod -R a=rX ./web ./migrations \
  && chmod 644 ./appsettings.json
 
-EXPOSE 8080
+EXPOSE 8080 9090
 
 # Defaults only — secrets arrive via env at run time.
-ENV PORT=8080 WEB_DIR=web
+ENV PORT=8080 METRICS_PORT=9090 WEB_DIR=web
 
 USER 10001
 

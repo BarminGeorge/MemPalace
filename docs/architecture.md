@@ -204,14 +204,17 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
   `MemoryStore` is a test-only adapter (`tests/`), the server fail-fasts
   without `DATABASE_URL`.
 - Tunables: length/memorize ranges, setup defaults, `NUMBERS_DOMAIN`,
-  `PALETTE`, `CARD_RANKS/SUITS`, plus ops (`PORT`, `DATABASE_URL`,
-  `ROUND_TTL`, `CLEANUP_INTERVAL`, `HTTP_READ/WRITE_TIMEOUT`, `WEB_DIR`,
-  `MIGRATIONS_DIR`).
+  `PALETTE`, `CARD_RANKS/SUITS`, plus ops (`PORT`, `METRICS_PORT`,
+  `DATABASE_URL`, `ROUND_TTL`, `CLEANUP_INTERVAL`, `HTTP_READ/WRITE_TIMEOUT`,
+  `WEB_DIR`, `MIGRATIONS_DIR`).
 - Rules live in `domain.Limits` (constructed in `infra.Load`, sanitized);
   `service` validates/generates against it, `GET /api/config` publishes the
   public subset, and the frontend builds sliders/inputs from it — backend
   validation and UI can never disagree.
 - `GET /healthz` checks DB ping.
+- Metrics: `client_golang` on a separate listener (`METRICS_PORT`, default
+  9090); PostgreSQL metrics come from a `postgres_exporter` sidecar. See
+  `docs/metrics.md`.
 - Logging: stdlib `log/slog`, one line per request (method, path, ms, status).
 - Tests live in `backend/tests/` (excluded from the Docker image): `unit`
   (`domain` table-tests, `service` with fake store) and `integration`
