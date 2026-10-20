@@ -3,7 +3,7 @@
 Source of truth is DDL: `backend/migrations/*.sql`. Migrations apply as a
 one-off admin process (`docker compose run --rm app migrate`); `server serve`
 never migrates. Repos live in `backend/internal/infra/postgres/`; the test-only
-`MemoryStore` (`backend/internal/infra/memory.go`) mirrors the same semantics.
+`MemoryStore` (`backend/internal/infra/memory/`) mirrors the same semantics.
 
 ## Overview
 
@@ -96,7 +96,7 @@ check stamps `checked_at`, and checked rows read as not-found. From
 |---|---|---|---|
 | `id` | UUID | PRIMARY KEY | Minted by `service.IDGen` at creation |
 | `user_id` | UUID | NULLABLE, REFERENCES `users(id)` | Owner; always set by the app (creation requires session), nullable in DDL because the column was added after the table existed |
-| `type` | TEXT | NOT NULL, `IN ('numbers','colors','cards')` | Mirrors `domain.Type` |
+| `type` | TEXT | NOT NULL, `IN ('numbers','colors','cards')` | Mirrors `domain/game.Type` |
 | `length` | INT | NOT NULL, `BETWEEN 3 AND 15` | Static DDL guard, see caveat below |
 | `memorize_sec` | INT | NOT NULL, `BETWEEN 3 AND 120` | Static DDL guard, see caveat below |
 | `expected` | JSONB | NOT NULL | Generated sequence (`display == expected` at creation) |
@@ -120,7 +120,7 @@ HTTP 404. The janitor deletes rows with `created_at < now() - ROUND_TTL`.
 
 - The `CHECK`s on `rounds.length` / `rounds.memorize_sec` are static
   (`3..15` / `3..120`), while the app validates against tunable runtime
-  `domain.Limits`. Widening the limits via env without a matching DDL change
+  `domain/game.Limits`. Widening the limits via env without a matching DDL change
   turns inserts into constraint violations (HTTP 500), so range changes need
   both sides.
 - Same for the `type` / `provider` `CHECK`s: adding an exercise type or

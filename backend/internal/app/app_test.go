@@ -3,14 +3,14 @@ package app
 import (
 	"testing"
 
-	"mempalace/internal/infra"
+	"mempalace/internal/infra/config"
 )
 
 // 12-factor F4/F6/F10: stateless process, state only in PG.
 // Empty DATABASE_URL fails fast with a clear error (memory store
 // is a test-only adapter in tests/, app never selects it).
 func TestValidateRuntimeRequiresDatabaseURL(t *testing.T) {
-	cfg := infra.Config{DatabaseURL: ""}
+	cfg := config.Config{DatabaseURL: ""}
 	if err := validateRuntime(cfg); err == nil {
 		t.Fatal("empty DATABASE_URL must not start the server")
 	}
@@ -23,7 +23,7 @@ func TestValidateRuntimeRequiresDatabaseURL(t *testing.T) {
 
 // Two listeners cannot share a port; fail with a config error, not EADDRINUSE.
 func TestValidateRuntimeRejectsMetricsPortCollision(t *testing.T) {
-	cfg := infra.Config{
+	cfg := config.Config{
 		DatabaseURL: "postgres://localhost/mempalace",
 		Port:        "8080",
 		MetricsPort: "8080",

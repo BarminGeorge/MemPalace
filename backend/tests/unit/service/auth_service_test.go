@@ -6,21 +6,22 @@ import (
 	"testing"
 	"time"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/identity"
 	"mempalace/internal/service"
+	authsvc "mempalace/internal/service/auth"
 )
 
 type fakeUsers struct {
 	mu    sync.Mutex
-	users map[string]domain.User
+	users map[string]identity.User
 	bySub map[string]string
 }
 
 func newFakeUsers() *fakeUsers {
-	return &fakeUsers{users: map[string]domain.User{}, bySub: map[string]string{}}
+	return &fakeUsers{users: map[string]identity.User{}, bySub: map[string]string{}}
 }
 
-func (f *fakeUsers) Upsert(user domain.User) (domain.User, error) {
+func (f *fakeUsers) Upsert(user identity.User) (identity.User, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	key := string(user.Provider) + "|" + user.ProviderSub
@@ -38,24 +39,24 @@ func (f *fakeUsers) Upsert(user domain.User) (domain.User, error) {
 	return user, nil
 }
 
-func (f *fakeUsers) GetByID(id string) (domain.User, error) {
+func (f *fakeUsers) GetByID(id string) (identity.User, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	user, ok := f.users[id]
 	if !ok {
-		return domain.User{}, service.ErrNotFound
+		return identity.User{}, service.ErrNotFound
 	}
 	return user, nil
 }
 
 type fakeSessions struct {
 	mu   sync.Mutex
-	vals map[string]domain.Session
+	vals map[string]identity.Session
 }
 
-func newFakeSessions() *fakeSessions { return &fakeSessions{vals: map[string]domain.Session{}} }
+func newFakeSessions() *fakeSessions { return &fakeSessions{vals: map[string]identity.Session{}} }
 
-func (f *fakeSessions) CreateSession(sess domain.Session) error {
+func (f *fakeSessions) CreateSession(sess identity.Session) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.vals[sess.TokenHash] = sess
@@ -74,12 +75,12 @@ func (f *fakeSessions) TouchSession(hash string, exp time.Time) error {
 	return nil
 }
 
-func (f *fakeSessions) GetSession(hash string) (domain.Session, error) {
+func (f *fakeSessions) GetSession(hash string) (identity.Session, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	sess, ok := f.vals[hash]
 	if !ok {
-		return domain.Session{}, service.ErrNotFound
+		return identity.Session{}, service.ErrNotFound
 	}
 	return sess, nil
 }
@@ -104,8 +105,8 @@ func (f *fakeSessions) DeleteExpiredSessions(now time.Time) error {
 
 func TestAuthLoginUpsertSameSub(t *testing.T) {
 	users, sess := newFakeUsers(), newFakeSessions()
-	auth := service.NewAuth(users, sess, &fakeIDs{ids: []string{"u1", "u2"}}, service.DefaultSessionTTL())
-	profile := service.OAuthProfile{Provider: domain.ProviderGoogle, ProviderSub: "sub-1", Email: "a@x.com", EmailVerify: true, Name: "A"}
+	auth := authsvc.New(users, sess, &fakeIDs{ids: []string{"u1", "u2"}}, authsvc.DefaultSessionTTL())
+	profile := authsvc.OAuthProfile{Provider: identity.ProviderGoogle, ProviderSub: "sub-1", Email: "a@x.com", EmailVerify: true, Name: "A"}
 	first, _, err := auth.Login(profile)
 	if err != nil {
 		t.Fatalf("login: %v", err)
@@ -124,8 +125,8 @@ func TestAuthLoginUpsertSameSub(t *testing.T) {
 }
 
 func TestAuthLoginUnverifiedGoogleFails(t *testing.T) {
-	auth := service.NewAuth(newFakeUsers(), newFakeSessions(), &fakeIDs{ids: []string{"u1"}}, service.DefaultSessionTTL())
-	_, _, err := auth.Login(service.OAuthProfile{Provider: domain.ProviderGoogle, ProviderSub: "s", Email: "a@x.com"})
+	auth := authsvc.New(newFakeUsers(), newFakeSessions(), &fakeIDs{ids: []string{"u1"}}, authsvc.DefaultSessionTTL())
+	_, _, err := auth.Login(authsvc.OAuthProfile{Provider: identity.ProviderGoogle, ProviderSub: "s", Email: "a@x.com"})
 	if !errors.Is(err, service.ErrAuthFailed) {
 		t.Errorf("want ErrAuthFailed, got %v", err)
 	}
@@ -133,8 +134,8 @@ func TestAuthLoginUnverifiedGoogleFails(t *testing.T) {
 
 func TestAuthMeLogout(t *testing.T) {
 	users, sess := newFakeUsers(), newFakeSessions()
-	auth := service.NewAuth(users, sess, &fakeIDs{ids: []string{"u1"}}, service.DefaultSessionTTL())
-	_, raw, _ := auth.Login(service.OAuthProfile{Provider: domain.ProviderGitHub, ProviderSub: "42", Email: "g@x.com", EmailVerify: true})
+	auth := authsvc.New(users, sess, &fakeIDs{ids: []string{"u1"}}, authsvc.DefaultSessionTTL())
+	_, raw, _ := auth.Login(authsvc.OAuthProfile{Provider: identity.ProviderGitHub, ProviderSub: "42", Email: "g@x.com", EmailVerify: true})
 	me, err := auth.Me(raw)
 	if err != nil || me.Email != "g@x.com" {
 		t.Fatalf("me: %v %+v", err, me)
@@ -147,9 +148,9 @@ func TestAuthMeLogout(t *testing.T) {
 
 func TestAuthMeExpired(t *testing.T) {
 	users, sess := newFakeUsers(), newFakeSessions()
-	ttl := service.SessionTTL{TTL: time.Millisecond, Sliding: 0, Absolute: time.Hour}
-	auth := service.NewAuth(users, sess, &fakeIDs{ids: []string{"u1"}}, ttl)
-	_, raw, _ := auth.Login(service.OAuthProfile{Provider: domain.ProviderGitHub, ProviderSub: "7", Email: "g@x.com", EmailVerify: true})
+	ttl := authsvc.SessionTTL{TTL: time.Millisecond, Sliding: 0, Absolute: time.Hour}
+	auth := authsvc.New(users, sess, &fakeIDs{ids: []string{"u1"}}, ttl)
+	_, raw, _ := auth.Login(authsvc.OAuthProfile{Provider: identity.ProviderGitHub, ProviderSub: "7", Email: "g@x.com", EmailVerify: true})
 	time.Sleep(5 * time.Millisecond)
 	if _, err := auth.Me(raw); !errors.Is(err, service.ErrUnauthorized) {
 		t.Errorf("expired: want ErrUnauthorized, got %v", err)
@@ -158,9 +159,9 @@ func TestAuthMeExpired(t *testing.T) {
 
 func TestAuthNoLinkByEmail(t *testing.T) {
 	users, sess := newFakeUsers(), newFakeSessions()
-	auth := service.NewAuth(users, sess, &fakeIDs{ids: []string{"u1", "u2"}}, service.DefaultSessionTTL())
-	first, _, _ := auth.Login(service.OAuthProfile{Provider: domain.ProviderGoogle, ProviderSub: "g-1", Email: "same@x.com", EmailVerify: true})
-	second, _, _ := auth.Login(service.OAuthProfile{Provider: domain.ProviderGitHub, ProviderSub: "h-1", Email: "same@x.com", EmailVerify: true})
+	auth := authsvc.New(users, sess, &fakeIDs{ids: []string{"u1", "u2"}}, authsvc.DefaultSessionTTL())
+	first, _, _ := auth.Login(authsvc.OAuthProfile{Provider: identity.ProviderGoogle, ProviderSub: "g-1", Email: "same@x.com", EmailVerify: true})
+	second, _, _ := auth.Login(authsvc.OAuthProfile{Provider: identity.ProviderGitHub, ProviderSub: "h-1", Email: "same@x.com", EmailVerify: true})
 	if first.ID == second.ID {
 		t.Error("same email across providers must not link")
 	}

@@ -4,19 +4,20 @@ import (
 	"errors"
 	"testing"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/game"
 	"mempalace/internal/service"
+	roundsvc "mempalace/internal/service/rounds"
 )
 
 type fakeStore struct {
-	rounds  map[string]domain.Round
+	rounds  map[string]game.Round
 	getErr  error
 	saveErr error
 }
 
-func newFakeStore() *fakeStore { return &fakeStore{rounds: map[string]domain.Round{}} }
+func newFakeStore() *fakeStore { return &fakeStore{rounds: map[string]game.Round{}} }
 
-func (f *fakeStore) Save(round domain.Round) error {
+func (f *fakeStore) Save(round game.Round) error {
 	if f.saveErr != nil {
 		return f.saveErr
 	}
@@ -24,13 +25,13 @@ func (f *fakeStore) Save(round domain.Round) error {
 	return nil
 }
 
-func (f *fakeStore) Get(id string) (domain.Round, error) {
+func (f *fakeStore) Get(id string) (game.Round, error) {
 	if f.getErr != nil {
-		return domain.Round{}, f.getErr
+		return game.Round{}, f.getErr
 	}
 	round, ok := f.rounds[id]
 	if !ok {
-		return domain.Round{}, service.ErrNotFound
+		return game.Round{}, service.ErrNotFound
 	}
 	return round, nil
 }
@@ -69,8 +70,8 @@ func (g *fakeIDs) NewID() string {
 }
 
 func TestCreateRound_OK(t *testing.T) {
-	svc := service.New(newFakeStore(), &fakeRand{vals: []int{7, 42, 3, 18, 0}}, &fakeIDs{ids: []string{"id-1"}}, domain.DefaultLimits())
-	r, err := svc.CreateRound("user-1", domain.TypeNumbers, 5, 10)
+	svc := roundsvc.New(newFakeStore(), &fakeRand{vals: []int{7, 42, 3, 18, 0}}, &fakeIDs{ids: []string{"id-1"}}, game.DefaultLimits())
+	r, err := svc.CreateRound("user-1", game.TypeNumbers, 5, 10)
 	if err != nil {
 		t.Fatalf("CreateRound: %v", err)
 	}
@@ -80,16 +81,16 @@ func TestCreateRound_OK(t *testing.T) {
 }
 
 func TestCreateRound_Validation(t *testing.T) {
-	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, domain.DefaultLimits())
-	if _, err := svc.CreateRound("user-1", domain.TypeNumbers, 2, 200); !errors.Is(err, service.ErrValidation) {
+	svc := roundsvc.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, game.DefaultLimits())
+	if _, err := svc.CreateRound("user-1", game.TypeNumbers, 2, 200); !errors.Is(err, service.ErrValidation) {
 		t.Errorf("want ErrValidation, got %v", err)
 	}
 }
 
 func TestCheckRound_SuccessAndDiff(t *testing.T) {
 	store := newFakeStore()
-	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r1"}}, domain.DefaultLimits())
-	r, _ := svc.CreateRound("user-1", domain.TypeColors, 3, 10)
+	svc := roundsvc.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r1"}}, game.DefaultLimits())
+	r, _ := svc.CreateRound("user-1", game.TypeColors, 3, 10)
 	stored, _ := store.Get(r.ID)
 	stored.Expected = []string{"red", "blue", "green"}
 	stored.Length = 3
@@ -112,7 +113,7 @@ func TestCheckRound_SuccessAndDiff(t *testing.T) {
 }
 
 func TestCheckRound_NotFound(t *testing.T) {
-	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, domain.DefaultLimits())
+	svc := roundsvc.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, game.DefaultLimits())
 	if _, err := svc.CheckRound("user-1", "missing", []string{"1", "2", "3"}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("want ErrNotFound, got %v", err)
 	}
@@ -120,8 +121,8 @@ func TestCheckRound_NotFound(t *testing.T) {
 
 func TestCheckRound_LengthMismatch(t *testing.T) {
 	store := newFakeStore()
-	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r2"}}, domain.DefaultLimits())
-	r, _ := svc.CreateRound("user-1", domain.TypeNumbers, 3, 10)
+	svc := roundsvc.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r2"}}, game.DefaultLimits())
+	r, _ := svc.CreateRound("user-1", game.TypeNumbers, 3, 10)
 	if _, err := svc.CheckRound("user-1", r.ID, []string{"1", "2"}); !errors.Is(err, service.ErrValidation) {
 		t.Errorf("want ErrValidation, got %v", err)
 	}
@@ -129,16 +130,16 @@ func TestCheckRound_LengthMismatch(t *testing.T) {
 
 func TestCheckRound_ForeignOwner404(t *testing.T) {
 	store := newFakeStore()
-	svc := service.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r3"}}, domain.DefaultLimits())
-	r, _ := svc.CreateRound("user-1", domain.TypeNumbers, 3, 10)
+	svc := roundsvc.New(store, &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"r3"}}, game.DefaultLimits())
+	r, _ := svc.CreateRound("user-1", game.TypeNumbers, 3, 10)
 	if _, err := svc.CheckRound("user-2", r.ID, r.Expected); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("foreign owner: want ErrNotFound, got %v", err)
 	}
 }
 
 func TestCreateRound_NoUser404(t *testing.T) {
-	svc := service.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, domain.DefaultLimits())
-	if _, err := svc.CreateRound("", domain.TypeNumbers, 5, 10); !errors.Is(err, service.ErrNotFound) {
+	svc := roundsvc.New(newFakeStore(), &fakeRand{vals: []int{1}}, &fakeIDs{ids: []string{"x"}}, game.DefaultLimits())
+	if _, err := svc.CreateRound("", game.TypeNumbers, 5, 10); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("empty user: want ErrNotFound, got %v", err)
 	}
 }

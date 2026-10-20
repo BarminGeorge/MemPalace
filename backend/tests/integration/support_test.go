@@ -9,10 +9,13 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"mempalace/internal/api"
-	"mempalace/internal/domain"
-	"mempalace/internal/infra"
+	"mempalace/internal/api/session"
+	"mempalace/internal/domain/game"
+	"mempalace/internal/domain/identity"
+	"mempalace/internal/infra/memory"
 	"mempalace/internal/infra/oauth"
-	"mempalace/internal/service"
+	authsvc "mempalace/internal/service/auth"
+	roundsvc "mempalace/internal/service/rounds"
 )
 
 type fakeRand struct {
@@ -45,25 +48,25 @@ func init() {
 // fixed test user, returning the mux plus a session cookie for authed calls.
 type testSetup struct {
 	mux     http.Handler
-	authSvc *service.AuthService
+	authSvc *authsvc.AuthService
 	cookie  *http.Cookie
 	userID  string
 }
 
 func newAuthedSetup(rand *fakeRand, ids *fakeIDs) *testSetup {
-	return newAuthedSetupLimits(rand, ids, domain.DefaultLimits())
+	return newAuthedSetupLimits(rand, ids, game.DefaultLimits())
 }
 
-func newAuthedSetupLimits(rand *fakeRand, ids *fakeIDs, limits domain.Limits) *testSetup {
+func newAuthedSetupLimits(rand *fakeRand, ids *fakeIDs, limits game.Limits) *testSetup {
 	return newAuthedSetupVersionLimits(rand, ids, limits, "dev")
 }
 
-func newAuthedSetupVersionLimits(rand *fakeRand, ids *fakeIDs, limits domain.Limits, version string) *testSetup {
-	store := infra.NewMemoryStore(time.Hour)
-	svc := service.New(store, rand, ids, limits)
-	authSvc := service.NewAuth(store, store, ids, service.DefaultSessionTTL())
-	user, raw, err := authSvc.Login(service.OAuthProfile{
-		Provider:    domain.ProviderGoogle,
+func newAuthedSetupVersionLimits(rand *fakeRand, ids *fakeIDs, limits game.Limits, version string) *testSetup {
+	store := memory.NewMemoryStore(time.Hour)
+	svc := roundsvc.New(store, rand, ids, limits)
+	authSvc := authsvc.New(store, store, ids, authsvc.DefaultSessionTTL())
+	user, raw, err := authSvc.Login(authsvc.OAuthProfile{
+		Provider:    identity.ProviderGoogle,
 		ProviderSub: "test-sub",
 		Email:       "test@example.com",
 		EmailVerify: true,
@@ -75,7 +78,7 @@ func newAuthedSetupVersionLimits(rand *fakeRand, ids *fakeIDs, limits domain.Lim
 	providers := &oauth.Providers{Pending: oauth.NewPending()}
 	mux := api.NewMux(api.Deps{
 		Rounds: svc, Auth: authSvc, Providers: providers,
-		AuthCfg:    api.AuthConfig{Env: "dev"},
+		AuthCfg:    session.AuthConfig{Env: "dev"},
 		SessionTTL: 7 * 24 * time.Hour, CheckHealth: func() bool { return true },
 		WebDir: "../../../frontend/web", Limits: limits,
 		AuthProviders: []string{"google", "github"}, Version: version,
@@ -94,5 +97,5 @@ func newMuxWith(rand *fakeRand, ids *fakeIDs) http.Handler {
 }
 
 func newMuxWithVersion(rand *fakeRand, ids *fakeIDs, version string) http.Handler {
-	return newAuthedSetupVersionLimits(rand, ids, domain.DefaultLimits(), version).mux
+	return newAuthedSetupVersionLimits(rand, ids, game.DefaultLimits(), version).mux
 }

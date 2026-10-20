@@ -37,7 +37,7 @@ flowchart LR
 экспортер не подходит: он не видит события внутри приложения.
 
 Код: `backend/internal/infra/metrics` (registry + handler),
-`backend/internal/api/router.go` (middleware),
+`backend/internal/api/middleware/middleware.go`,
 `backend/internal/app/serve.go` (второй listener).
 
 ```mermaid

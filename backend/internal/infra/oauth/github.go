@@ -10,8 +10,9 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/github"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/identity"
 	"mempalace/internal/service"
+	authsvc "mempalace/internal/service/auth"
 )
 
 type GitHub struct {
@@ -38,27 +39,27 @@ func (g *GitHub) AuthURL(state, verifier string) string {
 		oauth2.SetAuthURLParam("code_challenge_method", "S256"))
 }
 
-func (g *GitHub) Exchange(ctx context.Context, code, verifier string) (service.OAuthProfile, error) {
+func (g *GitHub) Exchange(ctx context.Context, code, verifier string) (authsvc.OAuthProfile, error) {
 	token, err := g.cfg.Exchange(ctx, code, oauth2.SetAuthURLParam("code_verifier", verifier))
 	if err != nil {
-		return service.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, service.ErrAuthFailed
 	}
 	user, err := g.fetchUser(ctx, token.AccessToken)
 	if err != nil {
-		return service.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, service.ErrAuthFailed
 	}
 	if user.Email == "" {
 		email, err := g.fetchPrimaryEmail(ctx, token.AccessToken)
 		if err != nil || email == "" {
-			return service.OAuthProfile{}, service.ErrAuthFailed
+			return authsvc.OAuthProfile{}, service.ErrAuthFailed
 		}
 		user.Email = email
 	}
 	if user.ID == 0 || user.Email == "" {
-		return service.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, service.ErrAuthFailed
 	}
-	return service.OAuthProfile{
-		Provider:    domain.ProviderGitHub,
+	return authsvc.OAuthProfile{
+		Provider:    identity.ProviderGitHub,
 		ProviderSub: fmt.Sprintf("%d", user.ID),
 		Email:       user.Email,
 		EmailVerify: true,

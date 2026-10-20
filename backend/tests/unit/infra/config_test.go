@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"mempalace/internal/infra"
+	"mempalace/internal/infra/config"
 )
 
 // isolate detaches the test from any real appsettings.json on disk.
@@ -17,7 +17,7 @@ func isolate(t *testing.T) {
 
 func TestLoadDefaults(t *testing.T) {
 	isolate(t)
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.Port != "8080" {
 		t.Errorf("default port: want 8080 got %q", cfg.Port)
 	}
@@ -69,7 +69,7 @@ func TestLoadFromFile(t *testing.T) {
 	}`)
 	t.Setenv("APPSETTINGS", path)
 
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.Source != path {
 		t.Errorf("source: want %q got %q", path, cfg.Source)
 	}
@@ -99,7 +99,7 @@ func TestEnvOverridesFile(t *testing.T) {
 	t.Setenv("MAX_LENGTH", "9")
 	t.Setenv("DATABASE_URL", "postgres://x")
 
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.Port != "7070" {
 		t.Errorf("env must beat file for port, got %q", cfg.Port)
 	}
@@ -119,7 +119,7 @@ func TestExplicitEmptyDatabaseURLClearsFile(t *testing.T) {
 	t.Setenv("APPSETTINGS", path)
 	t.Setenv("DATABASE_URL", "")
 
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.DatabaseURL != "" {
 		t.Errorf("explicit empty DATABASE_URL must clear file value, got %q", cfg.DatabaseURL)
 	}
@@ -127,7 +127,7 @@ func TestExplicitEmptyDatabaseURLClearsFile(t *testing.T) {
 
 func TestBadFileFallsBack(t *testing.T) {
 	t.Setenv("APPSETTINGS", writeFile(t, `{"port": `))
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.Port != "8080" || cfg.Limits.MaxLength != 15 {
 		t.Errorf("malformed file must fall back to defaults: %+v", cfg)
 	}
@@ -150,7 +150,7 @@ func TestLoadFromEnv(t *testing.T) {
 	t.Setenv("HTTP_READ_TIMEOUT", "5s")
 	t.Setenv("MIGRATIONS_DIR", "db/migrations")
 
-	cfg := infra.Load()
+	cfg := config.Load()
 	lim := cfg.Limits
 	if lim.MinLength != 2 || lim.MaxLength != 6 {
 		t.Errorf("length range: got %d..%d", lim.MinLength, lim.MaxLength)
@@ -186,7 +186,7 @@ func TestLoadBadEnvFallsBack(t *testing.T) {
 	t.Setenv("ROUND_TTL", "bogus")
 	t.Setenv("DEFAULT_TYPE", "pairs")
 
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.Limits.MinLength != 3 || cfg.Limits.MaxLength != 15 {
 		t.Errorf("bad ranges must fall back to 3..15, got %d..%d",
 			cfg.Limits.MinLength, cfg.Limits.MaxLength)

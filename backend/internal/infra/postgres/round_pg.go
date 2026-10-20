@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/game"
 	"mempalace/internal/service"
 )
 
@@ -20,7 +20,7 @@ func New(pool *pgxpool.Pool, ttl time.Duration) *RoundRepo {
 	return &RoundRepo{pool: pool, ttl: ttl}
 }
 
-func (repo *RoundRepo) Save(round domain.Round) error {
+func (repo *RoundRepo) Save(round game.Round) error {
 	expected, err := json.Marshal(round.Expected)
 	if err != nil {
 		return err
@@ -32,8 +32,8 @@ func (repo *RoundRepo) Save(round domain.Round) error {
 	return err
 }
 
-func (repo *RoundRepo) Get(id string) (domain.Round, error) {
-	var round domain.Round
+func (repo *RoundRepo) Get(id string) (game.Round, error) {
+	var round game.Round
 	var typeName string
 	var expectedRaw []byte
 	var createdAt time.Time
@@ -43,16 +43,16 @@ func (repo *RoundRepo) Get(id string) (domain.Round, error) {
 		 FROM rounds WHERE id = $1`, id).Scan(
 		&round.ID, &round.UserID, &typeName, &round.Length, &round.MemorizeSec, &expectedRaw, &createdAt, &checkedAt)
 	if err != nil {
-		return domain.Round{}, service.ErrNotFound
+		return game.Round{}, service.ErrNotFound
 	}
-	round.Type = domain.Type(typeName)
+	round.Type = game.Type(typeName)
 	round.CreatedAt = createdAt
 	round.CheckedAt = checkedAt
 	if err := json.Unmarshal(expectedRaw, &round.Expected); err != nil {
-		return domain.Round{}, err
+		return game.Round{}, err
 	}
 	if time.Since(createdAt) > repo.ttl || checkedAt != nil {
-		return domain.Round{}, service.ErrNotFound
+		return game.Round{}, service.ErrNotFound
 	}
 	return round, nil
 }

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"mempalace/internal/infra"
+	"mempalace/internal/infra/logging"
 )
 
 // captureLogs swaps the default logger for a JSON buffer with the prod
@@ -17,7 +17,7 @@ import (
 func captureLogs() (*bytes.Buffer, func()) {
 	var buf bytes.Buffer
 	prev := slog.Default()
-	slog.SetDefault(slog.New(infra.JSONHandler(&buf)).With("service.name", infra.ServiceName))
+	slog.SetDefault(slog.New(logging.JSONHandler(&buf)).With("service.name", logging.ServiceName))
 	return &buf, func() { slog.SetDefault(prev) }
 }
 

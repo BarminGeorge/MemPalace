@@ -9,12 +9,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"mempalace/internal/infra"
+	"mempalace/internal/infra/config"
 )
 
 var migrationFiles = []string{"0001_rounds.sql", "0002_users.sql", "0003_sessions_rounds_owner.sql"}
 
-func runMigrate(ctx context.Context, cfg infra.Config, logger *slog.Logger) error {
+func runMigrate(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	pool, err := openPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		logger.Error("db connect failed", "err", err)

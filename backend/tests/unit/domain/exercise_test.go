@@ -4,17 +4,17 @@ import (
 	"reflect"
 	"testing"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/game"
 )
 
 func TestValidateType(t *testing.T) {
 	for _, tc := range []struct {
-		typ     domain.Type
+		typ     game.Type
 		wantErr bool
 	}{
-		{domain.TypeNumbers, false},
-		{domain.TypeColors, false},
-		{domain.TypeCards, false},
+		{game.TypeNumbers, false},
+		{game.TypeColors, false},
+		{game.TypeCards, false},
 		{"pairs", true},
 		{"", true},
 		{"NUMBERS", true},
@@ -30,7 +30,7 @@ func TestValidateType(t *testing.T) {
 }
 
 func TestValidateLength(t *testing.T) {
-	lim := domain.DefaultLimits()
+	lim := game.DefaultLimits()
 	for _, tc := range []struct {
 		length  int
 		wantErr bool
@@ -45,7 +45,7 @@ func TestValidateLength(t *testing.T) {
 }
 
 func TestValidateMemorizeSec(t *testing.T) {
-	lim := domain.DefaultLimits()
+	lim := game.DefaultLimits()
 	for _, tc := range []struct {
 		sec     int
 		wantErr bool
@@ -60,22 +60,22 @@ func TestValidateMemorizeSec(t *testing.T) {
 }
 
 func TestValidateRoundParams(t *testing.T) {
-	lim := domain.DefaultLimits()
-	if err := lim.ValidateRoundParams(domain.TypeNumbers, 2, 200); err == nil {
+	lim := game.DefaultLimits()
+	if err := lim.ValidateRoundParams(game.TypeNumbers, 2, 200); err == nil {
 		t.Error("length 2 + memSec 200: want error, got nil (spec: 400 with ranges)")
 	}
-	if err := lim.ValidateRoundParams(domain.TypeNumbers, 5, 10); err != nil {
+	if err := lim.ValidateRoundParams(game.TypeNumbers, 5, 10); err != nil {
 		t.Errorf("valid params: want nil, got %v", err)
 	}
 }
 
 func TestLimitsSanitized(t *testing.T) {
-	lim := domain.Limits{MinLength: 10, MaxLength: 5}.Sanitized()
+	lim := game.Limits{MinLength: 10, MaxLength: 5}.Sanitized()
 	if lim.MaxLength < lim.MinLength {
 		t.Errorf("sanitized max must be >= min, got %+v", lim)
 	}
-	lim = domain.Limits{}.Sanitized()
-	def := domain.DefaultLimits()
+	lim = game.Limits{}.Sanitized()
+	def := game.DefaultLimits()
 	if !reflect.DeepEqual(lim, def) {
 		t.Errorf("zero limits must sanitize to defaults, got %+v", lim)
 	}

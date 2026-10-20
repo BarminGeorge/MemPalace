@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"mempalace/internal/infra"
+	"mempalace/internal/infra/config"
 )
 
 // Run loads config and dispatches the subcommand. Errors are already logged
@@ -14,7 +14,7 @@ import (
 func Run(ctx context.Context, args []string, version string) error {
 	logger := newLogger()
 
-	cfg, warnings := infra.LoadWithWarnings()
+	cfg, warnings := config.LoadWithWarnings()
 	logger.Info("config loaded", "source", cfg.Source)
 	for _, warning := range warnings {
 		logger.Warn("config warning", "detail", warning)

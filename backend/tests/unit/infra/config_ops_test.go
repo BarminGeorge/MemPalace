@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"mempalace/internal/infra"
+	"mempalace/internal/infra/config"
 )
 
 // Session lifetimes and env name live in the file like other non-secrets;
@@ -18,7 +18,7 @@ func TestSessionFileConfig(t *testing.T) {
 	}`)
 	t.Setenv("APPSETTINGS", path)
 
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.Env != "dev" {
 		t.Errorf("file env: want dev got %q", cfg.Env)
 	}
@@ -34,7 +34,7 @@ func TestSessionEnvBeatsFile(t *testing.T) {
 	t.Setenv("APPSETTINGS", path)
 	t.Setenv("SESSION_TTL", "24h")
 
-	if cfg := infra.Load(); cfg.SessionTTL != 24*time.Hour {
+	if cfg := config.Load(); cfg.SessionTTL != 24*time.Hour {
 		t.Errorf("env must beat file for sessionTtl, got %v", cfg.SessionTTL)
 	}
 }
@@ -43,7 +43,7 @@ func TestSessionEnvBeatsFile(t *testing.T) {
 // defaults: 10s drain, janitor enabled (leader-only via false on replicas).
 func TestOpsDefaults(t *testing.T) {
 	isolate(t)
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.ShutdownTimeout != 10*time.Second {
 		t.Errorf("default shutdown timeout: want 10s got %v", cfg.ShutdownTimeout)
 	}
@@ -57,7 +57,7 @@ func TestOpsEnv(t *testing.T) {
 	t.Setenv("SHUTDOWN_TIMEOUT", "25s")
 	t.Setenv("JANITOR_ENABLED", "false")
 
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.ShutdownTimeout != 25*time.Second {
 		t.Errorf("env shutdown timeout: want 25s got %v", cfg.ShutdownTimeout)
 	}
@@ -71,7 +71,7 @@ func TestOpsBadEnvFallsBack(t *testing.T) {
 	t.Setenv("SHUTDOWN_TIMEOUT", "bogus")
 	t.Setenv("JANITOR_ENABLED", "maybe")
 
-	cfg := infra.Load()
+	cfg := config.Load()
 	if cfg.ShutdownTimeout != 10*time.Second {
 		t.Errorf("bad shutdown timeout must fall back to 10s, got %v", cfg.ShutdownTimeout)
 	}
@@ -84,12 +84,12 @@ func TestOpsBadEnvFallsBack(t *testing.T) {
 func TestMetricsPortDefaultAndEnv(t *testing.T) {
 	isolate(t)
 	t.Setenv("METRICS_PORT", "")
-	if cfg := infra.Load(); cfg.MetricsPort != "9090" {
+	if cfg := config.Load(); cfg.MetricsPort != "9090" {
 		t.Errorf("default metrics port: want 9090 got %q", cfg.MetricsPort)
 	}
 
 	t.Setenv("METRICS_PORT", "9191")
-	if cfg := infra.Load(); cfg.MetricsPort != "9191" {
+	if cfg := config.Load(); cfg.MetricsPort != "9191" {
 		t.Errorf("env metrics port: want 9191 got %q", cfg.MetricsPort)
 	}
 }

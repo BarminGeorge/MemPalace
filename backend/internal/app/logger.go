@@ -7,7 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"mempalace/internal/infra"
+	"mempalace/internal/infra/config"
+	"mempalace/internal/infra/logging"
 )
 
 func newLogger() *slog.Logger {
@@ -15,12 +16,12 @@ func newLogger() *slog.Logger {
 }
 
 func newLoggerTo(w io.Writer) *slog.Logger {
-	logger := slog.New(infra.JSONHandler(w)).With("service.name", infra.ServiceName)
+	logger := slog.New(logging.JSONHandler(w)).With("service.name", logging.ServiceName)
 	slog.SetDefault(logger)
 	return logger
 }
 
-func validateRuntime(cfg infra.Config) error {
+func validateRuntime(cfg config.Config) error {
 	if strings.TrimSpace(cfg.DatabaseURL) == "" {
 		return errors.New("DATABASE_URL is required (local PG: docker compose -f deploy/docker-compose.yml up --build)")
 	}

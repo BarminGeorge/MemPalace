@@ -11,14 +11,18 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"mempalace/internal/api"
-	"mempalace/internal/infra"
+	"mempalace/internal/api/session"
+	"mempalace/internal/infra/config"
+	"mempalace/internal/infra/janitor"
 	"mempalace/internal/infra/metrics"
 	"mempalace/internal/infra/oauth"
 	"mempalace/internal/infra/postgres"
-	"mempalace/internal/service"
+	"mempalace/internal/infra/random"
+	authsvc "mempalace/internal/service/auth"
+	roundsvc "mempalace/internal/service/rounds"
 )
 
-func runServe(ctx context.Context, cfg infra.Config, version string, logger *slog.Logger) error {
+func runServe(ctx context.Context, cfg config.Config, version string, logger *slog.Logger) error {
 	if len(cfg.SessionSecret) < 32 {
 		err := errors.New("SESSION_SECRET must be at least 32 bytes")
 		logger.Error(err.Error())
@@ -34,12 +38,12 @@ func runServe(ctx context.Context, cfg infra.Config, version string, logger *slo
 	defer pool.Close()
 
 	roundRepo := postgres.New(pool, cfg.RoundTTL)
-	infra.StartJanitor(ctx, pool, cfg.RoundTTL, cfg.CleanupInterval, logger, cfg.JanitorEnabled)
+	janitor.StartJanitor(ctx, pool, cfg.RoundTTL, cfg.CleanupInterval, logger, cfg.JanitorEnabled)
 	logger.Info("using postgres store")
 
 	providers := buildProviders(ctx, cfg, logger)
-	svc := service.New(roundRepo, infra.CryptoRand{}, infra.UUIDv7Gen{}, cfg.Limits)
-	authSvc := service.NewAuth(postgres.NewUser(pool), postgres.NewSession(pool), infra.UUIDv7Gen{}, sessionTTL(cfg))
+	svc := roundsvc.New(roundRepo, random.CryptoRand{}, random.UUIDv7Gen{}, cfg.Limits)
+	authSvc := authsvc.New(postgres.NewUser(pool), postgres.NewSession(pool), random.UUIDv7Gen{}, sessionTTL(cfg))
 
 	appMetrics := metrics.New()
 	server := &http.Server{
@@ -78,11 +82,11 @@ func runServe(ctx context.Context, cfg infra.Config, version string, logger *slo
 	return nil
 }
 
-func sessionTTL(cfg infra.Config) service.SessionTTL {
-	return service.SessionTTL{TTL: cfg.SessionTTL, Sliding: cfg.SessionSliding, Absolute: cfg.SessionAbsolute}
+func sessionTTL(cfg config.Config) authsvc.SessionTTL {
+	return authsvc.SessionTTL{TTL: cfg.SessionTTL, Sliding: cfg.SessionSliding, Absolute: cfg.SessionAbsolute}
 }
 
-func buildProviders(ctx context.Context, cfg infra.Config, logger *slog.Logger) *oauth.Providers {
+func buildProviders(ctx context.Context, cfg config.Config, logger *slog.Logger) *oauth.Providers {
 	providers := &oauth.Providers{Pending: oauth.NewPending()}
 	if cfg.GoogleClientID != "" && cfg.GoogleClientSecret != "" {
 		redirect := cfg.OAuthBaseURL + "/api/auth/callback/google"
@@ -100,10 +104,10 @@ func buildProviders(ctx context.Context, cfg infra.Config, logger *slog.Logger) 
 	return providers
 }
 
-func buildMux(cfg infra.Config, svc *service.Service, authSvc *service.AuthService, providers *oauth.Providers, appMetrics api.HTTPMetrics, version string, checkHealth func() bool) http.Handler {
+func buildMux(cfg config.Config, svc *roundsvc.Service, authSvc *authsvc.AuthService, providers *oauth.Providers, appMetrics api.HTTPMetrics, version string, checkHealth func() bool) http.Handler {
 	return api.NewMux(api.Deps{
 		Rounds: svc, Auth: authSvc, Providers: providers, Metrics: appMetrics,
-		AuthCfg:    api.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env},
+		AuthCfg:    session.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env},
 		SessionTTL: cfg.SessionTTL, CheckHealth: checkHealth, WebDir: cfg.WebDir,
 		Limits: cfg.Limits, AuthProviders: cfg.AuthProviders(), Version: version,
 	})

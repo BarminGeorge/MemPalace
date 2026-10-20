@@ -7,14 +7,14 @@ import (
 	"testing"
 	"time"
 
-	"mempalace/internal/infra"
+	"mempalace/internal/infra/logging"
 )
 
 // Every stdout line must carry timestamp, lowercase level, message and
 // the flat service.name key; default slog keys time/msg must be gone.
 func TestJSONHandlerEmitsRequiredFields(t *testing.T) {
 	var buf bytes.Buffer
-	logger := slog.New(infra.JSONHandler(&buf)).With("service.name", infra.ServiceName)
+	logger := slog.New(logging.JSONHandler(&buf)).With("service.name", logging.ServiceName)
 	logger.Info("hello", "method", "GET")
 
 	var line map[string]any
@@ -48,7 +48,7 @@ func TestJSONHandlerEmitsRequiredFields(t *testing.T) {
 
 func TestJSONHandlerLowercasesWarn(t *testing.T) {
 	var buf bytes.Buffer
-	logger := slog.New(infra.JSONHandler(&buf))
+	logger := slog.New(logging.JSONHandler(&buf))
 	logger.Warn("slow")
 
 	var line map[string]any

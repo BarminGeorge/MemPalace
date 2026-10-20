@@ -1,7 +1,9 @@
 # MemPalace — Architecture (MVP)
 
 Style: **layered monolith** (single Go binary + PostgreSQL + static SPA).
-Explicitly NOT modular monolith: no per-type modules, no internal boundaries between numbers/colors/cards.
+Each layer is split into focused packages (`game`, `identity`, `auth`,
+`rounds`, `middleware`, ...), but this is still NOT a modular monolith: there
+are no per-type modules and no vertical slice that owns its own layer stack.
 
 ## 0. Auth (mempalace-auth delta)
 
@@ -13,10 +15,11 @@ Explicitly NOT modular monolith: no per-type modules, no internal boundaries bet
   user_id, expires_at, absolute_expires_at)`; `rounds.user_id NOT NULL`.
 - Opaque sessions in PG (cookie `mp_session`, `HttpOnly; SameSite=Lax`,
   `Secure` in prod), TTL 7d / sliding 1d / absolute 30d; janitor also
-  sweeps expired sessions. New layers: `domain/user.go`,
-  `service/auth_service.go` (+ `UserStore`/`SessionStore` ports),
+  sweeps expired sessions. New layers: `domain/identity/user.go`,
+  `service/auth/` (+ `UserStore`/`SessionStore` ports),
   `infra/postgres/{user_pg,session_pg}.go`, `infra/oauth/{google,github}.go`,
-  `api/auth.go` (`RequireSession`, login/callback/me/logout, per-IP limit).
+  `api/auth/` and `api/session/` (`RequireSession`, login/callback/me/logout,
+  per-IP limit).
 - `POST /api/rounds*` require session (401); foreign/checked/expired id → 404.
 
 ## 1. Goals / constraints
@@ -50,27 +53,45 @@ backend/                         # Go module (module mempalace)
 │   ├── app/                     # composition root: config, pool, repos, services, router
 │   │   ├── app.go               # Run(ctx, args, version): load config + dispatch serve|migrate
 │   │   ├── serve.go             # http.Server lifecycle, OAuth providers, graceful shutdown
+│   │   ├── logger.go            # slog wiring + runtime config validation
 │   │   └── migrate.go           # one-off DDL apply
 │   ├── domain/                  # pure Go, no imports from service/infra/api
-│   │   ├── round.go             # Round{ID, Type, Length, MemorizeSec, Expected, CreatedAt, CheckedAt}
-│   │   ├── exercise.go          # Type enum + Length(3..15) + MemorizeSec(3..120) validation
-│   │   └── generator.go         # pure rules: numbers 0..99 repeats ok,
-│   │                             #          colors palette[6] repeats ok,
-│   │                             #          cards 52 unique; Diff(expected, actual) []bool
+│   │   ├── game/                # exercise rules
+│   │   │   ├── round.go         # Round{ID, UserID, Type, Length, MemorizeSec, Expected, CreatedAt, CheckedAt}
+│   │   │   ├── exercise.go      # Type enum + supported-type validation
+│   │   │   ├── limits.go        # tunable limits, defaults, sanitizing, parameter validation
+│   │   │   ├── generator.go     # pure sequence generation per type (numbers/colors/cards)
+│   │   │   └── answer.go        # Diff(expected, actual) + per-type answer validation
+│   │   └── identity/            # login identity
+│   │       └── user.go          # Provider, User, Session entities
 │   ├── service/                 # application logic, defines ports
-│   │   ├── round_service.go     # CreateRound(type,length,memSec) / CheckRound(id, answer)
-│   │   └── ports.go             # RoundStore{Save, Get, MarkChecked}, IDGen, Rand interfaces
+│   │   ├── ports.go             # shared IDGen interface
+│   │   ├── errors.go            # shared ErrNotFound/ErrValidation/ErrUnauthorized/ErrAuthFailed
+│   │   ├── rounds/
+│   │   │   └── round_service.go # RoundStore port, CreateRound / CheckRound
+│   │   └── auth/
+│   │       ├── auth_service.go  # UserStore/SessionStore ports, OAuth login, lookup, logout
+│   │       └── session.go       # session TTL policy + token hashing
 │   ├── infra/                   # adapters
-│   │   ├── postgres/round_pg.go # implements RoundStore (pgx/stdlib)
-│   │   ├── rand_crypto.go       # implements Rand via crypto/rand
-│   │   ├── config.go            # env: PORT, DATABASE_URL, TTL, timeouts, game rules
-│   │   └── janitor.go           # TTL cleanup loop
+│   │   ├── config/              # config.go, config_file.go, config_env.go
+│   │   ├── postgres/            # round_pg.go, user_pg.go, session_pg.go store adapters
+│   │   ├── oauth/               # provider.go (registry), pending.go (PKCE state),
+│   │   │                        # pkce.go (verifier/challenge), google.go, github.go
+│   │   ├── memory/              # test-only MemoryStore split by port (rounds/users/sessions)
+│   │   ├── janitor/             # TTL cleanup loop
+│   │   ├── logging/             # JSON slog handler
+│   │   ├── random/              # Rand via crypto/rand + UUIDv7 IDGen
+│   │   └── metrics/             # Prometheus HTTP metrics
 │   └── api/                     # HTTP edge, no business logic (gin)
-│       ├── router.go            # gin engine, routes, static mount
-│       ├── handlers.go          # thin handlers: DTO → service → JSON
-│       ├── dto.go               # request structs + binding validation
-│       ├── response.go          # JSON/error mapping (400/404/500)
-│       └── static.go            # serves frontend/web/
+│       ├── router.go            # Deps + gin engine + route assembly
+│       ├── auth/                # login/callback/me/logout + per-IP limiter
+│       ├── session/             # session cookie helpers + RequireSession
+│       ├── rounds/              # round handlers + request DTOs
+│       ├── meta/                # /api/config, /api/version, /healthz
+│       ├── static/              # serves frontend/web/
+│       ├── middleware/          # metrics, request logging, panic recovery
+│       └── httpx/               # JSON/error mapping (400/404/500)
+│       # every package above has its own doc.go package comment
 ├── tests/                       # excluded from the Docker image
 │   ├── unit/                    # domain table-tests, service with fake store
 │   └── integration/             # api httptest (400/404, static pages)
@@ -110,13 +131,15 @@ docs/architecture.md             # this file
 | Layer | Owns | Must NOT |
 |---|---|---|
 | `domain` | Entities, value validation, generation rules, diff algorithm | DB, HTTP, time, randomness source (takes `Rand` as param) |
-| `service` | Use-cases Create/Check, orchestration, expiry policy, errors `ErrNotFound/ErrValidation` | SQL strings, HTTP codes, HTML |
-| `infra` | SQL, migrations, crypto/rand, env config, janitor | Business decisions (game rules arrive via domain.Limits) |
+| `service` | Use-cases Create/Check and login, orchestration, expiry policy, shared sentinel errors | SQL strings, HTTP codes, HTML |
+| `infra` | SQL, migrations, crypto/rand, env config, janitor | Business decisions (game rules arrive via domain/game.Limits) |
 | `api` | JSON DTO, query/path parsing, status codes, EN error messages | Direct DB access, sequence logic |
 | `ui (web/)` | Phases, countdown, slot inputs (cells/color buttons/deck pool), diff highlight | Correct answer knowledge (only from `check` response) |
 
-Dependency rule: `api → service → domain`; `infra → service.ports` (implements).
-`domain` imports stdlib only. `service` imports `domain` + stdlib.
+Dependency rule: `api → service/{rounds,auth} → domain/{game,identity}`;
+`infra → service` ports (implements). The root `api` package only assembles
+routes; its subpackages depend on each other only through `session` and
+`httpx`. `domain` imports stdlib only. `service` imports `domain` + stdlib.
 Enforced by review (no import cycle check needed at this size).
 
 ## 5. Flows
@@ -187,7 +210,7 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
 - Precedence: built-in defaults < `appsettings.json` < env vars (see
   `.env.example` for the override names, incl. `SHUTDOWN_TIMEOUT`,
   `JANITOR_ENABLED`). Bad file values warn on stderr and
-  fall back; final `domain.Limits` are sanitized, so the service never breaks.
+  fall back; final `domain/game.Limits` are sanitized, so the service never breaks.
 - Releases are immutable and identified: Dockerfile `ARG VERSION`
   (ldflags `-X main.version`) → `image: mempalace:${VERSION:-dev}` →
   `GET /api/version`. Prod runs the base compose file only.
@@ -207,7 +230,7 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
   `PALETTE`, `CARD_RANKS/SUITS`, plus ops (`PORT`, `METRICS_PORT`,
   `DATABASE_URL`, `ROUND_TTL`, `CLEANUP_INTERVAL`, `HTTP_READ/WRITE_TIMEOUT`,
   `WEB_DIR`, `MIGRATIONS_DIR`).
-- Rules live in `domain.Limits` (constructed in `infra.Load`, sanitized);
+- Rules live in `domain/game.Limits` (constructed in `infra/config.Load`, sanitized);
   `service` validates/generates against it, `GET /api/config` publishes the
   public subset, and the frontend builds sliders/inputs from it — backend
   validation and UI can never disagree.
@@ -222,7 +245,9 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
 
 ## 9. What we deliberately DON'T do (to stay layered, not modular)
 
-- No `internal/numbers|colors|cards` packages — one `domain/generator.go` with switch.
+- No `internal/numbers|colors|cards` packages — one generation switch in
+  `domain/game/generator.go`, answer checking in `domain/game/answer.go`.
 - No event bus, no CQRS, no auth middleware, no ORM.
-- When v2 (users/history) arrives: add `domain/user.go` + `service/history_service.go` +
-  `infra/postgres/*` + new handlers — layers stay, no re-modularization needed.
+- When v2 (users/history) arrives: add `domain/identity/*` +
+  `service/history/*` + `infra/postgres/*` + `api/history/*` — layers stay,
+  no re-modularization needed.

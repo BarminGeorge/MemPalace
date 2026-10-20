@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/identity"
 	"mempalace/internal/service"
 )
 
@@ -14,7 +14,7 @@ type SessionRepo struct{ pool *pgxpool.Pool }
 
 func NewSession(pool *pgxpool.Pool) *SessionRepo { return &SessionRepo{pool: pool} }
 
-func (r *SessionRepo) CreateSession(sess domain.Session) error {
+func (r *SessionRepo) CreateSession(sess identity.Session) error {
 	_, err := r.pool.Exec(context.Background(),
 		`INSERT INTO sessions (token_hash, user_id, created_at, expires_at, absolute_expires_at)
 		 VALUES ($1,$2,$3,$4,$5)`,
@@ -28,14 +28,14 @@ func (r *SessionRepo) TouchSession(tokenHash string, expiresAt time.Time) error 
 	return err
 }
 
-func (r *SessionRepo) GetSession(tokenHash string) (domain.Session, error) {
-	var sess domain.Session
+func (r *SessionRepo) GetSession(tokenHash string) (identity.Session, error) {
+	var sess identity.Session
 	err := r.pool.QueryRow(context.Background(),
 		`SELECT token_hash, user_id, created_at, expires_at, absolute_expires_at
 		 FROM sessions WHERE token_hash=$1`, tokenHash).Scan(
 		&sess.TokenHash, &sess.UserID, &sess.CreatedAt, &sess.ExpiresAt, &sess.AbsoluteExpiresAt)
 	if err != nil {
-		return domain.Session{}, service.ErrNotFound
+		return identity.Session{}, service.ErrNotFound
 	}
 	return sess, nil
 }

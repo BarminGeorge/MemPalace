@@ -7,8 +7,9 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/identity"
 	"mempalace/internal/service"
+	authsvc "mempalace/internal/service/auth"
 )
 
 type Google struct {
@@ -40,21 +41,21 @@ func (g *Google) AuthURL(state, verifier, nonce string) string {
 		oauth2.SetAuthURLParam("nonce", nonce))
 }
 
-func (g *Google) Exchange(ctx context.Context, code, verifier, nonce string) (service.OAuthProfile, error) {
+func (g *Google) Exchange(ctx context.Context, code, verifier, nonce string) (authsvc.OAuthProfile, error) {
 	token, err := g.cfg.Exchange(ctx, code, oauth2.SetAuthURLParam("code_verifier", verifier))
 	if err != nil {
-		return service.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, service.ErrAuthFailed
 	}
 	raw, ok := token.Extra("id_token").(string)
 	if !ok || raw == "" {
-		return service.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, service.ErrAuthFailed
 	}
 	idToken, err := g.verifier.Verify(ctx, raw)
 	if err != nil {
-		return service.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, service.ErrAuthFailed
 	}
 	if idToken.Nonce != nonce {
-		return service.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, service.ErrAuthFailed
 	}
 	var claims struct {
 		Sub           string `json:"sub"`
@@ -64,13 +65,13 @@ func (g *Google) Exchange(ctx context.Context, code, verifier, nonce string) (se
 		Picture       string `json:"picture"`
 	}
 	if err := idToken.Claims(&claims); err != nil {
-		return service.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, service.ErrAuthFailed
 	}
 	if claims.Sub == "" || claims.Email == "" || !claims.EmailVerified {
-		return service.OAuthProfile{}, service.ErrAuthFailed
+		return authsvc.OAuthProfile{}, service.ErrAuthFailed
 	}
-	return service.OAuthProfile{
-		Provider:    domain.ProviderGoogle,
+	return authsvc.OAuthProfile{
+		Provider:    identity.ProviderGoogle,
 		ProviderSub: claims.Sub,
 		Email:       claims.Email,
 		EmailVerify: claims.EmailVerified,

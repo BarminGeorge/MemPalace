@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/identity"
 	"mempalace/internal/service"
 )
 
@@ -14,7 +14,7 @@ type UserRepo struct{ pool *pgxpool.Pool }
 
 func NewUser(pool *pgxpool.Pool) *UserRepo { return &UserRepo{pool: pool} }
 
-func (r *UserRepo) Upsert(user domain.User) (domain.User, error) {
+func (r *UserRepo) Upsert(user identity.User) (identity.User, error) {
 	ctx := context.Background()
 	var existingID string
 	err := r.pool.QueryRow(ctx,
@@ -25,7 +25,7 @@ func (r *UserRepo) Upsert(user domain.User) (domain.User, error) {
 			`UPDATE users SET email=$1, name=$2, avatar_url=$3, last_login_at=$4 WHERE id=$5`,
 			user.Email, user.Name, user.AvatarURL, user.LastLoginAt, existingID)
 		if err != nil {
-			return domain.User{}, err
+			return identity.User{}, err
 		}
 		return r.GetByID(existingID)
 	}
@@ -35,13 +35,13 @@ func (r *UserRepo) Upsert(user domain.User) (domain.User, error) {
 		user.ID, string(user.Provider), user.ProviderSub, user.Email,
 		user.Name, user.AvatarURL, user.CreatedAt, user.LastLoginAt)
 	if err != nil {
-		return domain.User{}, err
+		return identity.User{}, err
 	}
 	return user, nil
 }
 
-func (r *UserRepo) GetByID(id string) (domain.User, error) {
-	var user domain.User
+func (r *UserRepo) GetByID(id string) (identity.User, error) {
+	var user identity.User
 	var provider string
 	var createdAt, lastLogin time.Time
 	err := r.pool.QueryRow(context.Background(),
@@ -50,9 +50,9 @@ func (r *UserRepo) GetByID(id string) (domain.User, error) {
 		&user.ID, &provider, &user.ProviderSub, &user.Email,
 		&user.Name, &user.AvatarURL, &createdAt, &lastLogin)
 	if err != nil {
-		return domain.User{}, service.ErrNotFound
+		return identity.User{}, service.ErrNotFound
 	}
-	user.Provider = domain.Provider(provider)
+	user.Provider = identity.Provider(provider)
 	user.CreatedAt = createdAt
 	user.LastLoginAt = lastLogin
 	return user, nil

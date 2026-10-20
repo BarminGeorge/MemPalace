@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/game"
 )
 
 func TestApiConfigDefaults(t *testing.T) {
@@ -35,7 +35,7 @@ func TestApiConfigDefaults(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("config body: %v", err)
 	}
-	def := domain.DefaultLimits()
+	def := game.DefaultLimits()
 	if body.MinLength != def.MinLength || body.MaxLength != def.MaxLength ||
 		body.MinMemorizeSec != def.MinMemorizeSec || body.MaxMemorizeSec != def.MaxMemorizeSec {
 		t.Errorf("config ranges differ from defaults: %+v", body)
@@ -56,7 +56,7 @@ func TestApiConfigDefaults(t *testing.T) {
 // Custom limits must flow end-to-end: validation messages, generation
 // and /api/config all reflect the configured values.
 func TestCustomLimitsEndToEnd(t *testing.T) {
-	limits := domain.Limits{
+	limits := game.Limits{
 		MinLength: 2, MaxLength: 4,
 		MinMemorizeSec: 5, MaxMemorizeSec: 60,
 		NumbersDomain: 10,

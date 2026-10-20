@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"mempalace/internal/infra"
+	"mempalace/internal/infra/config"
 )
 
 // Bad file content must come back as warnings for the caller to log,
@@ -13,7 +13,7 @@ func TestLoadWithWarningsCollectsBadFile(t *testing.T) {
 	path := writeFile(t, `{"roundTtl": "not-a-duration",`)
 	t.Setenv("APPSETTINGS", path)
 
-	_, warnings := infra.LoadWithWarnings()
+	_, warnings := config.LoadWithWarnings()
 	if len(warnings) == 0 {
 		t.Fatal("want warnings for unreadable config, got none")
 	}
@@ -23,7 +23,7 @@ func TestLoadWithWarningsBadDurationFallsBack(t *testing.T) {
 	path := writeFile(t, `{"roundTtl": "bogus"}`)
 	t.Setenv("APPSETTINGS", path)
 
-	cfg, warnings := infra.LoadWithWarnings()
+	cfg, warnings := config.LoadWithWarnings()
 	if len(warnings) == 0 {
 		t.Fatal("want warnings for bad duration, got none")
 	}
@@ -36,7 +36,7 @@ func TestLoadWithWarningsCleanFile(t *testing.T) {
 	path := writeFile(t, `{"port": "9090"}`)
 	t.Setenv("APPSETTINGS", path)
 
-	cfg, warnings := infra.LoadWithWarnings()
+	cfg, warnings := config.LoadWithWarnings()
 	if len(warnings) != 0 {
 		t.Fatalf("want no warnings, got %v", warnings)
 	}

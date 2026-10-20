@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"mempalace/internal/domain"
+	"mempalace/internal/domain/game"
 )
 
 func doRequest(mux http.Handler, method, path, body string) *httptest.ResponseRecorder {
@@ -103,7 +103,7 @@ func TestCreateAndCheckStrictDiff(t *testing.T) {
 		t.Fatalf("unexpected create body %s", rec.Body.String())
 	}
 
-	palette := domain.DefaultLimits().Palette
+	palette := game.DefaultLimits().Palette
 	wrong := palette[0]
 	if wrong == created.Display[1] {
 		wrong = palette[1]

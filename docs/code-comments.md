@@ -45,27 +45,42 @@ from that: `gopls`/`golint`/`revive` may hint
 | `main` | `backend/cmd/server/main.go` |
 | `app` | `backend/internal/app/doc.go` |
 | `api` | `backend/internal/api/doc.go` |
+| `api/auth` | `backend/internal/api/auth/doc.go` |
+| `api/httpx` | `backend/internal/api/httpx/doc.go` |
+| `api/meta` | `backend/internal/api/meta/doc.go` |
+| `api/middleware` | `backend/internal/api/middleware/doc.go` |
+| `api/rounds` | `backend/internal/api/rounds/doc.go` |
+| `api/session` | `backend/internal/api/session/doc.go` |
+| `api/static` | `backend/internal/api/static/doc.go` |
 | `domain` | `backend/internal/domain/doc.go` |
+| `domain/game` | `backend/internal/domain/game/doc.go` |
+| `domain/identity` | `backend/internal/domain/identity/doc.go` |
 | `service` | `backend/internal/service/doc.go` |
+| `service/auth` | `backend/internal/service/auth/doc.go` |
+| `service/rounds` | `backend/internal/service/rounds/doc.go` |
 | `infra` | `backend/internal/infra/doc.go` |
-| `metrics` | `backend/internal/infra/metrics/doc.go` |
-| `postgres` | `backend/internal/infra/postgres/doc.go` |
-| `oauth` | `backend/internal/infra/oauth/doc.go` |
+| `infra/config` | `backend/internal/infra/config/doc.go` |
+| `infra/janitor` | `backend/internal/infra/janitor/doc.go` |
+| `infra/logging` | `backend/internal/infra/logging/doc.go` |
+| `infra/memory` | `backend/internal/infra/memory/doc.go` |
+| `infra/metrics` | `backend/internal/infra/metrics/doc.go` |
+| `infra/oauth` | `backend/internal/infra/oauth/doc.go` |
+| `infra/postgres` | `backend/internal/infra/postgres/doc.go` |
+| `infra/random` | `backend/internal/infra/random/doc.go` |
 
 ## Example
 
 Package comment:
 
 ```go
-// Package domain holds pure game rules: exercise types, tunable limits,
-// sequence generation, and answer checking. It depends on the standard
-// library only; randomness arrives as a Rand parameter, and it never
-// touches storage, time, or HTTP.
+// Package game holds the pure exercise rules: types, tunable limits,
+// sequence generation, answer checking, and rounds. It depends on the
+// standard library only; randomness arrives as a Rand parameter.
 //
 // Limits holds everything tunable without recompiling. NumbersDomain is the
 // exclusive upper bound (values 0..NumbersDomain-1), and Sanitized replaces
 // an invalid value with its built-in default.
-package domain
+package game
 ```
 
 Rare symbol comment (only when the package doc cannot carry the rule):

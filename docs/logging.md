@@ -32,19 +32,19 @@ sequenceDiagram
     VLS-->>You: строки логов
 ```
 
-Что важно: формат строки задаёт приложение (`backend/internal/infra/log.go` —
+Что важно: формат строки задаёт приложение (`backend/internal/infra/logging/log.go` —
 ключи `timestamp/level/message` + `service.name`), всё остальное (сбор, хранение,
 поиск) — задача стека в кластере.
 
 ## Логи приложения: формат, уровни, где пишутся
 
 Куда: только stdout, одна JSON-строка на событие. Логгер собирается в
-`internal/app/logger.go` (`newLoggerTo` → `infra.JSONHandler` + тег
+`internal/app/logger.go` (`newLoggerTo` → `logging.JSONHandler` + тег
 `"service.name": "mempalace"`, ставится как `slog.Default()`). Уровень-фильтр
 не настроен — действует дефолт slog, то есть пишутся `info` и выше, `debug`
 отсекается (его и нет в прод-коде).
 
-Формат строки (`backend/internal/infra/log.go` — переименованные дефолтные
+Формат строки (`backend/internal/infra/logging/log.go` — переименованные дефолтные
 ключи slog):
 
 ```json
@@ -79,7 +79,7 @@ flowchart TB
   (`method`, `path`, `controller`, `panic`), каждый серверный сбой
   (`message: request`, 5xx).
 
-Запросы (`backend/internal/api/router.go`, `requestLogger`):
+Запросы (`backend/internal/api/middleware/middleware.go`, `RequestLogger`):
 
 - Один JSON на запрос: `method`, `path`, `controller`, `status`, `ms`
   (длительность), плюс `user_id`, если есть сессия.
