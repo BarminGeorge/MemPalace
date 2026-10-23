@@ -42,10 +42,9 @@ func runServe(ctx context.Context, cfg config.Config, version string, logger *sl
 	logger.Info("using postgres store")
 
 	providers := buildProviders(ctx, cfg, logger)
-	svc := roundsvc.New(roundRepo, random.CryptoRand{}, random.UUIDv7Gen{}, cfg.Limits, cfg.RoundTTL)
-	authSvc := authsvc.New(postgres.NewUser(pool), postgres.NewSession(pool), random.UUIDv7Gen{}, sessionTTL(cfg))
-
 	appMetrics := metrics.New()
+	svc := roundsvc.New(roundRepo, random.CryptoRand{}, random.UUIDv7Gen{}, cfg.Limits, cfg.RoundTTL, appMetrics)
+	authSvc := authsvc.New(postgres.NewUser(pool), postgres.NewSession(pool), random.UUIDv7Gen{}, sessionTTL(cfg), appMetrics)
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
 		Handler:      buildMux(cfg, svc, authSvc, providers, appMetrics, version, func(ctx context.Context) bool { return roundRepo.Ping(ctx) == nil }),

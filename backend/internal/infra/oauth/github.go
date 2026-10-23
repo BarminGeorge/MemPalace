@@ -46,12 +46,12 @@ func (g *GitHub) Exchange(ctx context.Context, code, verifier string) (authsvc.O
 	}
 	user, err := g.fetchUser(ctx, token.AccessToken)
 	if err != nil {
-		return authsvc.OAuthProfile{}, providerRequestError("user", err)
+		return authsvc.OAuthProfile{}, providerRequestError(err)
 	}
 	if user.Email == "" {
 		email, err := g.fetchPrimaryEmail(ctx, token.AccessToken)
 		if err != nil {
-			return authsvc.OAuthProfile{}, providerRequestError("emails", err)
+			return authsvc.OAuthProfile{}, providerRequestError(err)
 		}
 		if email == "" {
 			return authsvc.OAuthProfile{}, service.ErrAuthFailed

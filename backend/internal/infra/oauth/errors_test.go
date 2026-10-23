@@ -44,7 +44,7 @@ func TestTokenExchangeErrorClassifies(t *testing.T) {
 }
 
 func TestProviderRequestErrorKeepsUserRejection(t *testing.T) {
-	got := providerRequestError("emails", service.ErrAuthFailed)
+	got := providerRequestError(service.ErrAuthFailed)
 	if !errors.Is(got, service.ErrAuthFailed) {
 		t.Fatalf("want ErrAuthFailed, got %v", got)
 	}
@@ -89,7 +89,7 @@ func TestProviderRequestErrorClassifies(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := providerRequestError("user", tt.err)
+			got := providerRequestError(tt.err)
 			if !errors.Is(got, tt.want) {
 				t.Fatalf("want %v, got %v", tt.want, got)
 			}

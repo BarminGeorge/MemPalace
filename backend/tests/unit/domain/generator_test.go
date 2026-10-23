@@ -174,7 +174,7 @@ func TestValidateAnswer(t *testing.T) {
 
 func TestCustomLimits(t *testing.T) {
 	lim := game.Limits{
-		MinLength: 2, MaxLength: 4,
+		MinLength: 3, MaxLength: 4,
 		MinMemorizeSec: 5, MaxMemorizeSec: 60,
 		NumbersDomain: 10,
 		Palette:       []string{"pink", "cyan"},
@@ -188,7 +188,7 @@ func TestCustomLimits(t *testing.T) {
 	if err := lim.ValidateMemorizeSec(120); err == nil {
 		t.Error("custom max 60: memSec 120 must fail")
 	}
-	got, err := lim.Generate(game.TypeNumbers, 2, &fakeRand{vals: []int{9}})
+	got, err := lim.Generate(game.TypeNumbers, 3, &fakeRand{vals: []int{9}})
 	if err != nil {
 		t.Fatalf("custom numbers: %v", err)
 	}

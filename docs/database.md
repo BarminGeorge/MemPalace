@@ -2,8 +2,8 @@
 
 Source of truth is DDL: `backend/migrations/*.sql`. Migrations apply as a
 one-off admin process (`docker compose run --rm app migrate`); `server serve`
-never migrates. Repos live in `backend/internal/infra/postgres/`; the test-only
-`MemoryStore` (`backend/internal/infra/memory/`) mirrors the same semantics.
+never migrates. Repos live in `backend/internal/infra/postgres/`; integration
+tests exercise them against an ephemeral PostgreSQL 16 container.
 
 ## Overview
 
@@ -124,13 +124,12 @@ column is nullable in DDL. The janitor deletes rows with
 ## Caveats
 
 - The `CHECK`s on `rounds.length` / `rounds.memorize_sec` are static
-  (`3..15` / `3..120`), while the app validates against tunable runtime
-  `domain/game.Limits`. Widening the limits via env without a matching DDL change
-  still fails the insert; `MapStoreError` turns `23514` into a generic HTTP 400
-  (constraint name only in the log), so range changes need both sides or the
-  app will silently reject valid requests.
-- A malformed UUID reaches Postgres as `22P02`; `MapStoreError` maps it to
-  `service.ErrNotFound`, so the API keeps the single round 404 instead of a 500.
-  Driver connect failures map to `service.ErrUnavailable` (HTTP 503).
+  (`3..15` / `3..120`), so `domain/game.Limits.Sanitized` clamps the tunable
+  ranges to the same bounds. A CHECK violation (`23514`) therefore means a
+  schema/code bug and reaches the 500 path, as do other storage SQLSTATE errors.
+- Round IDs are canonicalized at the API boundary. A malformed or non-canonical
+  UUID gets the single round 404; invalid UUID text never reaches Postgres.
+  Driver connect failures and query timeouts map to `service.ErrUnavailable`
+  (HTTP 503).
 - Same for the `type` / `provider` `CHECK`s: adding an exercise type or
   provider needs a migration alongside the `domain` constants.

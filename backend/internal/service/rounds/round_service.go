@@ -24,16 +24,21 @@ type CheckResult struct {
 }
 
 type Service struct {
-	store  RoundStore
-	rand   game.Rand
-	idGen  service.IDGen
-	now    func() time.Time
-	limits game.Limits
-	ttl    time.Duration
+	store   RoundStore
+	rand    game.Rand
+	idGen   service.IDGen
+	now     func() time.Time
+	limits  game.Limits
+	ttl     time.Duration
+	metrics Metrics
 }
 
-func New(store RoundStore, rand game.Rand, idGen service.IDGen, limits game.Limits, ttl time.Duration) *Service {
-	return &Service{store: store, rand: rand, idGen: idGen, now: time.Now, limits: limits.Sanitized(), ttl: ttl}
+func New(store RoundStore, rand game.Rand, idGen service.IDGen, limits game.Limits, ttl time.Duration, metrics ...Metrics) *Service {
+	m := Metrics(noopMetrics{})
+	if len(metrics) > 0 && metrics[0] != nil {
+		m = metrics[0]
+	}
+	return &Service{store: store, rand: rand, idGen: idGen, now: time.Now, limits: limits.Sanitized(), ttl: ttl, metrics: m}
 }
 
 func (s *Service) CreateRound(ctx context.Context, userID string, typ game.Type, length, memSec int) (game.Round, error) {
@@ -56,6 +61,7 @@ func (s *Service) CreateRound(ctx context.Context, userID string, typ game.Type,
 	if err := s.store.Save(ctx, round); err != nil {
 		return game.Round{}, fmt.Errorf("save round %q: %w", round.ID, err)
 	}
+	s.metrics.RoundCreated(typ)
 	return round, nil
 }
 
@@ -92,5 +98,20 @@ func (s *Service) CheckRound(ctx context.Context, userID, id string, answer []st
 		}
 		return CheckResult{}, fmt.Errorf("mark round %q checked: %w", id, err)
 	}
+	s.metrics.RoundChecked(round.Type, result.Success,
+		s.now().Sub(round.CreatedAt).Seconds(), accuracy(diff))
 	return result, nil
+}
+
+func accuracy(diff []bool) float64 {
+	if len(diff) == 0 {
+		return 0
+	}
+	correct := 0
+	for _, mismatch := range diff {
+		if !mismatch {
+			correct++
+		}
+	}
+	return float64(correct) / float64(len(diff))
 }

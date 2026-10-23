@@ -95,6 +95,15 @@ func TestMalformedRoundIDIs404(t *testing.T) {
 	}
 }
 
+func TestNonCanonicalRoundIDIs404(t *testing.T) {
+	setup := newAuthedSetup(&fakeRand{values: []int{0, 1, 2}}, &fakeIDs{ids: []string{"u1", "s1"}})
+	rec := authed(setup.mux, setup, "POST",
+		"/api/rounds/urn:uuid:00000000-0000-0000-0000-000000000001/check", `{"answer":["red"]}`)
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("want 404, got %d (%s)", rec.Code, rec.Body.String())
+	}
+}
+
 func getBody(t *testing.T, mux http.Handler, path string) string {
 	t.Helper()
 	req := httptest.NewRequestWithContext(context.Background(), "GET", path, nil)

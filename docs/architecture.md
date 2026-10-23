@@ -77,7 +77,6 @@ backend/                         # Go module (module mempalace)
 │   │   ├── postgres/            # round_pg.go, user_pg.go, session_pg.go store adapters
 │   │   ├── oauth/               # provider.go (registry), pending.go (PKCE state),
 │   │   │                        # pkce.go (verifier/challenge), google.go, github.go
-│   │   ├── memory/              # test-only MemoryStore split by port (rounds/users/sessions)
 │   │   ├── janitor/             # TTL cleanup loop
 │   │   ├── logging/             # JSON slog handler
 │   │   ├── random/              # Rand via crypto/rand + UUIDv7 IDGen
@@ -225,10 +224,10 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
   Janitor is an in-process goroutine (idempotent DELETEs); `JANITOR_ENABLED=false`
   on non-leader replicas.
 - Dev/prod parity: canonical dev is `make up` (PG 16-alpine, same image);
-  `MemoryStore` is a test-only adapter (`tests/`), the server fail-fasts
-  without `DATABASE_URL`.
-- Tunables: length/memorize ranges, setup defaults, `NUMBERS_DOMAIN`,
-  `PALETTE`, `CARD_RANKS/SUITS`, plus ops (`PORT`, `METRICS_PORT`,
+  integration tests start the same image through Testcontainers, and the
+  server fail-fasts without `DATABASE_URL`.
+- Tunables: length/memorize ranges (clamped to the DB `CHECK` bounds),
+  setup defaults, `NUMBERS_DOMAIN`, plus ops (`PORT`, `METRICS_PORT`,
   `DATABASE_URL`, `ROUND_TTL`, `CLEANUP_INTERVAL`, `HTTP_READ/WRITE_TIMEOUT`,
   `WEB_DIR`, `MIGRATIONS_DIR`).
 - Rules live in `domain/game.Limits` (constructed in `infra/config.Load`, sanitized);
@@ -237,8 +236,10 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
   validation and UI can never disagree.
 - `GET /healthz` checks DB ping.
 - Metrics: `client_golang` on a separate listener (`METRICS_PORT`, default
-  9090); PostgreSQL metrics come from a `postgres_exporter` sidecar. See
-  `docs/metrics.md`.
+  9090); PostgreSQL metrics come from a `postgres_exporter` sidecar. Business
+  metrics (rounds created/checked, check duration, answer accuracy, logins)
+  are recorded in `service` via narrow ports and registered in
+  `infra/metrics`. See `docs/metrics.md`.
 - Logging: stdlib `log/slog`, one line per request (method, path, ms, status).
 - Tests live in `backend/tests/` (excluded from the Docker image): `unit`
   (`domain` table-tests, `service` with fake store) and `integration`

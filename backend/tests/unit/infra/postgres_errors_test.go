@@ -3,7 +3,6 @@ package infra_test
 import (
 	"context"
 	"errors"
-	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -12,20 +11,16 @@ import (
 	"mempalace/internal/service"
 )
 
-func TestMapStoreError_CheckViolationIsValidation(t *testing.T) {
-	err := postgres.MapStoreError(&pgconn.PgError{Code: "23514", ConstraintName: "rounds_length_check"})
-	if !errors.Is(err, service.ErrValidation) {
-		t.Fatalf("want ErrValidation, got %v", err)
-	}
-	if err.Error() == "" || strings.Contains(err.Error(), "rounds_length_check") {
-		t.Errorf("detail must be public and must not leak the constraint: %q", err.Error())
-	}
-}
-
-func TestMapStoreError_InvalidUUIDIsNotFound(t *testing.T) {
-	err := postgres.MapStoreError(&pgconn.PgError{Code: "22P02"})
-	if !errors.Is(err, service.ErrNotFound) {
-		t.Fatalf("want ErrNotFound, got %v", err)
+func TestMapStoreError_KeepsSQLStateErrorsInternal(t *testing.T) {
+	for _, code := range []string{"22P02", "23514"} {
+		pgErr := &pgconn.PgError{Code: code, ConstraintName: "rounds_length_check"}
+		err := postgres.MapStoreError(pgErr)
+		if !errors.Is(err, pgErr) {
+			t.Errorf("%s: want original error, got %v", code, err)
+		}
+		if errors.Is(err, service.ErrNotFound) || errors.Is(err, service.ErrValidation) {
+			t.Errorf("%s: storage error must stay internal, got %v", code, err)
+		}
 	}
 }
 

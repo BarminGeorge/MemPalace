@@ -15,8 +15,7 @@ import (
 // could not reach the provider". Only the first is a user-facing auth failure;
 // the second must be logged as an infrastructure error and answered with 503.
 func tokenExchangeError(provider string, err error) error {
-	var retrieve *oauth2.RetrieveError
-	if errors.As(err, &retrieve) {
+	if retrieve, ok := errors.AsType[*oauth2.RetrieveError](err); ok {
 		if retrieve.Response != nil && retrieve.Response.StatusCode >= 500 {
 			return fmt.Errorf("%w: %s token exchange: %w", service.ErrUnavailable, provider, err)
 		}
@@ -34,12 +33,11 @@ func (e *statusError) Error() string { return fmt.Sprintf("github %s: %d", e.op,
 
 // providerRequestError classifies a failed provider API call. Network/5xx/429
 // failures are outages; other 4xx responses mean the token/profile is unusable.
-func providerRequestError(op string, err error) error {
+func providerRequestError(err error) error {
 	if errors.Is(err, service.ErrAuthFailed) {
 		return err
 	}
-	var statusErr *statusError
-	if errors.As(err, &statusErr) {
+	if statusErr, ok := errors.AsType[*statusError](err); ok {
 		if statusErr.status >= 500 || statusErr.status == 429 {
 			return fmt.Errorf("%w: %w", service.ErrUnavailable, err)
 		}

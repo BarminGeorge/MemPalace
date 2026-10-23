@@ -57,8 +57,8 @@ func TestApiConfigDefaults(t *testing.T) {
 // and /api/config all reflect the configured values.
 func TestCustomLimitsEndToEnd(t *testing.T) {
 	limits := game.Limits{
-		MinLength: 2, MaxLength: 4,
-		MinMemorizeSec: 5, MaxMemorizeSec: 60,
+		MinLength: 1, MaxLength: 4,
+		MinMemorizeSec: 1, MaxMemorizeSec: 60,
 		NumbersDomain: 10,
 		Palette:       []string{"pink", "cyan"},
 	}.Sanitized()
@@ -67,22 +67,29 @@ func TestCustomLimitsEndToEnd(t *testing.T) {
 
 	rec := doRequest(mux, "GET", "/api/config", "")
 	var cfg struct {
+		MinLength int      `json:"minLength"`
 		MaxLength int      `json:"maxLength"`
 		Palette   []string `json:"palette"`
 	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &cfg)
-	if cfg.MaxLength != 4 || len(cfg.Palette) != 2 || cfg.Palette[0] != "pink" {
-		t.Fatalf("config must reflect custom limits, got %s", rec.Body.String())
+	if cfg.MinLength != 3 || cfg.MaxLength != 4 || len(cfg.Palette) != 2 || cfg.Palette[0] != "pink" {
+		t.Fatalf("config must reflect clamped limits, got %s", rec.Body.String())
 	}
 
-	rec = authed(mux, setup, "POST", "/api/rounds", `{"type":"numbers","length":5,"memorize_sec":10}`)
+	rec = authed(mux, setup, "POST", "/api/rounds", `{"type":"numbers","length":2,"memorize_sec":10}`)
 	var errBody map[string]string
 	_ = json.Unmarshal(rec.Body.Bytes(), &errBody)
-	if rec.Code != 400 || errBody["error"] != "length must be 2..4" {
-		t.Errorf("want 400 'length must be 2..4', got %d %q", rec.Code, errBody["error"])
+	if rec.Code != 400 || errBody["error"] != "length must be 3..4" {
+		t.Errorf("want 400 'length must be 3..4', got %d %q", rec.Code, errBody["error"])
 	}
 
-	rec = authed(mux, setup, "POST", "/api/rounds", `{"type":"colors","length":2,"memorize_sec":10}`)
+	rec = authed(mux, setup, "POST", "/api/rounds", `{"type":"numbers","length":3,"memorize_sec":2}`)
+	_ = json.Unmarshal(rec.Body.Bytes(), &errBody)
+	if rec.Code != 400 || errBody["error"] != "memorize_sec must be 3..60" {
+		t.Errorf("want 400 'memorize_sec must be 3..60', got %d %q", rec.Code, errBody["error"])
+	}
+
+	rec = authed(mux, setup, "POST", "/api/rounds", `{"type":"colors","length":3,"memorize_sec":10}`)
 	if rec.Code != 201 {
 		t.Fatalf("custom palette create: want 201 got %d (%s)", rec.Code, rec.Body.String())
 	}

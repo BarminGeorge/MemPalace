@@ -49,10 +49,8 @@ func handleCreate(svc *roundsvc.Service, limits game.Limits) gin.HandlerFunc {
 
 func handleCheck(svc *roundsvc.Service) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		id := c.Param("id")
-		if _, err := uuid.Parse(id); err != nil {
-			// An id the server could never have minted is indistinguishable
-			// from a missing round, and PostgreSQL would reject it as 22P02.
+		id, err := uuid.Parse(c.Param("id"))
+		if err != nil {
 			httpx.WriteErr(c, http.StatusNotFound, "round not found or expired")
 			return
 		}
@@ -61,7 +59,7 @@ func handleCheck(svc *roundsvc.Service) gin.HandlerFunc {
 			httpx.WriteErr(c, http.StatusBadRequest, err.Error())
 			return
 		}
-		result, err := svc.CheckRound(c.Request.Context(), session.MustUser(c).ID, id, req.Answer)
+		result, err := svc.CheckRound(c.Request.Context(), session.MustUser(c).ID, id.String(), req.Answer)
 		if err != nil {
 			httpx.WriteServiceErr(c, err)
 			return

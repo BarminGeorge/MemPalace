@@ -14,20 +14,39 @@ import (
 	"mempalace/internal/api/auth"
 	"mempalace/internal/api/session"
 	"mempalace/internal/domain/identity"
-	"mempalace/internal/infra/memory"
 	"mempalace/internal/infra/oauth"
+	"mempalace/internal/service"
 	authsvc "mempalace/internal/service/auth"
 )
 
-type deleteFailStore struct {
-	*memory.MemoryStore
-	err error
+type logoutStore struct {
+	user      identity.User
+	deleteErr error
 }
 
-func (s deleteFailStore) DeleteSession(context.Context, string) error { return s.err }
+func (s *logoutStore) Upsert(_ context.Context, user identity.User) (identity.User, error) {
+	s.user = user
+	return user, nil
+}
+
+func (s *logoutStore) GetByID(context.Context, string) (identity.User, error) {
+	return s.user, nil
+}
+
+func (s *logoutStore) CreateSession(context.Context, identity.Session) error { return nil }
+
+func (s *logoutStore) TouchSession(context.Context, string, time.Time) error { return nil }
+
+func (s *logoutStore) GetSession(context.Context, string) (identity.Session, error) {
+	return identity.Session{}, service.ErrNotFound
+}
+
+func (s *logoutStore) DeleteSession(context.Context, string) error { return s.deleteErr }
+
+func (s *logoutStore) DeleteExpiredSessions(context.Context, time.Time) error { return nil }
 
 func TestLogoutReportsDeleteFailure(t *testing.T) {
-	store := deleteFailStore{MemoryStore: memory.NewMemoryStore(), err: errors.New("db down")}
+	store := &logoutStore{deleteErr: errors.New("db down")}
 	authSvc := authsvc.New(store, store, fixedID("u1"), authsvc.DefaultSessionTTL())
 	_, raw, err := authSvc.Login(context.Background(), authsvc.OAuthProfile{
 		Provider: identity.ProviderGitHub, ProviderSub: "42", Email: "g@x.com", EmailVerify: true,

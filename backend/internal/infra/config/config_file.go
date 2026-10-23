@@ -29,17 +29,14 @@ type configFile struct {
 }
 
 type limitsFile struct {
-	MinLength          *int     `json:"minLength"`
-	MaxLength          *int     `json:"maxLength"`
-	MinMemorizeSec     *int     `json:"minMemorizeSec"`
-	MaxMemorizeSec     *int     `json:"maxMemorizeSec"`
-	DefaultType        *string  `json:"defaultType"`
-	DefaultLength      *int     `json:"defaultLength"`
-	DefaultMemorizeSec *int     `json:"defaultMemorizeSec"`
-	NumbersDomain      *int     `json:"numbersDomain"`
-	Palette            []string `json:"palette"`
-	CardRanks          []string `json:"cardRanks"`
-	CardSuits          []string `json:"cardSuits"`
+	MinLength          *int    `json:"minLength"`
+	MaxLength          *int    `json:"maxLength"`
+	MinMemorizeSec     *int    `json:"minMemorizeSec"`
+	MaxMemorizeSec     *int    `json:"maxMemorizeSec"`
+	DefaultType        *string `json:"defaultType"`
+	DefaultLength      *int    `json:"defaultLength"`
+	DefaultMemorizeSec *int    `json:"defaultMemorizeSec"`
+	NumbersDomain      *int    `json:"numbersDomain"`
 }
 
 func resolveConfigPath() string {
@@ -81,28 +78,16 @@ func (fc configFile) apply(cfg *Config) []string {
 			warnings = append(warnings, warning)
 		}
 	}
-	if fc.Port != nil {
-		cfg.Port = *fc.Port
-	}
-	if fc.MetricsPort != nil {
-		cfg.MetricsPort = *fc.MetricsPort
-	}
-	if fc.DatabaseURL != nil {
-		cfg.DatabaseURL = *fc.DatabaseURL
-	}
+	set(&cfg.Port, fc.Port)
+	set(&cfg.MetricsPort, fc.MetricsPort)
+	set(&cfg.DatabaseURL, fc.DatabaseURL)
 	keep(fc.RoundTTL, &cfg.RoundTTL, "roundTtl")
-	if fc.WebDir != nil {
-		cfg.WebDir = *fc.WebDir
-	}
-	if fc.MigrationsDir != nil {
-		cfg.MigrationsDir = *fc.MigrationsDir
-	}
+	set(&cfg.WebDir, fc.WebDir)
+	set(&cfg.MigrationsDir, fc.MigrationsDir)
 	keep(fc.CleanupInterval, &cfg.CleanupInterval, "cleanupInterval")
 	keep(fc.HTTPReadTimeout, &cfg.ReadTimeout, "httpReadTimeout")
 	keep(fc.HTTPWriteTimeout, &cfg.WriteTimeout, "httpWriteTimeout")
-	if fc.Env != nil {
-		cfg.Env = *fc.Env
-	}
+	set(&cfg.Env, fc.Env)
 	keep(fc.SessionTTL, &cfg.SessionTTL, "sessionTtl")
 	keep(fc.SessionSliding, &cfg.SessionSliding, "sessionSliding")
 	keep(fc.SessionAbsolute, &cfg.SessionAbsolute, "sessionAbsolute")
@@ -113,38 +98,21 @@ func (fc configFile) apply(cfg *Config) []string {
 }
 
 func (fl limitsFile) apply(lim *game.Limits) {
-	if fl.MinLength != nil {
-		lim.MinLength = *fl.MinLength
-	}
-	if fl.MaxLength != nil {
-		lim.MaxLength = *fl.MaxLength
-	}
-	if fl.MinMemorizeSec != nil {
-		lim.MinMemorizeSec = *fl.MinMemorizeSec
-	}
-	if fl.MaxMemorizeSec != nil {
-		lim.MaxMemorizeSec = *fl.MaxMemorizeSec
-	}
+	set(&lim.MinLength, fl.MinLength)
+	set(&lim.MaxLength, fl.MaxLength)
+	set(&lim.MinMemorizeSec, fl.MinMemorizeSec)
+	set(&lim.MaxMemorizeSec, fl.MaxMemorizeSec)
 	if fl.DefaultType != nil {
 		lim.DefaultType = game.Type(*fl.DefaultType)
 	}
-	if fl.DefaultLength != nil {
-		lim.DefaultLength = *fl.DefaultLength
-	}
-	if fl.DefaultMemorizeSec != nil {
-		lim.DefaultMemorizeSec = *fl.DefaultMemorizeSec
-	}
-	if fl.NumbersDomain != nil {
-		lim.NumbersDomain = *fl.NumbersDomain
-	}
-	if fl.Palette != nil {
-		lim.Palette = fl.Palette
-	}
-	if fl.CardRanks != nil {
-		lim.CardRanks = fl.CardRanks
-	}
-	if fl.CardSuits != nil {
-		lim.CardSuits = fl.CardSuits
+	set(&lim.DefaultLength, fl.DefaultLength)
+	set(&lim.DefaultMemorizeSec, fl.DefaultMemorizeSec)
+	set(&lim.NumbersDomain, fl.NumbersDomain)
+}
+
+func set[T any](dst *T, src *T) {
+	if src != nil {
+		*dst = *src
 	}
 }
 

@@ -62,7 +62,6 @@ from that: `gopls`/`golint`/`revive` may hint
 | `infra/config` | `backend/internal/infra/config/doc.go` |
 | `infra/janitor` | `backend/internal/infra/janitor/doc.go` |
 | `infra/logging` | `backend/internal/infra/logging/doc.go` |
-| `infra/memory` | `backend/internal/infra/memory/doc.go` |
 | `infra/metrics` | `backend/internal/infra/metrics/doc.go` |
 | `infra/oauth` | `backend/internal/infra/oauth/doc.go` |
 | `infra/postgres` | `backend/internal/infra/postgres/doc.go` |

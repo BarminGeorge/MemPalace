@@ -3,9 +3,11 @@ package infra_test
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 	"time"
 
+	"mempalace/internal/domain/game"
 	"mempalace/internal/infra/config"
 )
 
@@ -57,14 +59,11 @@ func TestLoadFromFile(t *testing.T) {
 		"roundTtl": "30m",
 		"cleanupInterval": "1m",
 		"limits": {
-			"minLength": 2,
+			"minLength": 3,
 			"maxLength": 6,
 			"defaultType": "colors",
 			"defaultLength": 4,
-			"numbersDomain": 10,
-			"palette": ["pink", "cyan"],
-			"cardRanks": ["A", "K"],
-			"cardSuits": ["S", "H"]
+			"numbersDomain": 10
 		}
 	}`)
 	t.Setenv("APPSETTINGS", path)
@@ -77,14 +76,14 @@ func TestLoadFromFile(t *testing.T) {
 		t.Errorf("file ops: %+v", cfg)
 	}
 	lim := cfg.Limits
-	if lim.MinLength != 2 || lim.MaxLength != 6 {
+	if lim.MinLength != 3 || lim.MaxLength != 6 {
 		t.Errorf("file range: got %d..%d", lim.MinLength, lim.MaxLength)
 	}
 	if string(lim.DefaultType) != "colors" || lim.DefaultLength != 4 {
 		t.Errorf("file defaults: %+v", lim)
 	}
-	if lim.NumbersDomain != 10 || len(lim.Palette) != 2 || lim.DeckSize() != 4 {
-		t.Errorf("file domain/palette/deck: %+v", lim)
+	if lim.NumbersDomain != 10 {
+		t.Errorf("file domain: %+v", lim)
 	}
 	// Untouched keys keep built-in defaults.
 	if lim.MinMemorizeSec != 3 || lim.MaxMemorizeSec != 120 {
@@ -93,7 +92,7 @@ func TestLoadFromFile(t *testing.T) {
 }
 
 func TestEnvOverridesFile(t *testing.T) {
-	path := writeFile(t, `{"port": "9090", "limits": {"maxLength": 6, "palette": ["pink"]}}`)
+	path := writeFile(t, `{"port": "9090", "limits": {"maxLength": 6}}`)
 	t.Setenv("APPSETTINGS", path)
 	t.Setenv("PORT", "7070")
 	t.Setenv("MAX_LENGTH", "9")
@@ -105,9 +104,6 @@ func TestEnvOverridesFile(t *testing.T) {
 	}
 	if cfg.Limits.MaxLength != 9 {
 		t.Errorf("env must beat file for maxLength, got %d", cfg.Limits.MaxLength)
-	}
-	if len(cfg.Limits.Palette) != 1 || cfg.Limits.Palette[0] != "pink" {
-		t.Errorf("file palette must survive without env, got %v", cfg.Limits.Palette)
 	}
 	if cfg.DatabaseURL != "postgres://x" {
 		t.Errorf("env database url: got %q", cfg.DatabaseURL)
@@ -135,7 +131,7 @@ func TestBadFileFallsBack(t *testing.T) {
 
 func TestLoadFromEnv(t *testing.T) {
 	isolate(t)
-	t.Setenv("MIN_LENGTH", "2")
+	t.Setenv("MIN_LENGTH", "3")
 	t.Setenv("MAX_LENGTH", "6")
 	t.Setenv("MIN_MEMORIZE_SEC", "5")
 	t.Setenv("MAX_MEMORIZE_SEC", "60")
@@ -143,16 +139,13 @@ func TestLoadFromEnv(t *testing.T) {
 	t.Setenv("DEFAULT_LENGTH", "4")
 	t.Setenv("DEFAULT_MEMORIZE_SEC", "20")
 	t.Setenv("NUMBERS_DOMAIN", "10")
-	t.Setenv("PALETTE", "pink, cyan")
-	t.Setenv("CARD_RANKS", "A,K")
-	t.Setenv("CARD_SUITS", "S,H")
 	t.Setenv("CLEANUP_INTERVAL", "1m")
 	t.Setenv("HTTP_READ_TIMEOUT", "5s")
 	t.Setenv("MIGRATIONS_DIR", "db/migrations")
 
 	cfg := config.Load()
 	lim := cfg.Limits
-	if lim.MinLength != 2 || lim.MaxLength != 6 {
+	if lim.MinLength != 3 || lim.MaxLength != 6 {
 		t.Errorf("length range: got %d..%d", lim.MinLength, lim.MaxLength)
 	}
 	if lim.MinMemorizeSec != 5 || lim.MaxMemorizeSec != 60 {
@@ -163,12 +156,6 @@ func TestLoadFromEnv(t *testing.T) {
 	}
 	if lim.NumbersDomain != 10 {
 		t.Errorf("domain: got %d", lim.NumbersDomain)
-	}
-	if len(lim.Palette) != 2 || lim.Palette[0] != "pink" || lim.Palette[1] != "cyan" {
-		t.Errorf("palette: got %v", lim.Palette)
-	}
-	if len(lim.CardRanks) != 2 || len(lim.CardSuits) != 2 {
-		t.Errorf("deck: got %v x %v", lim.CardRanks, lim.CardSuits)
 	}
 	if cfg.CleanupInterval != time.Minute || cfg.ReadTimeout != 5*time.Second {
 		t.Errorf("ops: got %v/%v", cfg.CleanupInterval, cfg.ReadTimeout)
@@ -182,7 +169,6 @@ func TestLoadBadEnvFallsBack(t *testing.T) {
 	isolate(t)
 	t.Setenv("MIN_LENGTH", "not-a-number")
 	t.Setenv("MAX_LENGTH", "2") // below sanitized min -> defaults
-	t.Setenv("PALETTE", "   ")
 	t.Setenv("ROUND_TTL", "bogus")
 	t.Setenv("DEFAULT_TYPE", "pairs")
 
@@ -191,13 +177,34 @@ func TestLoadBadEnvFallsBack(t *testing.T) {
 		t.Errorf("bad ranges must fall back to 3..15, got %d..%d",
 			cfg.Limits.MinLength, cfg.Limits.MaxLength)
 	}
-	if len(cfg.Limits.Palette) != 6 {
-		t.Errorf("blank palette must fall back, got %v", cfg.Limits.Palette)
-	}
 	if cfg.RoundTTL != time.Hour {
 		t.Errorf("bad ttl must fall back to 1h, got %v", cfg.RoundTTL)
 	}
 	if string(cfg.Limits.DefaultType) != "numbers" {
 		t.Errorf("bad default type must fall back, got %q", cfg.Limits.DefaultType)
+	}
+}
+
+func TestDeckAndPaletteAreNotConfigurable(t *testing.T) {
+	path := writeFile(t, `{"limits": {
+		"palette": ["pink"],
+		"cardRanks": ["A"],
+		"cardSuits": ["S"]
+	}}`)
+	t.Setenv("APPSETTINGS", path)
+	t.Setenv("PALETTE", "pink")
+	t.Setenv("CARD_RANKS", "A")
+	t.Setenv("CARD_SUITS", "S")
+
+	cfg := config.Load()
+	def := game.DefaultLimits()
+	if !reflect.DeepEqual(cfg.Limits.Palette, def.Palette) {
+		t.Errorf("palette must stay fixed, got %v", cfg.Limits.Palette)
+	}
+	if !reflect.DeepEqual(cfg.Limits.CardRanks, def.CardRanks) {
+		t.Errorf("card ranks must stay fixed, got %v", cfg.Limits.CardRanks)
+	}
+	if !reflect.DeepEqual(cfg.Limits.CardSuits, def.CardSuits) {
+		t.Errorf("card suits must stay fixed, got %v", cfg.Limits.CardSuits)
 	}
 }

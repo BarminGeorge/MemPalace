@@ -1,7 +1,7 @@
 # MemPalace — Метрики
 
-Сейчас работают технические метрики приложения и `postgres_exporter`.
-Бизнес-метрики — следующий шаг.
+Работают технические метрики приложения, бизнес-метрики доменной области
+(см. § «Бизнес-метрики») и `postgres_exporter`.
 
 Модель — **pull**: приложение само ничего не отправляет, его скрапит vmagent.
 
@@ -44,8 +44,8 @@ flowchart LR
 flowchart LR
     RT["Go runtime + process<br/>collectors"] --> REG["prometheus.Registry"]
     HTTP["Gin middleware"] --> REG
-    BIZ["service layer"] -.->|"позже"| IF["Metrics interface"]
-    IF -.-> PROM["Prometheus adapter"]
+    BIZ["service layer"] -->|"RoundCreated / RoundChecked / LoginAttempt"| IF["Metrics interface"]
+    IF --> PROM["Prometheus adapter"]
     PROM -.-> REG
     REG --> H["promhttp<br/>/metrics :9090"]
 ```
@@ -60,8 +60,209 @@ flowchart LR
 | `mempalace_http_request_duration_seconds` | histogram | `method`, `route`, `status` |
 | `mempalace_http_requests_in_flight` | gauge | — |
 
+Плюс бизнес-метрики из таблицы § «Бизнес-метрики» — они регистрируются в
+том же `metrics.New()` и отдаются тем же `/metrics`.
+
 Registry отдельный, не `prometheus.DefaultRegisterer`: тесты не конфликтуют
 регистрациями, состав метрик задан явно.
+
+## Бизнес-метрики
+
+Цель — видеть продукт, а не только транспорт: сколько тренировок начинают,
+как часто угадывают, сколько времени тратят, насколько точны и сколько
+авторизаций проходит. Метрики считаются в `service` (там, где живёт
+бизнес-операция), а не в HTTP-обработчиках.
+
+### Каталог
+
+| Метрика | Тип | Labels | Бизнес-смысл | Точка записи |
+|---|---|---|---|---|
+| `mempalace_rounds_created_total` | counter | `type` | Начатые тренировки — успешно созданные раунды | `rounds.Service.CreateRound` после `Save` |
+| `mempalace_round_checks_total` | counter | `type`, `result` (`success`/`failure`) | Завершённые проверки; `failure` — валидный, но неверный ответ | `rounds.Service.CheckRound` после `MarkChecked` |
+| `mempalace_round_check_duration_seconds` | histogram | `type` | Время от создания раунда до проверки (Show + Recall) | `CheckRound`: `s.now() - round.CreatedAt` |
+| `mempalace_round_accuracy_ratio` | histogram | `type` | Доля верных позиций в ответе, `[0..1]` | `CheckRound`: `correct / len(diff)` |
+| `mempalace_auth_logins_total` | counter | `provider`, `result` (`success`/`failure`) | Входы после принятия OAuth-профиля | `auth.AuthService.Login` |
+
+Бакеты:
+
+- duration — `1, 2, 5, 10, 15, 30, 60, 120, 300` секунд (покрывает
+  `memorize_sec` + неограниченный Recall);
+- accuracy — `prometheus.LinearBuckets(0, 0.1, 11)` → `0, 0.1, …, 1.0`.
+
+Кардинальность ограничена доменными значениями: `type` — 3, `result` — 2,
+`provider` — 2 (+ `unknown`). Итого меньше 30 серий. `user_id`, `round_id`
+и e-mail в labels не попадают (кардинальность + PII).
+
+### Что именно считаем
+
+- Только **завершённые** операции: `created` — после успешного `INSERT`,
+  `checked` — после успешного `UPDATE`. Ошибки валидации, 400/401/404/503
+  в бизнес-метрики не попадают — их видно в `mempalace_http_*` и логах.
+  Иначе ретраи и сканеры раздували бы «начатые тренировки».
+- `failure` — это валидный ответ, не совпавший с эталоном. `expired`,
+  `foreign`, `checked` — не ошибка ответа, а отсутствие операции: не
+  считаются ни в `success`, ни в `failure`.
+- `duration` считается по часам сервиса (`s.now()`), а не по `now()` из
+  `MarkChecked`: результат воспроизводим в тестах, расхождение — миллисекунды.
+- `login failure` — профиль отклонён (`ErrAuthFailed`) либо не удалось
+  создать пользователя/сессию. Сбои OAuth до вызова `Login` (state, exchange)
+  остаются в логах и HTTP-метриках; отдельная метрика — в § «Расширение».
+
+### Слои и проводка
+
+Правило зависимостей сохраняется: `service` не импортирует Prometheus.
+Порт объявлен рядом с use-case, адаптер — в `infra/metrics`, проводка — в
+`app/serve.go`.
+
+```mermaid
+flowchart LR
+    S["service/rounds<br/>service/auth"] -->|"узкий интерфейс Metrics"| A["infra/metrics<br/>Prometheus adapter"]
+    A --> R["prometheus.Registry"]
+    W["app/serve.go<br/>composition root"] -->|"New(..., appMetrics)"| S
+    W --> A
+```
+
+Порты:
+
+```go
+// service/rounds
+type Metrics interface {
+    RoundCreated(typ game.Type)
+    RoundChecked(typ game.Type, success bool, seconds, accuracy float64)
+}
+
+// service/auth
+type Metrics interface {
+    LoginAttempt(provider identity.Provider, success bool)
+}
+```
+
+`nil` допустим: конструктор подставляет no-op реализацию, поэтому unit-тесты
+могут не знать о метриках.
+
+Адаптер (`infra/metrics`):
+
+```go
+func (m *Metrics) RoundCreated(typ game.Type) {
+    m.roundsCreated.WithLabelValues(string(typ)).Inc()
+}
+
+func (m *Metrics) RoundChecked(typ game.Type, success bool, seconds, accuracy float64) {
+    result := "failure"
+    if success {
+        result = "success"
+    }
+    m.roundChecks.WithLabelValues(string(typ), result).Inc()
+    m.roundDuration.WithLabelValues(string(typ)).Observe(seconds)
+    m.roundAccuracy.WithLabelValues(string(typ)).Observe(accuracy)
+}
+
+func (m *Metrics) LoginAttempt(p identity.Provider, success bool) {
+    provider := string(p)
+    if p.Validate() != nil {
+        provider = "unknown"
+    }
+    result := "failure"
+    if success {
+        result = "success"
+    }
+    m.authLogins.WithLabelValues(provider, result).Inc()
+}
+```
+
+Точки записи в сервисах:
+
+```go
+// rounds.Service.CreateRound — после успешного Save
+s.metrics.RoundCreated(typ)
+
+// rounds.Service.CheckRound — после успешного MarkChecked
+correct := 0
+for _, ok := range diff {
+    if ok {
+        correct++
+    }
+}
+s.metrics.RoundChecked(round.Type, result.Success,
+    s.now().Sub(round.CreatedAt).Seconds(),
+    float64(correct)/float64(len(diff)))
+
+// auth.AuthService.Login — один defer на все ветки
+func (a *AuthService) Login(...) (user identity.User, raw string, err error) {
+    defer func() { a.metrics.LoginAttempt(profile.Provider, err == nil) }()
+    // ...
+}
+```
+
+`app/serve.go` создаёт `appMetrics := metrics.New()` **до** сервисов и
+передаёт его в `roundsvc.New(...)` и `authsvc.New(...)`; тот же объект
+уходит в `api.Deps.Metrics` для HTTP-middleware. Один registry — один
+`/metrics`, без дублей и второго listener.
+
+### PromQL: что показываем в Grafana
+
+```promql
+# темп начатых тренировок по типам
+sum by (type) (rate(mempalace_rounds_created_total[5m]))
+
+# доля дошедших до проверки (отвал между Show и Check)
+sum(rate(mempalace_round_checks_total[1h]))
+  / sum(rate(mempalace_rounds_created_total[1h]))
+
+# success rate и средняя точность по типам
+sum by (type) (rate(mempalace_round_checks_total{result="success"}[1h]))
+  / sum by (type) (rate(mempalace_round_checks_total[1h]))
+
+sum by (type) (rate(mempalace_round_accuracy_ratio_sum[1h]))
+  / sum by (type) (rate(mempalace_round_accuracy_ratio_count[1h]))
+
+# p95 времени до ответа
+histogram_quantile(0.95,
+  sum by (le, type) (rate(mempalace_round_check_duration_seconds_bucket[5m])))
+
+# доля неуспешных логинов по провайдерам
+sum by (provider) (rate(mempalace_auth_logins_total{result="failure"}[1h]))
+  / sum by (provider) (rate(mempalace_auth_logins_total[1h]))
+```
+
+Панели дашборда: «Тренировки» (created/check rate), «Качество» (success
+rate + avg accuracy), «Скорость» (p95 duration), «Авторизация» (logins по
+провайдерам и result).
+
+### Тесты (TDD)
+
+1. **Red** — unit-тест сервиса с fake-метриками: `CreateRound` вызвал
+   `RoundCreated` с нужным типом; `CheckRound` передал success/failure,
+   длительность и точность; при ошибке `Save`/`MarkChecked` записи нет.
+2. **Green** — порт + no-op + вызовы в сервисе.
+3. **Refactor** — адаптер в `infra/metrics`; тест адаптера через
+   `prometheus/testutil` (`ToFloat64`, `CollectAndCompare`) проверяет полное
+   имя (`mempalace_rounds_created_total`), labels и границы бакетов.
+4. Проводка покрывается существующими тестами `app`/интеграционными: сервис
+   с `nil` метриками обязан работать как раньше.
+
+### Осознанные ограничения
+
+- Счётчики сбрасываются при рестарте пода — в запросах используем `rate` /
+  `increase`, а не абсолютные значения.
+- Нет gauge «активные сессии»: в multi-replica он бы расходился, а честный
+  вариант — custom collector с `SELECT count(*) FROM sessions` (нагрузка на
+  PG). Добавим только при реальной потребности.
+- Нет `user_id` в labels: active users считаем через PG/логи, не через
+  кардинальный Prometheus.
+- HTTP-метрики не подменяют бизнес-метрики: 302 на `/api/auth/callback`
+  ничего не говорит о том, создалась ли сессия.
+
+### Расширение
+
+- `mempalace_auth_oauth_failures_total{provider,stage}` на HTTP-крае
+  (`state`, `exchange`, `provider_disabled`) — если понадобится видеть
+  отказы до `Login`; порт тогда объявляется в `api/auth`, адаптер тот же.
+- `mempalace_rounds_abandoned_total` — janitor удаляет истёкшие
+  непроверенные раунды через `DELETE ... RETURNING`, счётчик добавляется.
+- Гистограмма `mempalace_round_memorize_seconds` не нужна: `memorize_sec`
+  задаётся клиентом и уже виден в `rounds_created_total`, а фактическое
+  время до проверки даёт duration.
 
 ## Путь одного HTTP-запроса
 
@@ -99,8 +300,9 @@ type HTTPMetrics interface {
 ```
 
 Реализация — `infra/metrics`. Направление зависимостей
-`api → service → domain` сохраняется. Бизнес-метрики появятся так же:
-интерфейс в `service`, Prometheus-адаптер в `infra/metrics`.
+`api → service → domain` сохраняется. Бизнес-метрики устроены так же:
+интерфейсы `rounds.Metrics` / `auth.Metrics` в `service`, Prometheus-адаптер
+в `infra/metrics` (см. § «Бизнес-метрики»).
 
 ## Отдельный порт
 

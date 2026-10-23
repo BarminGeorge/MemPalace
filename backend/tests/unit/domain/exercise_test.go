@@ -80,3 +80,53 @@ func TestLimitsSanitized(t *testing.T) {
 		t.Errorf("zero limits must sanitize to defaults, got %+v", lim)
 	}
 }
+
+func TestLimitsSanitizedClampsToStorage(t *testing.T) {
+	cases := []struct {
+		name string
+		in   game.Limits
+		want game.Limits
+	}{
+		{
+			name: "below floor",
+			in: game.Limits{
+				MinLength: 1, MaxLength: 10,
+				MinMemorizeSec: 1, MaxMemorizeSec: 60,
+			},
+			want: game.Limits{
+				MinLength: 3, MaxLength: 10,
+				MinMemorizeSec: 3, MaxMemorizeSec: 60,
+			},
+		},
+		{
+			name: "above ceiling",
+			in: game.Limits{
+				MinLength: 4, MaxLength: 20,
+				MinMemorizeSec: 10, MaxMemorizeSec: 200,
+			},
+			want: game.Limits{
+				MinLength: 4, MaxLength: 15,
+				MinMemorizeSec: 10, MaxMemorizeSec: 120,
+			},
+		},
+		{
+			name: "inverted range falls back to defaults",
+			in:   game.Limits{MinLength: 10, MaxLength: 5},
+			want: game.DefaultLimits(),
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := tc.in.Sanitized()
+			if got.MinLength != tc.want.MinLength || got.MaxLength != tc.want.MaxLength {
+				t.Errorf("length: want %d..%d, got %d..%d",
+					tc.want.MinLength, tc.want.MaxLength, got.MinLength, got.MaxLength)
+			}
+			if got.MinMemorizeSec != tc.want.MinMemorizeSec || got.MaxMemorizeSec != tc.want.MaxMemorizeSec {
+				t.Errorf("memorize: want %d..%d, got %d..%d",
+					tc.want.MinMemorizeSec, tc.want.MaxMemorizeSec,
+					got.MinMemorizeSec, got.MaxMemorizeSec)
+			}
+		})
+	}
+}

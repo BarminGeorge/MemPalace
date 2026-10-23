@@ -60,6 +60,7 @@ func (f *fakeUsers) GetByID(ctx context.Context, id string) (identity.User, erro
 type fakeSessions struct {
 	mu        sync.Mutex
 	vals      map[string]identity.Session
+	createErr error
 	getErr    error
 	deleteErr error
 	lastCtx   context.Context
@@ -71,6 +72,9 @@ func (f *fakeSessions) CreateSession(ctx context.Context, sess identity.Session)
 	f.lastCtx = ctx
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.createErr != nil {
+		return f.createErr
+	}
 	f.vals[sess.TokenHash] = sess
 	return nil
 }

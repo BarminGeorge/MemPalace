@@ -5,6 +5,13 @@ import (
 	"strconv"
 )
 
+const (
+	minStorableLength      = 3
+	maxStorableLength      = 15
+	minStorableMemorizeSec = 3
+	maxStorableMemorizeSec = 120
+)
+
 type Limits struct {
 	MinLength      int
 	MaxLength      int
@@ -23,10 +30,10 @@ type Limits struct {
 
 func DefaultLimits() Limits {
 	return Limits{
-		MinLength:          3,
-		MaxLength:          15,
-		MinMemorizeSec:     3,
-		MaxMemorizeSec:     120,
+		MinLength:          minStorableLength,
+		MaxLength:          maxStorableLength,
+		MinMemorizeSec:     minStorableMemorizeSec,
+		MaxMemorizeSec:     maxStorableMemorizeSec,
 		DefaultType:        TypeNumbers,
 		DefaultLength:      5,
 		DefaultMemorizeSec: 10,
@@ -39,8 +46,10 @@ func DefaultLimits() Limits {
 
 func (l Limits) Sanitized() Limits {
 	def := DefaultLimits()
-	l.MinLength, l.MaxLength = sanitizeRange(l.MinLength, l.MaxLength, def.MinLength, def.MaxLength)
-	l.MinMemorizeSec, l.MaxMemorizeSec = sanitizeRange(l.MinMemorizeSec, l.MaxMemorizeSec, def.MinMemorizeSec, def.MaxMemorizeSec)
+	l.MinLength, l.MaxLength = sanitizeRange(l.MinLength, l.MaxLength, def.MinLength, def.MaxLength,
+		minStorableLength, maxStorableLength)
+	l.MinMemorizeSec, l.MaxMemorizeSec = sanitizeRange(l.MinMemorizeSec, l.MaxMemorizeSec,
+		def.MinMemorizeSec, def.MaxMemorizeSec, minStorableMemorizeSec, maxStorableMemorizeSec)
 	if err := l.DefaultType.Validate(); err != nil {
 		l.DefaultType = def.DefaultType
 	}
@@ -61,17 +70,17 @@ func (l Limits) Sanitized() Limits {
 	return l
 }
 
-func sanitizeRange(min, max, defMin, defMax int) (int, int) {
-	if min < 1 {
+func sanitizeRange(min, max, defMin, defMax, storageMin, storageMax int) (int, int) {
+	if min == 0 {
 		min = defMin
 	}
-	if max < min {
+	if max == 0 {
 		max = defMax
-		if max < min {
-			min = defMin
-		}
 	}
-	return min, max
+	if min > storageMax || max < storageMin || max < min {
+		return defMin, defMax
+	}
+	return clamp(min, storageMin, storageMax), clamp(max, storageMin, storageMax)
 }
 
 func sanitizeDefault(value, fallback, lo, hi int) int {

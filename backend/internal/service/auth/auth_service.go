@@ -34,27 +34,33 @@ type OAuthProfile struct {
 }
 
 type AuthService struct {
-	users UserStore
-	sess  SessionStore
-	idGen service.IDGen
-	now   func() time.Time
-	ttl   SessionTTL
+	users   UserStore
+	sess    SessionStore
+	idGen   service.IDGen
+	now     func() time.Time
+	ttl     SessionTTL
+	metrics Metrics
 }
 
-func New(users UserStore, sess SessionStore, idGen service.IDGen, ttl SessionTTL) *AuthService {
-	return &AuthService{users: users, sess: sess, idGen: idGen, now: time.Now, ttl: ttl}
+func New(users UserStore, sess SessionStore, idGen service.IDGen, ttl SessionTTL, metrics ...Metrics) *AuthService {
+	m := Metrics(noopMetrics{})
+	if len(metrics) > 0 && metrics[0] != nil {
+		m = metrics[0]
+	}
+	return &AuthService{users: users, sess: sess, idGen: idGen, now: time.Now, ttl: ttl, metrics: m}
 }
 
-func (a *AuthService) Login(ctx context.Context, profile OAuthProfile) (identity.User, string, error) {
-	if err := validateProfile(profile); err != nil {
+func (a *AuthService) Login(ctx context.Context, profile OAuthProfile) (user identity.User, raw string, err error) {
+	defer func() { a.metrics.LoginAttempt(profile.Provider, err == nil) }()
+	if err = validateProfile(profile); err != nil {
 		return identity.User{}, "", err
 	}
 	now := a.now()
-	user, err := a.upsertUser(ctx, profile, now)
+	user, err = a.upsertUser(ctx, profile, now)
 	if err != nil {
 		return identity.User{}, "", err
 	}
-	raw, err := a.issueSession(ctx, user.ID, now)
+	raw, err = a.issueSession(ctx, user.ID, now)
 	if err != nil {
 		return identity.User{}, "", err
 	}

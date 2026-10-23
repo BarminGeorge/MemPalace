@@ -20,9 +20,7 @@ func NewUser(pool *pgxpool.Pool) *UserRepo { return &UserRepo{pool: pool} }
 func (r *UserRepo) Upsert(ctx context.Context, user identity.User) (identity.User, error) {
 	ctx, cancel := queryContext(ctx)
 	defer cancel()
-	// One statement keeps first logins safe under concurrency: two replicas
-	// racing on the same (provider, provider_sub) update the winner instead
-	// of failing the loser with a unique-violation 500.
+
 	row := r.pool.QueryRow(ctx,
 		`INSERT INTO users (id, provider, provider_sub, email, name, avatar_url, created_at, last_login_at)
 		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8)

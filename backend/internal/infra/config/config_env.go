@@ -35,9 +35,6 @@ func applyEnv(cfg *Config) {
 	lim.DefaultLength = envInt("DEFAULT_LENGTH", lim.DefaultLength)
 	lim.DefaultMemorizeSec = envInt("DEFAULT_MEMORIZE_SEC", lim.DefaultMemorizeSec)
 	lim.NumbersDomain = envInt("NUMBERS_DOMAIN", lim.NumbersDomain)
-	lim.Palette = envList("PALETTE", lim.Palette)
-	lim.CardRanks = envList("CARD_RANKS", lim.CardRanks)
-	lim.CardSuits = envList("CARD_SUITS", lim.CardSuits)
 
 	cfg.GoogleClientID = env("GOOGLE_CLIENT_ID", cfg.GoogleClientID)
 	cfg.GoogleClientSecret = env("GOOGLE_CLIENT_SECRET", cfg.GoogleClientSecret)
@@ -66,55 +63,26 @@ func env(key, fallback string) string {
 	return fallback
 }
 
-func envInt(key string, fallback int) int {
-	raw := os.Getenv(key)
+func envValue[T any](key string, fallback T, parse func(string) (T, error)) T {
+	raw := strings.TrimSpace(os.Getenv(key))
 	if raw == "" {
 		return fallback
 	}
-	value, err := strconv.Atoi(strings.TrimSpace(raw))
+	value, err := parse(raw)
 	if err != nil {
 		return fallback
 	}
 	return value
+}
+
+func envInt(key string, fallback int) int {
+	return envValue(key, fallback, strconv.Atoi)
 }
 
 func envDuration(key string, fallback time.Duration) time.Duration {
-	raw := os.Getenv(key)
-	if raw == "" {
-		return fallback
-	}
-	value, err := time.ParseDuration(strings.TrimSpace(raw))
-	if err != nil {
-		return fallback
-	}
-	return value
+	return envValue(key, fallback, time.ParseDuration)
 }
 
 func envBool(key string, fallback bool) bool {
-	raw := os.Getenv(key)
-	if raw == "" {
-		return fallback
-	}
-	value, err := strconv.ParseBool(strings.TrimSpace(raw))
-	if err != nil {
-		return fallback
-	}
-	return value
-}
-
-func envList(key string, fallback []string) []string {
-	raw := os.Getenv(key)
-	if raw == "" {
-		return fallback
-	}
-	var out []string
-	for _, item := range strings.Split(raw, ",") {
-		if item = strings.TrimSpace(item); item != "" {
-			out = append(out, item)
-		}
-	}
-	if len(out) == 0 {
-		return fallback
-	}
-	return out
+	return envValue(key, fallback, strconv.ParseBool)
 }

@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"mempalace/internal/domain/game"
+	"mempalace/internal/domain/identity"
 	appmetrics "mempalace/internal/infra/metrics"
 )
 
@@ -45,6 +47,30 @@ func TestHandlerNegotiatesOpenMetrics(t *testing.T) {
 	}
 	if !strings.Contains(rec.Body.String(), "# EOF") {
 		t.Error("OpenMetrics output must end with # EOF")
+	}
+}
+
+func TestBusinessMetrics(t *testing.T) {
+	m := appmetrics.New()
+	m.RoundCreated(game.TypeNumbers)
+	m.RoundChecked(game.TypeNumbers, true, 3.5, 0.75)
+	m.LoginAttempt(identity.ProviderGitHub, false)
+	m.LoginAttempt(identity.Provider("bogus"), true)
+
+	body := scrape(t, m.Handler(), "").Body.String()
+	for _, want := range []string{
+		`mempalace_rounds_created_total{type="numbers"} 1`,
+		`mempalace_round_checks_total{result="success",type="numbers"} 1`,
+		`mempalace_round_check_duration_seconds_count{type="numbers"} 1`,
+		`mempalace_round_check_duration_seconds_sum{type="numbers"} 3.5`,
+		`mempalace_round_accuracy_ratio_count{type="numbers"} 1`,
+		`mempalace_round_accuracy_ratio_sum{type="numbers"} 0.75`,
+		`mempalace_auth_logins_total{provider="github",result="failure"} 1`,
+		`mempalace_auth_logins_total{provider="unknown",result="success"} 1`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("metrics output must contain %q", want)
+		}
 	}
 }
 
