@@ -26,32 +26,33 @@ type Deps struct {
 
 func Register(engine *gin.Engine, d Deps) {
 	limiter := newRateLimit()
-	engine.GET("/api/auth/login/:provider", rateLimited(limiter), handleLogin(d.Providers))
+	engine.GET("/api/auth/login/:provider", rateLimited(limiter), handleLogin(d.Auth, d.Providers))
 	engine.GET("/api/auth/callback/:provider", rateLimited(limiter), handleCallback(d.Auth, d.Providers, d.Cfg, d.SessionTTL))
 	engine.GET("/api/auth/me", session.RequireSession(d.Auth), handleMe())
 	engine.POST("/api/auth/logout", session.OptionalSession(d.Auth), handleLogout(d.Auth, d.Cfg))
 }
 
-func handleLogin(providers *oauth.Providers) gin.HandlerFunc {
+func handleLogin(authSvc *authsvc.AuthService, providers *oauth.Providers) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		provider := c.Param("provider")
 		if !providers.Enabled(provider) {
+			authSvc.RecordLoginFailure(provider)
 			httpx.WriteErr(c, http.StatusNotFound, "not found")
 			return
 		}
 		state, err := oauth.NewState()
 		if err != nil {
-			loginFailed(c, provider, "random", err)
+			loginFailed(authSvc, c, provider, "random", err)
 			return
 		}
 		verifier, err := oauth.NewVerifier()
 		if err != nil {
-			loginFailed(c, provider, "random", err)
+			loginFailed(authSvc, c, provider, "random", err)
 			return
 		}
 		nonce, err := oauth.NewState()
 		if err != nil {
-			loginFailed(c, provider, "random", err)
+			loginFailed(authSvc, c, provider, "random", err)
 			return
 		}
 		providers.Pending.Put(state, verifier, nonce)
@@ -59,14 +60,15 @@ func handleLogin(providers *oauth.Providers) gin.HandlerFunc {
 		c.SetCookie(StateCookie, state, 600, "/", "", false, true)
 		url, err := providers.AuthURL(provider, state, verifier, nonce)
 		if err != nil {
-			loginFailed(c, provider, "auth_url", err)
+			loginFailed(authSvc, c, provider, "auth_url", err)
 			return
 		}
 		c.Redirect(http.StatusFound, url)
 	}
 }
 
-func loginFailed(c *gin.Context, provider, reason string, err error) {
+func loginFailed(authSvc *authsvc.AuthService, c *gin.Context, provider, reason string, err error) {
+	authSvc.RecordLoginFailure(provider)
 	slog.Default().Error("auth login failed",
 		"controller", "auth.login", "path", c.Request.URL.Path,
 		"provider", provider, "reason", reason, "err", err)
@@ -77,6 +79,7 @@ func handleCallback(authSvc *authsvc.AuthService, providers *oauth.Providers, cf
 	return func(c *gin.Context) {
 		provider := c.Param("provider")
 		if !providers.Enabled(provider) {
+			authSvc.RecordLoginFailure(provider)
 			callbackFailed(c, provider, "provider_disabled", nil)
 			return
 		}
@@ -84,16 +87,19 @@ func handleCallback(authSvc *authsvc.AuthService, providers *oauth.Providers, cf
 		code := c.Query("code")
 		cookieState, _ := c.Cookie(StateCookie)
 		if state == "" || code == "" || cookieState == "" || state != cookieState {
+			authSvc.RecordLoginFailure(provider)
 			callbackFailed(c, provider, "invalid_state", nil)
 			return
 		}
 		verifier, nonce, ok := providers.Pending.Take(state)
 		if !ok {
+			authSvc.RecordLoginFailure(provider)
 			callbackFailed(c, provider, "flow_expired", nil)
 			return
 		}
 		profile, err := providers.Exchange(c.Request.Context(), provider, code, verifier, nonce)
 		if err != nil {
+			authSvc.RecordLoginFailure(provider)
 			callbackFailed(c, provider, exchangeReason(err), err)
 			return
 		}

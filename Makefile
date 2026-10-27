@@ -1,4 +1,4 @@
-.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down helm-repos
+.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui helm-repos
 
 build:
 	cd backend && go build ./...
@@ -40,6 +40,7 @@ k8s-start:
 	minikube start
 	minikube addons enable ingress
 	kubectl wait --namespace ingress-nginx --for=condition=available deploy/ingress-nginx-controller --timeout=180s
+	kubectl wait --namespace ingress-nginx --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=180s
 
 k8s-tunnel:
 	minikube tunnel
@@ -47,7 +48,8 @@ k8s-tunnel:
 k8s-up:
 	docker build -f deploy/Dockerfile -t $(IMAGE) .
 	minikube image load $(IMAGE)
-	kubectl apply -k deploy/k8s/overlays/$(NS)
+	kubectl wait --namespace ingress-nginx --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=180s
+	kubectl apply -k deploy/k8s/overlays/$(NS) || (kubectl wait --namespace ingress-nginx --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=180s && kubectl apply -k deploy/k8s/overlays/$(NS))
 	kubectl wait --for=condition=ready pod/postgres-0 -n $(NS) --timeout=180s
 	kubectl wait --for=condition=complete job/migrate -n $(NS) --timeout=180s
 	kubectl wait --for=condition=available deploy/app -n $(NS) --timeout=180s
@@ -95,7 +97,17 @@ VM_VERSION ?= 0.95.2
 metrics-up: helm-repos
 	helm upgrade --install $(VM_RELEASE) vm/victoria-metrics-k8s-stack --version $(VM_VERSION) --namespace $(MONITORING_NS) --create-namespace --wait --timeout 10m -f deploy/k8s/monitoring/vm-values.yaml
 	kubectl apply -n $(MONITORING_NS) -f deploy/k8s/monitoring/vmpodscrape.yaml
+	kubectl apply -f deploy/k8s/monitoring/slo-prober.yaml
+	$(MAKE) metrics-dashboard
 
 metrics-down:
+	kubectl delete -f deploy/k8s/monitoring/slo-prober.yaml --ignore-not-found
 	kubectl delete -n $(MONITORING_NS) -f deploy/k8s/monitoring/vmpodscrape.yaml --ignore-not-found
+	kubectl -n $(MONITORING_NS) delete configmap mempalace-vmui-dashboards --ignore-not-found
 	helm uninstall $(VM_RELEASE) --namespace $(MONITORING_NS) --ignore-not-found
+
+metrics-dashboard:
+	kubectl -n $(MONITORING_NS) create configmap mempalace-vmui-dashboards --from-file=deploy/k8s/monitoring/vmui-dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+
+metrics-vmui:
+	kubectl -n $(MONITORING_NS) port-forward svc/vmsingle-vm-victoria-metrics-k8s-stack 8428:8428

@@ -50,6 +50,10 @@ func New(users UserStore, sess SessionStore, idGen service.IDGen, ttl SessionTTL
 	return &AuthService{users: users, sess: sess, idGen: idGen, now: time.Now, ttl: ttl, metrics: m}
 }
 
+func (a *AuthService) RecordLoginFailure(provider string) {
+	a.metrics.LoginAttempt(identity.Provider(provider), false)
+}
+
 func (a *AuthService) Login(ctx context.Context, profile OAuthProfile) (user identity.User, raw string, err error) {
 	defer func() { a.metrics.LoginAttempt(profile.Provider, err == nil) }()
 	if err = validateProfile(profile); err != nil {

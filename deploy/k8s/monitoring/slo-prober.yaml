@@ -1,0 +1,102 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mempalace-blackbox
+  namespace: monitoring
+  labels:
+    app: mempalace-blackbox
+data:
+  blackbox.yaml: |
+    modules:
+      http_2xx:
+        prober: http
+        timeout: 5s
+        http:
+          preferred_ip_protocol: ip4
+          valid_http_versions:
+            - HTTP/1.1
+            - HTTP/2.0
+          valid_status_codes:
+            - 200
+          follow_redirects: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mempalace-blackbox
+  namespace: monitoring
+  labels:
+    app: mempalace-blackbox
+spec:
+  type: ClusterIP
+  selector:
+    app: mempalace-blackbox
+  ports:
+    - name: http
+      port: 9115
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mempalace-blackbox
+  namespace: monitoring
+  labels:
+    app: mempalace-blackbox
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mempalace-blackbox
+  template:
+    metadata:
+      labels:
+        app: mempalace-blackbox
+    spec:
+      containers:
+        - name: blackbox-exporter
+          image: prom/blackbox-exporter:v0.25.0
+          args:
+            - --config.file=/config/blackbox.yaml
+          ports:
+            - name: http
+              containerPort: 9115
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      volumes:
+        - name: config
+          configMap:
+            name: mempalace-blackbox
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: mempalace-api
+  namespace: monitoring
+spec:
+  jobName: mempalace-probe
+  vmProberSpec:
+    url: mempalace-blackbox.monitoring.svc:9115
+  module: http_2xx
+  interval: 15s
+  scrapeTimeout: 10s
+  targets:
+    static:
+      targets:
+        - app.stage.svc.cluster.local:8080/healthz

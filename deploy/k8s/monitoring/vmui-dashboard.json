@@ -1,0 +1,111 @@
+{
+  "title": "MemPalace — SLI / SLO / SLA",
+  "rows": [
+    {
+      "title": "SLI — текущее состояние (окно 5 минут)",
+      "panels": [
+        {
+          "title": "SLO-1. Доступность API",
+          "description": "Доля запросов без ответа 5xx. SLO ≥ 99.5% за 28 дней, SLA ≥ 99.0%.",
+          "unit": "%",
+          "width": 4,
+          "showLegend": true,
+          "expr": [
+            "100 * (sum(increase(mempalace_http_requests_total{route=~\"/api/.*\",status!~\"5..\"}[5m])) or vector(0)) / sum(increase(mempalace_http_requests_total{route=~\"/api/.*\"}[5m]))",
+            "vector(99.5)"
+          ],
+          "alias": [
+            "SLI-1 (5m)",
+            "SLO 99.5%"
+          ]
+        },
+        {
+          "title": "SLO-2. Скорость API",
+          "description": "Доля запросов ≤ 500 мс. SLO ≥ 95%, SLA ≥ 90%.",
+          "unit": "%",
+          "width": 4,
+          "showLegend": true,
+          "expr": [
+            "100 * (sum(increase(mempalace_http_request_duration_seconds_bucket{route=~\"/api/.*\",le=\"0.5\"}[5m])) or vector(0)) / sum(increase(mempalace_http_request_duration_seconds_count{route=~\"/api/.*\"}[5m]))",
+            "vector(95)"
+          ],
+          "alias": [
+            "SLI-2 (5m)",
+            "SLO 95%"
+          ]
+        },
+        {
+          "title": "SLO-3. Успешность входа",
+          "description": "Доля успешных попыток OAuth-входа. SLO ≥ 99%, SLA ≥ 98%.",
+          "unit": "%",
+          "width": 4,
+          "showLegend": true,
+          "expr": [
+            "100 * (sum(increase(mempalace_auth_logins_total{result=\"success\"}[5m])) or vector(0)) / sum(increase(mempalace_auth_logins_total[5m]))",
+            "vector(99)"
+          ],
+          "alias": [
+            "SLI-3 (5m)",
+            "SLO 99%"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SLI — окно 28 дней (SLO / SLA)",
+      "panels": [
+        {
+          "title": "SLA-1. Доступность API (28d)",
+          "description": "SLO ≥ 99.5%, SLA ≥ 99.0%.",
+          "unit": "%",
+          "width": 4,
+          "showLegend": true,
+          "expr": [
+            "100 * (sum(increase(mempalace_http_requests_total{route=~\"/api/.*\",status!~\"5..\"}[28d])) or vector(0)) / sum(increase(mempalace_http_requests_total{route=~\"/api/.*\"}[28d]))",
+            "vector(99.5)",
+            "vector(99)"
+          ],
+          "alias": [
+            "SLI-1 (28d)",
+            "SLO 99.5%",
+            "SLA 99.0%"
+          ]
+        },
+        {
+          "title": "SLA-2. Скорость API (28d)",
+          "description": "SLO ≥ 95%, SLA ≥ 90% запросов ≤ 500 мс.",
+          "unit": "%",
+          "width": 4,
+          "showLegend": true,
+          "expr": [
+            "100 * (sum(increase(mempalace_http_request_duration_seconds_bucket{route=~\"/api/.*\",le=\"0.5\"}[28d])) or vector(0)) / sum(increase(mempalace_http_request_duration_seconds_count{route=~\"/api/.*\"}[28d]))",
+            "vector(95)",
+            "vector(90)"
+          ],
+          "alias": [
+            "SLI-2 (28d)",
+            "SLO 95%",
+            "SLA 90%"
+          ]
+        },
+        {
+          "title": "SLA-3. Успешность входа (28d)",
+          "description": "SLO ≥ 99%, SLA ≥ 98%.",
+          "unit": "%",
+          "width": 4,
+          "showLegend": true,
+          "expr": [
+            "100 * (sum(increase(mempalace_auth_logins_total{result=\"success\"}[28d])) or vector(0)) / sum(increase(mempalace_auth_logins_total[28d]))",
+            "vector(99)",
+            "vector(98)"
+          ],
+          "alias": [
+            "SLI-3 (28d)",
+            "SLO 99%",
+            "SLA 98%"
+          ]
+        }
+      ]
+    }
+  ]
+}

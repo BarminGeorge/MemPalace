@@ -71,7 +71,7 @@ func New() *Metrics {
 		authLogins: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Namespace: "mempalace",
 			Name:      "auth_logins_total",
-			Help:      "Login attempts after the OAuth profile is accepted, by provider and result.",
+			Help:      "OAuth login attempts, by provider and result.",
 		}, []string{"provider", "result"}),
 	}
 	m.registry.MustRegister(

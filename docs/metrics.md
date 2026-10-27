@@ -81,7 +81,7 @@ Registry отдельный, не `prometheus.DefaultRegisterer`: тесты н�
 | `mempalace_round_checks_total` | counter | `type`, `result` (`success`/`failure`) | Завершённые проверки; `failure` — валидный, но неверный ответ | `rounds.Service.CheckRound` после `MarkChecked` |
 | `mempalace_round_check_duration_seconds` | histogram | `type` | Время от создания раунда до проверки (Show + Recall) | `CheckRound`: `s.now() - round.CreatedAt` |
 | `mempalace_round_accuracy_ratio` | histogram | `type` | Доля верных позиций в ответе, `[0..1]` | `CheckRound`: `correct / len(diff)` |
-| `mempalace_auth_logins_total` | counter | `provider`, `result` (`success`/`failure`) | Входы после принятия OAuth-профиля | `auth.AuthService.Login` |
+| `mempalace_auth_logins_total` | counter | `provider`, `result` (`success`/`failure`) | Результаты попыток OAuth-входа | `auth.AuthService.Login`; ошибки до `Login` — в `api/auth` |
 
 Бакеты:
 
@@ -104,9 +104,9 @@ Registry отдельный, не `prometheus.DefaultRegisterer`: тесты н�
   считаются ни в `success`, ни в `failure`.
 - `duration` считается по часам сервиса (`s.now()`), а не по `now()` из
   `MarkChecked`: результат воспроизводим в тестах, расхождение — миллисекунды.
-- `login failure` — профиль отклонён (`ErrAuthFailed`) либо не удалось
-  создать пользователя/сессию. Сбои OAuth до вызова `Login` (state, exchange)
-  остаются в логах и HTTP-метриках; отдельная метрика — в § «Расширение».
+- `login failure` — профиль отклонён (`ErrAuthFailed`), не удалось создать
+  пользователя/сессию, либо OAuth-вход завершился ошибкой до вызова `Login`
+  (провайдер отключён, неверный state, истёкший flow, ошибка exchange).
 
 ### Слои и проводка
 

@@ -1,2 +1,15 @@
 grafana:
   enabled: false
+vmsingle:
+  spec:
+    extraArgs:
+      vmui.customDashboardsPath: /vmui-dashboards
+    volumes:
+      - name: vmui-dashboards
+        configMap:
+          name: mempalace-vmui-dashboards
+          optional: true
+    volumeMounts:
+      - name: vmui-dashboards
+        mountPath: /vmui-dashboards
+        readOnly: true
