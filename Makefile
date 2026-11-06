@@ -1,4 +1,4 @@
-.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui helm-repos
+.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui telegram-secret helm-repos
 
 build:
 	cd backend && go build ./...
@@ -87,24 +87,38 @@ logs-down:
 	helm uninstall collector --namespace logging
 	helm uninstall vls --namespace logging
 
+# http://logs.mempalace.local/select/vmui/
 logs-ui:
 	kubectl -n logging port-forward svc/vls-victoria-logs-single-server 9428:9428
 
 MONITORING_NS ?= monitoring
 VM_RELEASE ?= vm
 VM_VERSION ?= 0.95.2
+TELEGRAM_BOT_TOKEN ?=
 
 metrics-up: helm-repos
-	helm upgrade --install $(VM_RELEASE) vm/victoria-metrics-k8s-stack --version $(VM_VERSION) --namespace $(MONITORING_NS) --create-namespace --wait --timeout 10m -f deploy/k8s/monitoring/vm-values.yaml
+	helm upgrade --install $(VM_RELEASE) vm/victoria-metrics-k8s-stack --version $(VM_VERSION) --namespace $(MONITORING_NS) --create-namespace --wait --timeout 10m -f deploy/k8s/monitoring/vm-values.yaml -f deploy/k8s/alerting/alertmanager-values.yaml
+	$(MAKE) telegram-secret
 	kubectl apply -n $(MONITORING_NS) -f deploy/k8s/monitoring/vmpodscrape.yaml
 	kubectl apply -f deploy/k8s/monitoring/slo-prober.yaml
+	kubectl apply -f deploy/k8s/alerting/vm-rule-business.yaml -f deploy/k8s/alerting/vm-rule-runtime.yaml
 	$(MAKE) metrics-dashboard
 
 metrics-down:
+	kubectl delete -f deploy/k8s/alerting/vm-rule-business.yaml -f deploy/k8s/alerting/vm-rule-runtime.yaml --ignore-not-found
 	kubectl delete -f deploy/k8s/monitoring/slo-prober.yaml --ignore-not-found
 	kubectl delete -n $(MONITORING_NS) -f deploy/k8s/monitoring/vmpodscrape.yaml --ignore-not-found
 	kubectl -n $(MONITORING_NS) delete configmap mempalace-vmui-dashboards --ignore-not-found
 	helm uninstall $(VM_RELEASE) --namespace $(MONITORING_NS) --ignore-not-found
+
+TELEGRAM_SECRET_FILE ?= deploy/k8s/alerting/telegram-secret.yaml
+
+telegram-secret:
+ifeq ($(strip $(TELEGRAM_BOT_TOKEN)),)
+	kubectl apply -f $(TELEGRAM_SECRET_FILE)
+else
+	kubectl create secret generic alertmanager-telegram -n $(MONITORING_NS) --from-literal=bot-token="$(TELEGRAM_BOT_TOKEN)" --dry-run=client -o yaml | kubectl apply -f -
+endif
 
 metrics-dashboard:
 	kubectl -n $(MONITORING_NS) create configmap mempalace-vmui-dashboards --from-file=deploy/k8s/monitoring/vmui-dashboard.json --dry-run=client -o yaml | kubectl apply -f -

@@ -1,0 +1,79 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: mempalace-slo
+  namespace: monitoring
+  labels:
+    app: mempalace
+    layer: slo
+spec:
+  groups:
+    - name: mempalace.slo
+      interval: 30s
+      rules:
+        
+        - alert: MemPalaceAPIAvailabilityFastBurn
+          expr: |
+            (
+              sum(rate(mempalace_http_requests_total{route=~"/api/.*",status=~"5.."}[5m]))
+              /
+              sum(rate(mempalace_http_requests_total{route=~"/api/.*"}[5m]))
+            ) > 0.072
+            and
+            (
+              sum(rate(mempalace_http_requests_total{route=~"/api/.*",status=~"5.."}[1h]))
+              /
+              sum(rate(mempalace_http_requests_total{route=~"/api/.*"}[1h]))
+            ) > 0.072
+          for: 2m
+          labels:
+            severity: critical
+            slo: SLO-1
+            service: mempalace
+          annotations:
+            summary: "MemPalace API: fast burn SLO-1 (доступность)"
+            description: "Доля 5xx > 7.2% на 5m и 1h. Бюджет ошибок SLO-1 (0.5%) выгорает за ~сутки."
+
+        - alert: MemPalaceAPISlowRequestsFastBurn
+          expr: |
+            (
+              1 -
+              (
+                sum(rate(mempalace_http_request_duration_seconds_bucket{route=~"/api/.*",le="0.5"}[5m]))
+                /
+                sum(rate(mempalace_http_request_duration_seconds_count{route=~"/api/.*"}[5m]))
+              )
+            ) > 0.72
+            and
+            (
+              1 -
+              (
+                sum(rate(mempalace_http_request_duration_seconds_bucket{route=~"/api/.*",le="0.5"}[1h]))
+                /
+                sum(rate(mempalace_http_request_duration_seconds_count{route=~"/api/.*"}[1h]))
+              )
+            ) > 0.72
+          for: 5m
+          labels:
+            severity: critical
+            slo: SLO-2
+            service: mempalace
+          annotations:
+            summary: "MemPalace API: fast burn SLO-2 (скорость)"
+            description: "Доля запросов > 500ms > 72% на 5m и 1h. Тормозит вся система, SLA-2 под угрозой."
+
+        - alert: MemPalaceAuthFailureRateCritical
+          expr: |
+            (
+              sum(rate(mempalace_auth_logins_total{result!="success"}[5m]))
+              /
+              sum(rate(mempalace_auth_logins_total[5m]))
+            ) > 0.20
+          for: 5m
+          labels:
+            severity: critical
+            slo: SLO-3
+            service: mempalace
+          annotations:
+            summary: "MemPalace: массовые отказы входа (> 20%)"
+            description: "Бюджет SLO-3 (1%), 20% — в 20 раз хуже. Пользователи не могут войти."

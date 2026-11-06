@@ -1,0 +1,49 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: mempalace-runtime
+  namespace: monitoring
+  labels:
+    app: mempalace
+    layer: runtime
+spec:
+  groups:
+    - name: mempalace.runtime
+      interval: 15s
+      rules:
+        - alert: MemPalaceTargetDown
+          expr: |
+            (
+              up{namespace=~"stage|prod", job=~"app|postgres"}
+              or
+              probe_success{job="mempalace-probe"}
+            ) == 0
+          for: 2m
+          labels:
+            severity: critical
+            service: mempalace
+          annotations:
+            summary: "MemPalace target down ({{ $labels.job }})"
+            description: "Цель не скрейпится более 2m. Все три SLO под угрозой."
+
+        - alert: MemPalacePostgresDown
+          expr: pg_up == 0
+          for: 2m
+          labels:
+            severity: critical
+            service: mempalace
+            component: postgres
+          annotations:
+            summary: "MemPalace: PostgreSQL недоступен"
+            description: "pg_up=0 более 2m. Ни один SLO удержать нельзя."
+
+        - alert: MemPalaceGoroutineLeak
+          expr: go_goroutines{job="app", namespace=~"stage|prod"} > 500
+          for: 10m
+          labels:
+            severity: warning
+            service: mempalace
+            component: runtime
+          annotations:
+            summary: "MemPalace: утечка горутин ({{ $value }} > 500)"
+            description: "Число горутин держится выше 500 более 10m. Похоже на утечку — растёт память и деградирует рантайм."
