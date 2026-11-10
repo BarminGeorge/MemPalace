@@ -1,5 +1,13 @@
 grafana:
-  enabled: false
+  enabled: true
+  adminUser: admin
+  service:
+    type: ClusterIP
+    port: 80
+  ingress:
+    enabled: false
+  persistence:
+    enabled: false
 vmsingle:
   spec:
     extraArgs:

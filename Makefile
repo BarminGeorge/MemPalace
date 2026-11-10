@@ -1,4 +1,4 @@
-.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui telegram-secret helm-repos
+.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui telegram-secret helm-repos grafana-dashboards grafana-ui
 
 build:
 	cd backend && go build ./...
@@ -103,12 +103,14 @@ metrics-up: helm-repos
 	kubectl apply -f deploy/k8s/monitoring/slo-prober.yaml
 	kubectl apply -f deploy/k8s/alerting/vm-rule-business.yaml -f deploy/k8s/alerting/vm-rule-runtime.yaml
 	$(MAKE) metrics-dashboard
+	$(MAKE) grafana-dashboards
 
 metrics-down:
 	kubectl delete -f deploy/k8s/alerting/vm-rule-business.yaml -f deploy/k8s/alerting/vm-rule-runtime.yaml --ignore-not-found
 	kubectl delete -f deploy/k8s/monitoring/slo-prober.yaml --ignore-not-found
 	kubectl delete -n $(MONITORING_NS) -f deploy/k8s/monitoring/vmpodscrape.yaml --ignore-not-found
 	kubectl -n $(MONITORING_NS) delete configmap mempalace-vmui-dashboards --ignore-not-found
+	kubectl -n $(MONITORING_NS) delete configmap mempalace-grafana-dashboards --ignore-not-found
 	helm uninstall $(VM_RELEASE) --namespace $(MONITORING_NS) --ignore-not-found
 
 TELEGRAM_SECRET_FILE ?= deploy/k8s/alerting/telegram-secret.yaml
@@ -125,3 +127,11 @@ metrics-dashboard:
 
 metrics-vmui:
 	kubectl -n $(MONITORING_NS) port-forward svc/vmsingle-vm-victoria-metrics-k8s-stack 8428:8428
+
+grafana-dashboards:
+	kubectl -n $(MONITORING_NS) create configmap mempalace-grafana-dashboards --from-file=deploy/k8s/monitoring/grafana/dashboards --dry-run=client -o yaml | kubectl label --local -f - grafana_dashboard=1 -o yaml | kubectl apply -f -
+
+#  URL: http://localhost:3000, Логин: admin
+# пароль: kubectl -n monitoring get secret vm-grafana -o jsonpath="{.data.admin-password}" | % { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($_)) }
+grafana-ui:
+	kubectl -n $(MONITORING_NS) port-forward svc/vm-grafana 3000:80
