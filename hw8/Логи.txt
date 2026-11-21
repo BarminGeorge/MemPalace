@@ -1,0 +1,278 @@
+PS C:\Users\energ\MemPalace> make demo-rolling
+"C:/Program Files/Git/bin/bash.exe" deploy/k8s/strategies/demo.sh rolling
+  port-forward http://127.0.0.1:8888 -> envoy-gateway-system/svc/envoy-mempalace-demo-mempalace-30ef01f9:80
+deployment.apps/app-blue image updated
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+deployment "app-blue" successfully rolled out
+
+=== Rolling Update: deployment/app-blue (1.0.0 -> 2.0.0) ===
+NAME                         TRACK   READY   IMAGE
+app-blue-84d46b4f84-gj5m7    blue    true    mempalace:1.0.0
+app-blue-84d46b4f84-n4qjq    blue    true    mempalace:1.0.0
+app-green-7f8b8d95db-47dh7   green   true    mempalace:2.0.0
+app-green-7f8b8d95db-mmv7v   green   true    mempalace:2.0.0
+  requests: 20
+  version split:
+      20  v1.0.0
+  replica split:
+       7  app-blue-84d46b4f84-gj5m7
+      13  app-blue-84d46b4f84-n4qjq
+
+=== Triggering rollout: mempalace:1.0.0 -> mempalace:2.0.0 ===
+deployment.apps/app-blue image updated
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+deployment "app-blue" successfully rolled out
+
+=== Timeline during Rolling Update (5s buckets) ===
+  t+ 0s  v1.0.0 8 req
+  t+ 0s  v2.0.0 1 req
+  t+ 5s  v1.0.0 4 req
+  t+ 5s  v2.0.0 4 req
+  t+10s  v1.0.0 2 req
+  t+10s  v2.0.0 6 req
+  t+15s  v2.0.0 1 req
+
+=== After rollout (all replicas on v2.0.0) ===
+NAME                         TRACK   READY   IMAGE
+app-blue-6d67448bc5-mkstg    blue    true    mempalace:2.0.0
+app-blue-6d67448bc5-mpxtt    blue    true    mempalace:2.0.0
+app-green-7f8b8d95db-47dh7   green   true    mempalace:2.0.0
+app-green-7f8b8d95db-mmv7v   green   true    mempalace:2.0.0
+  requests: 20
+  version split:
+      20  v2.0.0
+  replica split:
+       7  app-blue-6d67448bc5-mkstg
+      13  app-blue-6d67448bc5-mpxtt
+  Recent logs from app-blue pods:
+[pod/app-blue-6d67448bc5-mpxtt/app] {"timestamp":"2026-11-21T12:46:57.041669742Z","level":"info","message":"using postgres store","service.name":"mempalace"}
+[pod/app-blue-6d67448bc5-mpxtt/app] {"timestamp":"2026-11-21T12:46:57.046488736Z","level":"info","message":"listening","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mpxtt","port":"8080","metrics_port":"9090"}
+[pod/app-blue-6d67448bc5-mpxtt/app] {"timestamp":"2026-11-21T12:47:01.262301899Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mpxtt","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-6d67448bc5-mpxtt/app] {"timestamp":"2026-11-21T12:47:02.559221588Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mpxtt","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-6d67448bc5-mpxtt/app] {"timestamp":"2026-11-21T12:47:03.268803261Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mpxtt","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-6d67448bc5-mpxtt/app] {"timestamp":"2026-11-21T12:47:05.156657105Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mpxtt","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-6d67448bc5-mkstg/app] {"timestamp":"2026-11-21T12:46:59.486903901Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mkstg","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-6d67448bc5-mkstg/app] {"timestamp":"2026-11-21T12:47:00.036686927Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mkstg","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-6d67448bc5-mkstg/app] {"timestamp":"2026-11-21T12:47:00.689073268Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mkstg","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-6d67448bc5-mkstg/app] {"timestamp":"2026-11-21T12:47:01.827468285Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mkstg","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-6d67448bc5-mkstg/app] {"timestamp":"2026-11-21T12:47:03.962155892Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mkstg","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-6d67448bc5-mkstg/app] {"timestamp":"2026-11-21T12:47:04.559135217Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-blue-6d67448bc5-mkstg","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+  Rolling update finished on v2.0.0. Optional rollback: make demo-rolling-undo
+
+
+
+  
+PS C:\Users\energ\MemPalace> make demo-bg     
+"C:/Program Files/Git/bin/bash.exe" deploy/k8s/strategies/demo.sh bg
+  port-forward http://127.0.0.1:8888 -> envoy-gateway-system/svc/envoy-mempalace-demo-mempalace-30ef01f9:80
+deployment.apps/app-blue image updated
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app-blue" rollout to finish: 1 old replicas are pending termination...
+deployment "app-blue" successfully rolled out
+
+=== Blue/Green -> app-blue (expect 100% v1.0.0) ===
+httproute.gateway.networking.k8s.io/mempalace configured
+  sample response: {"instance":"app-blue-84d46b4f84-r2hr2","version":"1.0.0"}
+  requests: 40
+  version split:
+      40  v1.0.0
+  replica split:
+      20  app-blue-84d46b4f84-j5zrq
+      20  app-blue-84d46b4f84-r2hr2
+  pod logs (/api/config x 10): app-blue=+10, app-green=+0
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T12:49:06.032954619Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T12:49:06.077838906Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T12:49:06.165289508Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T12:49:06.215363698Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T12:48:42.881780206Z","level":"info","message":"config loaded","service.name":"mempalace","source":"appsettings.json"}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T12:48:42.883185465Z","level":"info","message":"using postgres store","service.name":"mempalace"}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T12:48:42.888369701Z","level":"info","message":"listening","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","port":"8080","metrics_port":"9090"}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T12:49:06.120556449Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+
+=== Blue/Green -> app-green (expect 100% v2.0.0) ===
+httproute.gateway.networking.k8s.io/mempalace configured
+  sample response: {"instance":"app-green-7f8b8d95db-mmv7v","version":"2.0.0"}
+  requests: 40
+  version split:
+      40  v2.0.0
+  replica split:
+      20  app-green-7f8b8d95db-47dh7
+      20  app-green-7f8b8d95db-mmv7v
+  pod logs (/api/config x 10): app-blue=+0, app-green=+10
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T12:49:20.877282657Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T12:49:20.921043776Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T12:49:21.060790431Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T12:49:21.203970233Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T12:49:20.965886183Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T12:49:21.013474846Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T12:49:21.109516133Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T12:49:21.159774615Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+
+=== Instant Rollback: green -> blue ===
+
+=== Blue/Green -> app-blue (expect 100% v1.0.0) ===
+httproute.gateway.networking.k8s.io/mempalace configured
+  sample response: {"instance":"app-blue-84d46b4f84-r2hr2","version":"1.0.0"}
+  requests: 40
+  version split:
+      40  v1.0.0
+  replica split:
+      25  app-blue-84d46b4f84-j5zrq
+      15  app-blue-84d46b4f84-r2hr2
+  pod logs (/api/config x 10): app-blue=+10, app-green=+0
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T12:49:36.863517548Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T12:49:36.95804961Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T12:49:37.002871525Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T12:49:37.095777624Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T12:49:36.770676936Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T12:49:36.911661961Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T12:49:37.046245218Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T12:49:37.142607735Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+
+
+
+
+
+
+PS C:\Users\energ\MemPalace> make demo-canary
+"C:/Program Files/Git/bin/bash.exe" deploy/k8s/strategies/demo.sh canary
+  port-forward http://127.0.0.1:8888 -> envoy-gateway-system/svc/envoy-mempalace-demo-mempalace-30ef01f9:80
+
+=== Canary 90/10 (app-blue=90%, app-green=10%) ===
+httproute.gateway.networking.k8s.io/mempalace configured
+  app-blue: weight=90
+  app-green: weight=10
+  requests: 100
+  version split:
+      92  v1.0.0
+       8  v2.0.0
+  replica split:
+      49  app-blue-84d46b4f84-j5zrq
+      43  app-blue-84d46b4f84-r2hr2
+       4  app-green-7f8b8d95db-47dh7
+       4  app-green-7f8b8d95db-mmv7v
+  pod logs (/api/config x 30): app-blue=+26, app-green=+4
+
+=== Canary 50/50 (app-blue=50%, app-green=50%) ===
+httproute.gateway.networking.k8s.io/mempalace configured
+  app-blue: weight=50
+  app-green: weight=50
+  requests: 100
+  version split:
+      52  v1.0.0
+      48  v2.0.0
+  replica split:
+      26  app-blue-84d46b4f84-j5zrq
+      26  app-blue-84d46b4f84-r2hr2
+      26  app-green-7f8b8d95db-47dh7
+      22  app-green-7f8b8d95db-mmv7v
+  pod logs (/api/config x 30): app-blue=+15, app-green=+15
+
+=== Canary 0/100 (app-blue=0%, app-green=100%) ===
+httproute.gateway.networking.k8s.io/mempalace configured
+  app-blue: weight=0
+  app-green: weight=100
+  requests: 100
+  version split:
+     100  v2.0.0
+  replica split:
+      54  app-green-7f8b8d95db-47dh7
+      46  app-green-7f8b8d95db-mmv7v
+  pod logs (/api/config x 30): app-blue=+0, app-green=+30
+
+
+
+
+PS C:\Users\energ\MemPalace> make demo-ab
+"C:/Program Files/Git/bin/bash.exe" deploy/k8s/strategies/demo.sh ab
+  port-forward http://127.0.0.1:8888 -> envoy-gateway-system/svc/envoy-mempalace-demo-mempalace-30ef01f9:80
+
+=== A/B routing by header (X-Audience: beta -> app-green v2.0.0, default -> app-blue v1.0.0) ===
+httproute.gateway.networking.k8s.io/mempalace configured
+  no header:        {"instance":"app-blue-84d46b4f84-j5zrq","version":"1.0.0"}
+  X-Audience: beta: {"instance":"app-green-7f8b8d95db-mmv7v","version":"2.0.0"}
+
+=== Audience A (no header -> 100% v1.0.0) ===
+  requests: 40
+  version split:
+      40  v1.0.0
+  replica split:
+      19  app-blue-84d46b4f84-j5zrq
+      21  app-blue-84d46b4f84-r2hr2
+  pod logs (/api/config x 10): app-blue=+10, app-green=+0
+
+=== Audience B (X-Audience: beta -> 100% v2.0.0) ===
+  requests: 40
+  version split:
+      40  v2.0.0
+  replica split:
+      20  app-green-7f8b8d95db-47dh7
+      20  app-green-7f8b8d95db-mmv7v
+  pod logs (/api/config x 10): app-blue=+0, app-green=+10
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T12:59:32.011861123Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T12:59:32.284153448Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T13:00:31.661664348Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T13:00:31.832345694Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T13:00:31.898665174Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T13:00:31.965262952Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T13:00:32.025373113Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T13:00:32.07798502Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+
+
+
+
+
+PS C:\Users\energ\MemPalace> make demo-shadow
+"C:/Program Files/Git/bin/bash.exe" deploy/k8s/strategies/demo.sh shadow
+  port-forward http://127.0.0.1:8888 -> envoy-gateway-system/svc/envoy-mempalace-demo-mempalace-30ef01f9:80
+
+=== Shadow (RequestMirror): client answered by app-blue (v1.0.0), copy mirrored to app-green (v2.0.0) ===
+httproute.gateway.networking.k8s.io/mempalace configured
+  client response: {"instance":"app-blue-84d46b4f84-j5zrq","version":"1.0.0"}
+  requests: 30
+  version split:
+      30  v1.0.0
+  replica split:
+      16  app-blue-84d46b4f84-j5zrq
+      14  app-blue-84d46b4f84-r2hr2
+  pod logs (/api/config x 20): app-blue=+20, app-green=+20
+
+=== Primary logs (app-blue v1.0.0) ===
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T13:01:40.629485186Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T13:01:40.682935669Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T13:01:40.740054858Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-j5zrq/app] {"timestamp":"2026-11-21T13:01:40.797664446Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-j5zrq","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T13:01:40.458124437Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T13:01:40.51619992Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T13:01:40.861586221Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-blue-84d46b4f84-r2hr2/app] {"timestamp":"2026-11-21T13:01:40.93986118Z","level":"info","message":"request","service.name":"mempalace","version":"1.0.0","instance":"app-blue-84d46b4f84-r2hr2","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+
+=== Mirrored shadow logs (app-green v2.0.0) ===
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T13:01:40.458113387Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T13:01:40.516256978Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T13:01:40.577586465Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-47dh7/app] {"timestamp":"2026-11-21T13:01:40.740086152Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-47dh7","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T13:01:40.683049178Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T13:01:40.797717292Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T13:01:40.861558127Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
+[pod/app-green-7f8b8d95db-mmv7v/app] {"timestamp":"2026-11-21T13:01:40.939361161Z","level":"info","message":"request","service.name":"mempalace","version":"2.0.0","instance":"app-green-7f8b8d95db-mmv7v","method":"GET","path":"/api/config","controller":"config.get","status":200,"ms":0}
