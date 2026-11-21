@@ -92,7 +92,8 @@ flowchart TB
 - `controller` — корзина по маршруту: `rounds.create`, `rounds.check`,
   `auth.login`, `auth.callback`, `auth.me`, `auth.logout`, `config.get`,
   всё остальное — `static`.
-- Тихие пробы не пишутся вообще: `/healthz`, `/api/version` (`skipLog`).
+- Тихие пробы не пишутся вообще: `/healthz`, `/livez`, `/readyz`, `/api/version`
+  (`skipLog`).
 - Уровень по статусу: 2xx → info, 4xx → warn, 5xx → error.
 - Паники gin превращаются в `error`-строку `panic` (со стеком) и JSON-ответ
   500 `{"error":"internal error"}` (`recoveryLogger`), в stderr ничего не

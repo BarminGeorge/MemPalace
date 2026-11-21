@@ -38,6 +38,7 @@ type Deps struct {
 	Limits        game.Limits
 	AuthProviders []string
 	Version       string
+	Instance      string
 }
 
 func NewMux(d Deps) http.Handler {
@@ -52,7 +53,8 @@ func NewMux(d Deps) http.Handler {
 	})
 	rounds.Register(engine, rounds.Deps{Rounds: d.Rounds, Auth: d.Auth, Limits: d.Limits})
 	meta.Register(engine, meta.Deps{
-		Limits: d.Limits, AuthProviders: d.AuthProviders, Version: d.Version, CheckHealth: d.CheckHealth,
+		Limits: d.Limits, AuthProviders: d.AuthProviders, Version: d.Version,
+		Instance: d.Instance, CheckHealth: d.CheckHealth,
 	})
 	static.Register(engine, d.WebDir)
 	return engine

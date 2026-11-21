@@ -17,14 +17,17 @@ type Deps struct {
 	Limits        game.Limits
 	AuthProviders []string
 	Version       string
+	Instance      string
 	CheckHealth   func(context.Context) bool
 	HealthTimeout time.Duration
 }
 
 func Register(engine *gin.Engine, d Deps) {
 	engine.GET("/api/config", handleConfig(d.Limits, d.AuthProviders))
-	engine.GET("/api/version", handleVersion(d.Version))
+	engine.GET("/api/version", handleVersion(d.Version, d.Instance))
 	engine.GET("/healthz", handleHealth(d.CheckHealth, d.HealthTimeout))
+	engine.GET("/readyz", handleHealth(d.CheckHealth, d.HealthTimeout))
+	engine.GET("/livez", handleLive)
 }
 
 func handleConfig(limits game.Limits, authProviders []string) gin.HandlerFunc {
@@ -52,14 +55,22 @@ func handleConfig(limits game.Limits, authProviders []string) gin.HandlerFunc {
 	}
 }
 
-func handleVersion(version string) gin.HandlerFunc {
+func handleVersion(version, instance string) gin.HandlerFunc {
 	if version == "" {
 		version = "dev"
 	}
+	if instance == "" {
+		instance = "unknown"
+	}
 	return func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
-		httpx.WriteJSON(c, http.StatusOK, gin.H{"version": version})
+		httpx.WriteJSON(c, http.StatusOK, gin.H{"version": version, "instance": instance})
 	}
+}
+
+func handleLive(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	httpx.WriteJSON(c, http.StatusOK, gin.H{"ok": true})
 }
 
 func handleHealth(checkHealth func(context.Context) bool, timeout time.Duration) gin.HandlerFunc {

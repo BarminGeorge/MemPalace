@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -45,9 +46,11 @@ func runServe(ctx context.Context, cfg config.Config, version string, logger *sl
 	appMetrics := metrics.New()
 	svc := roundsvc.New(roundRepo, random.CryptoRand{}, random.UUIDv7Gen{}, cfg.Limits, cfg.RoundTTL, appMetrics)
 	authSvc := authsvc.New(postgres.NewUser(pool), postgres.NewSession(pool), random.UUIDv7Gen{}, sessionTTL(cfg), appMetrics)
+	instance := instanceName()
+	logger = withInstance(logger, version, instance)
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      buildMux(cfg, svc, authSvc, providers, appMetrics, version, func(ctx context.Context) bool { return roundRepo.Ping(ctx) == nil }),
+		Handler:      buildMux(cfg, svc, authSvc, providers, appMetrics, version, instance, func(ctx context.Context) bool { return roundRepo.Ping(ctx) == nil }),
 		ReadTimeout:  cfg.ReadTimeout,
 		WriteTimeout: cfg.WriteTimeout,
 	}
@@ -103,13 +106,21 @@ func buildProviders(ctx context.Context, cfg config.Config, logger *slog.Logger)
 	return providers
 }
 
-func buildMux(cfg config.Config, svc *roundsvc.Service, authSvc *authsvc.AuthService, providers *oauth.Providers, appMetrics api.HTTPMetrics, version string, checkHealth func(context.Context) bool) http.Handler {
+func buildMux(cfg config.Config, svc *roundsvc.Service, authSvc *authsvc.AuthService, providers *oauth.Providers, appMetrics api.HTTPMetrics, version, instance string, checkHealth func(context.Context) bool) http.Handler {
 	return api.NewMux(api.Deps{
 		Rounds: svc, Auth: authSvc, Providers: providers, Metrics: appMetrics,
 		AuthCfg:    session.AuthConfig{BaseURL: cfg.OAuthBaseURL, Env: cfg.Env},
 		SessionTTL: cfg.SessionTTL, CheckHealth: checkHealth, WebDir: cfg.WebDir,
-		Limits: cfg.Limits, AuthProviders: cfg.AuthProviders(), Version: version,
+		Limits: cfg.Limits, AuthProviders: cfg.AuthProviders(), Version: version, Instance: instance,
 	})
+}
+
+func instanceName() string {
+	name, err := os.Hostname()
+	if err != nil || name == "" {
+		return "unknown"
+	}
+	return name
 }
 
 func awaitShutdown(server *http.Server, ctx context.Context, timeout time.Duration, logger *slog.Logger) {

@@ -86,7 +86,7 @@ backend/                         # Go module (module mempalace)
 │       ├── auth/                # login/callback/me/logout + per-IP limiter
 │       ├── session/             # session cookie helpers + RequireSession
 │       ├── rounds/              # round handlers + request DTOs
-│       ├── meta/                # /api/config, /api/version, /healthz
+│       ├── meta/                # /api/config, /api/version, /livez, /readyz
 │       ├── static/              # serves frontend/web/
 │       ├── middleware/          # metrics, request logging, panic recovery
 │       └── httpx/               # JSON/error mapping (400/401/404/405/429/500/503)
@@ -234,7 +234,11 @@ setup.html --Start--> memorize.html --(countdown 0 | I'm ready)--> recall.html -
   `service` validates/generates against it, `GET /api/config` publishes the
   public subset, and the frontend builds sliders/inputs from it — backend
   validation and UI can never disagree.
-- `GET /healthz` checks DB ping.
+- `GET /livez` proves the process is up; `GET /readyz` (and the legacy
+  `/healthz` alias) pings the DB, so a database outage removes a replica from
+  Service endpoints without restarting it.
+- `GET /api/version` returns the build version and the pod hostname
+  (`instance`), which makes replica/strategy rollouts observable.
 - Metrics: `client_golang` on a separate listener (`METRICS_PORT`, default
   9090); PostgreSQL metrics come from a `postgres_exporter` sidecar. Business
   metrics (rounds created/checked, check duration, answer accuracy, logins)

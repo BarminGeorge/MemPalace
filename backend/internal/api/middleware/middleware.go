@@ -88,7 +88,12 @@ func RecoveryLogger() gin.HandlerFunc {
 }
 
 func skipLog(path string) bool {
-	return path == "/healthz" || path == "/api/version"
+	switch path {
+	case "/healthz", "/livez", "/readyz", "/api/version":
+		return true
+	default:
+		return false
+	}
 }
 
 func controllerFor(c *gin.Context) string {

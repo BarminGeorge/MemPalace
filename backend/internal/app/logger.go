@@ -21,6 +21,12 @@ func newLoggerTo(w io.Writer) *slog.Logger {
 	return logger
 }
 
+func withInstance(logger *slog.Logger, version, instance string) *slog.Logger {
+	logger = logger.With("version", version, "instance", instance)
+	slog.SetDefault(logger)
+	return logger
+}
+
 func validateRuntime(cfg config.Config) error {
 	if strings.TrimSpace(cfg.DatabaseURL) == "" {
 		return errors.New("DATABASE_URL is required (local PG: docker compose -f deploy/docker-compose.yml up --build)")

@@ -144,10 +144,11 @@ paths:
       description: >-
         Immutable release id baked in at build time (`Dockerfile ARG VERSION`
         via ldflags `-X main.version`); `"dev"` outside Docker.
-        Served with `Cache-Control: no-store`. Public.
+        `instance` is the pod hostname, so a caller can see which replica
+        answered. Served with `Cache-Control: no-store`. Public.
       responses:
         '200':
-          description: Version string.
+          description: Version and instance.
           content:
             application/json:
               schema:
@@ -155,8 +156,10 @@ paths:
   /healthz:
     get:
       tags: [ops]
-      summary: Health probe
-      description: Returns 200 when the DB ping succeeds, else 503. Public.
+      summary: Health probe (readiness alias)
+      description: >-
+        Kept for compatibility. Returns 200 when the DB ping succeeds, else
+        503. `/readyz` is the Kubernetes readiness probe. Public.
       responses:
         '200':
           description: Healthy.
@@ -170,6 +173,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /readyz:
+    get:
+      tags: [ops]
+      summary: Readiness probe
+      description: Returns 200 when the DB ping succeeds, else 503. Public.
+      responses:
+        '200':
+          description: Ready to serve traffic.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: DB not ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /livez:
+    get:
+      tags: [ops]
+      summary: Liveness probe
+      description: >-
+        Returns 200 while the process can answer HTTP. It deliberately does
+        not touch external dependencies. Public.
+      responses:
+        '200':
+          description: Process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
   /api/auth/login/{provider}:
     get:
       tags: [auth]
@@ -454,12 +489,16 @@ components:
           example: [google, github]
     VersionResponse:
       type: object
-      required: [version]
+      required: [version, instance]
       properties:
         version:
           type: string
           description: Build version (`dev` outside Docker).
           example: 1.2.3
+        instance:
+          type: string
+          description: Pod hostname that served the request.
+          example: app-v2-7c9f8d5b6-4xk2p
     HealthResponse:
       type: object
       required: [ok]

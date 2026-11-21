@@ -28,3 +28,20 @@ func TestNewLoggerToEmitsJSON(t *testing.T) {
 		t.Errorf("message: want listening, got %v", line["message"])
 	}
 }
+
+func TestWithInstanceAttachesVersionAndInstanceToDefaultLogger(t *testing.T) {
+	var buf bytes.Buffer
+	logger := withInstance(newLoggerTo(&buf), "2.0.0", "app-green-abc")
+	logger.Info("request", "path", "/api/config")
+
+	var line map[string]any
+	if err := json.Unmarshal(bytes.TrimSpace(buf.Bytes()), &line); err != nil {
+		t.Fatalf("log line is not JSON: %v (%q)", err, buf.String())
+	}
+	if line["version"] != "2.0.0" {
+		t.Errorf("version: want 2.0.0, got %v", line["version"])
+	}
+	if line["instance"] != "app-green-abc" {
+		t.Errorf("instance: want app-green-abc, got %v", line["instance"])
+	}
+}
