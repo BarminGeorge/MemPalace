@@ -1,4 +1,4 @@
-.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui telegram-secret helm-repos grafana-dashboards grafana-ui
+.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui telegram-secret helm-repos grafana-dashboards grafana-ui demo-up demo-down demo-forward demo-logs demo-status demo-rolling demo-rolling-undo demo-bg demo-canary demo-ab demo-shadow
 
 build:
 	cd backend && go build ./...
@@ -135,3 +135,15 @@ grafana-dashboards:
 # пароль: kubectl -n monitoring get secret vm-grafana -o jsonpath="{.data.admin-password}" | % { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($_)) }
 grafana-ui:
 	kubectl -n $(MONITORING_NS) port-forward svc/vm-grafana 3000:80
+
+# Deployment strategies demo: minikube + Envoy Gateway Gateway API.
+DEMO_SH := deploy/k8s/strategies/demo.sh
+ifeq ($(OS),Windows_NT)
+DEMO_BASH := "C:/Program Files/Git/bin/bash.exe"
+else
+DEMO_BASH := bash
+endif
+
+demo-up demo-down demo-forward demo-logs demo-status demo-rolling demo-rolling-undo demo-bg demo-canary demo-ab demo-shadow:
+	$(DEMO_BASH) $(DEMO_SH) $(patsubst demo-%,%,$@)
+

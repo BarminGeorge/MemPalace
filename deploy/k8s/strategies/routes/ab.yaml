@@ -1,0 +1,28 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: mempalace
+  namespace: mempalace-demo
+spec:
+  parentRefs:
+    - name: mempalace
+      sectionName: http
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+          headers:
+            - name: X-Audience
+              type: Exact
+              value: beta
+      backendRefs:
+        - name: app-green
+          port: 8080
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: app-blue
+          port: 8080
