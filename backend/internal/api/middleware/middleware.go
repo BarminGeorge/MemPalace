@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"go.opentelemetry.io/otel/trace"
 
 	"mempalace/internal/api/httpx"
 	"mempalace/internal/api/session"
@@ -52,6 +53,9 @@ func RequestLogger() gin.HandlerFunc {
 		}
 		if id := session.CurrentUser(c).ID; id != "" {
 			attrs = append(attrs, "user_id", id)
+		}
+		if sc := trace.SpanContextFromContext(c.Request.Context()); sc.IsValid() {
+			attrs = append(attrs, "trace_id", sc.TraceID().String())
 		}
 		if reason, ok := c.Get(httpx.ErrorReasonKey); ok {
 			attrs = append(attrs, "reason", reason)

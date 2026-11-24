@@ -1,0 +1,112 @@
+fullnameOverride: grafana
+replicas: 1
+adminUser: admin
+# Local course credentials; UI is accessed through port-forward.
+adminPassword: observability-course
+persistence:
+  enabled: false
+initChownData:
+  enabled: false
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {cpu: '1', memory: 1Gi}
+# Grafana 13 runs unified-storage migrations and installs bundled plugins on
+# first boot; the chart defaults are too aggressive for a small minikube node.
+readinessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  initialDelaySeconds: 30
+  timeoutSeconds: 5
+  periodSeconds: 10
+  failureThreshold: 30
+livenessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  initialDelaySeconds: 90
+  timeoutSeconds: 10
+  periodSeconds: 20
+  failureThreshold: 10
+grafana.ini:
+  auth.anonymous:
+    enabled: true
+    org_name: Main Org.
+    org_role: Viewer
+  analytics:
+    reporting_enabled: false
+    check_for_updates: false
+    check_for_plugin_updates: false
+  log:
+    mode: console
+    level: info
+  log.console:
+    format: json
+  server:
+    router_logging: true
+  database:
+    instrument_queries: true
+    wal: true
+    query_retries: 5
+  tracing.opentelemetry:
+    custom_attributes: service.name:grafana
+    sampler_type: const
+    sampler_param: 1
+  tracing.opentelemetry.otlp:
+    address: alloy:4317
+    propagation: w3c
+    insecure: true
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus:80
+        isDefault: true
+        jsonData:
+          httpMethod: POST
+          timeInterval: 30s
+          exemplarTraceIdDestinations:
+            - name: trace_id
+              datasourceUid: tempo
+      - name: Loki
+        uid: loki
+        type: loki
+        access: proxy
+        url: http://loki:3100
+        jsonData:
+          derivedFields:
+            - name: TraceID
+              matcherRegex: '"trace_id"\s*:\s*"([0-9a-fA-F]{32})"'
+              datasourceUid: tempo
+              url: '$${__value.raw}'
+      - name: Tempo
+        uid: tempo
+        type: tempo
+        access: proxy
+        url: http://tempo:3200
+        jsonData:
+          tracesToLogsV2:
+            datasourceUid: loki
+            spanStartTimeShift: '-1m'
+            spanEndTimeShift: '1m'
+            tags: [{key: service.name, value: service_name}]
+            filterByTraceID: false
+            filterBySpanID: false
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: course
+        orgId: 1
+        folder: MemPalace
+        type: file
+        disableDeletion: true
+        allowUiUpdates: true
+        options:
+          path: /var/lib/grafana/dashboards/course
+# JSON is passed via --set-file by stack.sh.
+dashboards: {}

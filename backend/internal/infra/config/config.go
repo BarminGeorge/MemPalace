@@ -35,6 +35,10 @@ type Config struct {
 	SessionSliding     time.Duration
 	SessionAbsolute    time.Duration
 
+	OTLPEndpoint string
+	OTLPInsecure bool
+	OTELDisabled bool
+
 	Source string
 }
 

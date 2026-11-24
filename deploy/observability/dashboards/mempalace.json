@@ -1,0 +1,121 @@
+{
+  "uid": "mempalace-observability",
+  "title": "MemPalace: Rate, Latency, Errors and Logs",
+  "description": "Golden signals from Prometheus plus application logs from Loki; trace_id in logs links to Tempo.",
+  "schemaVersion": 39,
+  "tags": ["mempalace", "lgtm"],
+  "editable": true,
+  "refresh": "30s",
+  "time": {"from": "now-30m", "to": "now"},
+  "templating": {
+    "list": [
+      {
+        "name": "level",
+        "label": "Log level",
+        "type": "custom",
+        "query": "warn|error,error,info|warn|error",
+        "current": {"selected": true, "text": "warn|error", "value": "warn|error"},
+        "includeAll": false,
+        "multi": false,
+        "description": "Important messages only by default: warnings, errors and panics."
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Rate: HTTP requests per second",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 8, "h": 9},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}
+        },
+        "overrides": []
+      },
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(mempalace_http_requests_total{job=\"mempalace\"}[$__rate_interval]))",
+          "legendFormat": "requests/s"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Latency: HTTP p95",
+      "type": "timeseries",
+      "gridPos": {"x": 8, "y": 0, "w": 8, "h": 9},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}
+        },
+        "overrides": []
+      },
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(mempalace_http_request_duration_seconds_bucket{job=\"mempalace\"}[$__rate_interval])))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(mempalace_http_request_duration_seconds_bucket{job=\"mempalace\"}[$__rate_interval])))",
+          "legendFormat": "p50"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Errors: 4xx + 5xx share",
+      "type": "timeseries",
+      "gridPos": {"x": 16, "y": 0, "w": 8, "h": 9},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}
+        },
+        "overrides": []
+      },
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(mempalace_http_requests_total{job=\"mempalace\",status=~\"[45]..\"}[$__rate_interval])) / clamp_min(sum(rate(mempalace_http_requests_total{job=\"mempalace\"}[$__rate_interval])), 0.000001)",
+          "legendFormat": "4xx+5xx / all"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Logs: important messages (warn/error/panic, trace_id links to Tempo)",
+      "type": "logs",
+      "gridPos": {"x": 0, "y": 9, "w": 24, "h": 12},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "options": {
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{namespace=~\"stage|prod\", service_name=\"mempalace\"} | json | level=~\"$level\"",
+          "queryType": "range",
+          "legendFormat": "{{level}} {{controller}} {{status}}"
+        }
+      ]
+    }
+  ]
+}

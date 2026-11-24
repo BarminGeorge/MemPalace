@@ -80,6 +80,30 @@ func TestOpsBadEnvFallsBack(t *testing.T) {
 	}
 }
 
+// Telemetry is opt-in: no endpoint means the tracer stays a no-op.
+func TestTelemetryDefaultsAndEnv(t *testing.T) {
+	isolate(t)
+	cfg := config.Load()
+	if cfg.OTLPEndpoint != "" || cfg.OTLPInsecure || cfg.OTELDisabled {
+		t.Errorf("telemetry must default to disabled, got %+v", cfg)
+	}
+
+	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://alloy.monitoring.svc.cluster.local:4318")
+	t.Setenv("OTEL_EXPORTER_OTLP_INSECURE", "true")
+	t.Setenv("OTEL_SDK_DISABLED", "true")
+
+	cfg = config.Load()
+	if cfg.OTLPEndpoint != "http://alloy.monitoring.svc.cluster.local:4318" {
+		t.Errorf("otlp endpoint: got %q", cfg.OTLPEndpoint)
+	}
+	if !cfg.OTLPInsecure {
+		t.Error("otlp insecure: want true")
+	}
+	if !cfg.OTELDisabled {
+		t.Error("otel disabled: want true")
+	}
+}
+
 // Metrics use a dedicated listener and must not collide with the public port.
 func TestMetricsPortDefaultAndEnv(t *testing.T) {
 	isolate(t)

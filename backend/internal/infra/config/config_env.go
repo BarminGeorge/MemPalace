@@ -46,6 +46,9 @@ func applyEnv(cfg *Config) {
 	cfg.SessionTTL = envDuration("SESSION_TTL", cfg.SessionTTL)
 	cfg.SessionSliding = envDuration("SESSION_SLIDING", cfg.SessionSliding)
 	cfg.SessionAbsolute = envDuration("SESSION_ABSOLUTE", cfg.SessionAbsolute)
+	cfg.OTLPEndpoint = env("OTEL_EXPORTER_OTLP_ENDPOINT", cfg.OTLPEndpoint)
+	cfg.OTLPInsecure = envBool("OTEL_EXPORTER_OTLP_INSECURE", cfg.OTLPInsecure)
+	cfg.OTELDisabled = envBool("OTEL_SDK_DISABLED", cfg.OTELDisabled)
 }
 
 func lookup(key string) (string, bool) {

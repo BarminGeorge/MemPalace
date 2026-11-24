@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 
 	"mempalace/internal/api/auth"
 	"mempalace/internal/api/meta"
@@ -15,6 +16,7 @@ import (
 	"mempalace/internal/api/static"
 	"mempalace/internal/domain/game"
 	"mempalace/internal/infra/oauth"
+	"mempalace/internal/infra/tracing"
 	authsvc "mempalace/internal/service/auth"
 	roundsvc "mempalace/internal/service/rounds"
 )
@@ -44,7 +46,12 @@ type Deps struct {
 func NewMux(d Deps) http.Handler {
 	engine := gin.New()
 	engine.HandleMethodNotAllowed = true
-	engine.Use(middleware.Metrics(d.Metrics), middleware.RecoveryLogger(), middleware.RequestLogger())
+	engine.Use(
+		otelgin.Middleware(tracing.ServiceName),
+		middleware.Metrics(d.Metrics),
+		middleware.RecoveryLogger(),
+		middleware.RequestLogger(),
+	)
 	_ = engine.SetTrustedProxies([]string{
 		"127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
 	})

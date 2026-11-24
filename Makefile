@@ -1,4 +1,4 @@
-.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui telegram-secret helm-repos grafana-dashboards grafana-ui demo-up demo-down demo-forward demo-logs demo-status demo-rolling demo-rolling-undo demo-bg demo-canary demo-ab demo-shadow
+.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui telegram-secret helm-repos grafana-dashboards grafana-ui obs-repos obs-up obs-render obs-down obs-grafana-ui obs-prometheus-ui obs-loki-ui obs-tempo-ui demo-up demo-down demo-forward demo-logs demo-status demo-rolling demo-rolling-undo demo-bg demo-canary demo-ab demo-shadow
 
 build:
 	cd backend && go build ./...
@@ -135,6 +135,47 @@ grafana-dashboards:
 # пароль: kubectl -n monitoring get secret vm-grafana -o jsonpath="{.data.admin-password}" | % { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($_)) }
 grafana-ui:
 	kubectl -n $(MONITORING_NS) port-forward svc/vm-grafana 3000:80
+
+# Observability stack (LGTM): Prometheus, Loki, Tempo, Grafana Alloy, Grafana.
+OBS_NS ?= monitoring
+OBS_SH := deploy/observability/stack.sh
+ifeq ($(OS),Windows_NT)
+OBS_BASH := "C:/Program Files/Git/bin/bash.exe"
+else
+OBS_BASH := bash
+endif
+
+obs-repos:
+	helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update
+	helm repo add grafana https://grafana.github.io/helm-charts --force-update
+	helm repo add grafana-community https://grafana-community.github.io/helm-charts --force-update
+	helm repo update
+
+obs-up: obs-repos
+	$(OBS_BASH) $(OBS_SH) install $(OBS_NS)
+
+obs-render: obs-repos
+	$(OBS_BASH) $(OBS_SH) render $(OBS_NS)
+
+obs-down:
+	helm uninstall grafana --namespace $(OBS_NS) --ignore-not-found
+	helm uninstall alloy --namespace $(OBS_NS) --ignore-not-found
+	helm uninstall tempo --namespace $(OBS_NS) --ignore-not-found
+	helm uninstall loki --namespace $(OBS_NS) --ignore-not-found
+	helm uninstall prometheus --namespace $(OBS_NS) --ignore-not-found
+
+# URL: http://localhost:3000, login admin / observability-course
+obs-grafana-ui:
+	kubectl -n $(OBS_NS) port-forward svc/grafana 3000:80
+
+obs-prometheus-ui:
+	kubectl -n $(OBS_NS) port-forward svc/prometheus 9090:80
+
+obs-loki-ui:
+	kubectl -n $(OBS_NS) port-forward svc/loki 3100:3100
+
+obs-tempo-ui:
+	kubectl -n $(OBS_NS) port-forward svc/tempo 3200:3200
 
 # Deployment strategies demo: minikube + Envoy Gateway Gateway API.
 DEMO_SH := deploy/k8s/strategies/demo.sh

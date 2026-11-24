@@ -10,3 +10,5 @@ data:
   ROUND_TTL: "1h"
   MIGRATIONS_DIR: "migrations"
   OAUTH_BASE_URL: "http://mempalace.local"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy.monitoring.svc.cluster.local:4318"
+  OTEL_EXPORTER_OTLP_INSECURE: "true"

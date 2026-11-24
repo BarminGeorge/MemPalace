@@ -19,6 +19,7 @@ import (
 	"mempalace/internal/infra/oauth"
 	"mempalace/internal/infra/postgres"
 	"mempalace/internal/infra/random"
+	"mempalace/internal/infra/tracing"
 	authsvc "mempalace/internal/service/auth"
 	roundsvc "mempalace/internal/service/rounds"
 )
@@ -48,6 +49,25 @@ func runServe(ctx context.Context, cfg config.Config, version string, logger *sl
 	authSvc := authsvc.New(postgres.NewUser(pool), postgres.NewSession(pool), random.UUIDv7Gen{}, sessionTTL(cfg), appMetrics)
 	instance := instanceName()
 	logger = withInstance(logger, version, instance)
+	shutdownTracing, err := tracing.Setup(ctx, tracing.Config{
+		Endpoint:    cfg.OTLPEndpoint,
+		Insecure:    cfg.OTLPInsecure,
+		Disabled:    cfg.OTELDisabled,
+		Environment: cfg.Env,
+		Version:     version,
+		Instance:    instance,
+	})
+	if err != nil {
+		logger.Warn("tracing setup failed", "err", err)
+	} else {
+		defer func() {
+			shutCtx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
+			defer cancel()
+			if err := shutdownTracing(shutCtx); err != nil {
+				logger.Warn("tracing shutdown failed", "err", err)
+			}
+		}()
+	}
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
 		Handler:      buildMux(cfg, svc, authSvc, providers, appMetrics, version, instance, func(ctx context.Context) bool { return roundRepo.Ping(ctx) == nil }),
