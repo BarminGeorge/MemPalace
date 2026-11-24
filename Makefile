@@ -1,4 +1,4 @@
-.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui telegram-secret helm-repos grafana-dashboards grafana-ui demo-up demo-down demo-forward demo-logs demo-status demo-rolling demo-rolling-undo demo-bg demo-canary demo-ab demo-shadow
+.PHONY: build vet lint test test-unit test-integration run up down up-prod k8s-start k8s-tunnel k8s-up k8s-pods k8s-scale k8s-down k8s-stop logs-up logs-down logs-ui metrics-up metrics-down metrics-dashboard metrics-vmui telegram-secret helm-repos grafana-dashboards grafana-ui demo-up demo-down demo-forward demo-logs demo-status demo-rolling demo-rolling-undo demo-bg demo-canary demo-ab demo-shadow gw-up gw-down gw-forward gw-status gw-verify
 
 build:
 	cd backend && go build ./...
@@ -146,4 +146,13 @@ endif
 
 demo-up demo-down demo-forward demo-logs demo-status demo-rolling demo-rolling-undo demo-bg demo-canary demo-ab demo-shadow:
 	$(DEMO_BASH) $(DEMO_SH) $(patsubst demo-%,%,$@)
+
+# Gateway API 90/10 traffic split demo (v1/v2).
+GW_SH := deploy/k8s/gateway/demo.sh
+
+gw-up gw-down gw-forward gw-status:
+	$(DEMO_BASH) $(GW_SH) $(patsubst gw-%,%,$@)
+
+gw-verify:
+	$(DEMO_BASH) $(GW_SH) verify $(or $(N),200)
 
