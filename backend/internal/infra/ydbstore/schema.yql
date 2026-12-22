@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS rounds (
+    id Utf8 NOT NULL,
+    payload Utf8 NOT NULL,
+    created_at Timestamp NOT NULL,
+    checked_at Timestamp,
+    PRIMARY KEY (id)
+) WITH (TTL = Interval("P1D") ON created_at);

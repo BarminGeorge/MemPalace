@@ -156,3 +156,35 @@ gw-up gw-down gw-forward gw-status:
 gw-verify:
 	$(DEMO_BASH) $(GW_SH) verify $(or $(N),200)
 
+
+.PHONY: test-yandex yandex-schema yandex-build-image yandex-bootstrap yandex-update-containers yandex-update-function yandex-reviewer yandex-verify
+
+test-yandex:
+	node --test deploy/yandex/frontend/index.test.js
+	cd backend && go test ./internal/infra/ydbstore/...
+
+yandex-schema:
+	cd backend && go run ./cmd/yandex migrate
+
+yandex-build-image:
+	docker build --platform linux/amd64 -f deploy/yandex/Dockerfile -t "$(IMAGE)" .
+
+yandex-bootstrap:
+	pwsh -NoProfile -File deploy/yandex/bootstrap.ps1
+
+yandex-update-containers:
+	pwsh -NoProfile -File deploy/yandex/update-containers.ps1
+
+yandex-update-function:
+	pwsh -NoProfile -File deploy/yandex/update-function.ps1
+
+yandex-reviewer:
+	pwsh -NoProfile -File deploy/yandex/grant-reviewer.ps1
+
+yandex-verify:
+	pwsh -NoProfile -File deploy/yandex/verify.ps1
+
+.PHONY: yandex-create-schema
+
+yandex-create-schema:
+	pwsh -NoProfile -File deploy/yandex/create-schema.ps1

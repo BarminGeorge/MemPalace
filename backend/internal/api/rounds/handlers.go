@@ -21,18 +21,25 @@ type Deps struct {
 
 func Register(engine *gin.Engine, d Deps) {
 	requireAuth := session.RequireSession(d.Auth)
-	engine.POST("/api/rounds", requireAuth, handleCreate(d.Rounds, d.Limits))
-	engine.POST("/api/rounds/:id/check", requireAuth, handleCheck(d.Rounds))
+	userID := func(c *gin.Context) string { return session.MustUser(c).ID }
+	engine.POST("/api/rounds", requireAuth, handleCreate(d.Rounds, d.Limits, userID))
+	engine.POST("/api/rounds/:id/check", requireAuth, handleCheck(d.Rounds, userID))
 }
 
-func handleCreate(svc *roundsvc.Service, limits game.Limits) gin.HandlerFunc {
+func RegisterAnonymous(engine *gin.Engine, svc *roundsvc.Service, limits game.Limits) {
+	owner := func(*gin.Context) string { return "" }
+	engine.POST("/api/rounds", handleCreate(svc, limits, owner))
+	engine.POST("/api/rounds/:id/check", handleCheck(svc, owner))
+}
+
+func handleCreate(svc *roundsvc.Service, limits game.Limits, owner func(*gin.Context) string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var req CreateRoundRequest
 		if err := req.Bind(c, limits); err != nil {
 			httpx.WriteErr(c, http.StatusBadRequest, err.Error())
 			return
 		}
-		round, err := svc.CreateRound(c.Request.Context(), session.MustUser(c).ID, game.Type(req.Type), req.Length, req.MemorizeSec)
+		round, err := svc.CreateRound(c.Request.Context(), owner(c), game.Type(req.Type), req.Length, req.MemorizeSec)
 		if err != nil {
 			httpx.WriteServiceErr(c, err)
 			return
@@ -47,7 +54,7 @@ func handleCreate(svc *roundsvc.Service, limits game.Limits) gin.HandlerFunc {
 	}
 }
 
-func handleCheck(svc *roundsvc.Service) gin.HandlerFunc {
+func handleCheck(svc *roundsvc.Service, owner func(*gin.Context) string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id, err := uuid.Parse(c.Param("id"))
 		if err != nil {
@@ -59,7 +66,7 @@ func handleCheck(svc *roundsvc.Service) gin.HandlerFunc {
 			httpx.WriteErr(c, http.StatusBadRequest, err.Error())
 			return
 		}
-		result, err := svc.CheckRound(c.Request.Context(), session.MustUser(c).ID, id.String(), req.Answer)
+		result, err := svc.CheckRound(c.Request.Context(), owner(c), id.String(), req.Answer)
 		if err != nil {
 			httpx.WriteServiceErr(c, err)
 			return

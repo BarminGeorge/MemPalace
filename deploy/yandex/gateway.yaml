@@ -1,0 +1,71 @@
+openapi: 3.0.0
+info:
+  title: MemPalace
+  version: 1.0.0
+x-yc-apigateway:
+  variables:
+    replica:
+      default: '__CONTAINER_A__'
+      enum: ['__CONTAINER_A__', '__CONTAINER_B__']
+paths:
+  /:
+    get:
+      operationId: home
+      x-yc-apigateway-integration: &frontend
+        type: cloud_functions
+        function_id: '__FUNCTION__'
+        service_account_id: '__GATEWAY_ACCOUNT__'
+        payload_format_version: '2.0'
+      responses:
+        '200':
+          description: Trainer
+  /{asset+}:
+    get:
+      operationId: asset
+      parameters:
+        - name: asset
+          in: path
+          required: true
+          schema:
+            type: string
+      x-yc-apigateway-integration: *frontend
+      responses:
+        '200':
+          description: Static asset
+  /api/config:
+    get:
+      operationId: config
+      x-yc-apigateway-integration: &backend
+        type: serverless_containers
+        container_id: '${var.replica}'
+        service_account_id: '__GATEWAY_ACCOUNT__'
+      responses:
+        '200':
+          description: Trainer configuration
+  /api/version:
+    get:
+      operationId: version
+      x-yc-apigateway-integration: *backend
+      responses:
+        '200':
+          description: Backend version and replica
+  /api/rounds:
+    post:
+      operationId: createRound
+      x-yc-apigateway-integration: *backend
+      responses:
+        '201':
+          description: Round created
+  /api/rounds/{id}/check:
+    post:
+      operationId: checkRound
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      x-yc-apigateway-integration: *backend
+      responses:
+        '200':
+          description: Round checked

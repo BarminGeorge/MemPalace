@@ -23,11 +23,15 @@ type Deps struct {
 }
 
 func Register(engine *gin.Engine, d Deps) {
-	engine.GET("/api/config", handleConfig(d.Limits, d.AuthProviders))
-	engine.GET("/api/version", handleVersion(d.Version, d.Instance))
+	RegisterApp(engine, d)
 	engine.GET("/healthz", handleHealth(d.CheckHealth, d.HealthTimeout))
 	engine.GET("/readyz", handleHealth(d.CheckHealth, d.HealthTimeout))
 	engine.GET("/livez", handleLive)
+}
+
+func RegisterApp(engine *gin.Engine, d Deps) {
+	engine.GET("/api/config", handleConfig(d.Limits, d.AuthProviders))
+	engine.GET("/api/version", handleVersion(d.Version, d.Instance))
 }
 
 func handleConfig(limits game.Limits, authProviders []string) gin.HandlerFunc {
