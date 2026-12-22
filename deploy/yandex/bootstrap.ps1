@@ -81,4 +81,4 @@ try {
 $state.gatewayId = $gateway.id
 $state.url = "https://$($gateway.domain)"
 $state | ConvertTo-Json | Set-Content -Encoding utf8NoBOM -LiteralPath $StateFile
-& "$PSScriptRoot/verify.ps1"
+& "$PSScriptRoot/verify.ps1" -Url $state.url -RecordUrl

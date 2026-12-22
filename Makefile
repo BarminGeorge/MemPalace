@@ -157,9 +157,10 @@ gw-verify:
 	$(DEMO_BASH) $(GW_SH) verify $(or $(N),200)
 
 
-.PHONY: test-yandex yandex-schema yandex-build-image yandex-bootstrap yandex-update-containers yandex-update-function yandex-reviewer yandex-verify
+.PHONY: test-yandex yandex-schema yandex-build-image yandex-launch yandex-bootstrap yandex-update-containers yandex-update-function yandex-reviewer yandex-verify
 
 test-yandex:
+	pwsh -NoProfile -File deploy/yandex/verify.test.ps1
 	node --test deploy/yandex/frontend/index.test.js
 	cd backend && go test ./internal/infra/ydbstore/...
 
@@ -168,6 +169,9 @@ yandex-schema:
 
 yandex-build-image:
 	docker build --platform linux/amd64 -f deploy/yandex/Dockerfile -t "$(IMAGE)" .
+
+yandex-launch: yandex-bootstrap
+	$(MAKE) yandex-reviewer
 
 yandex-bootstrap:
 	pwsh -NoProfile -File deploy/yandex/bootstrap.ps1

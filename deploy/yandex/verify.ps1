@@ -1,13 +1,13 @@
 #Requires -Version 7.0
-param([string]$Url = $env:YDX_URL)
+param([string]$Url = $env:YDX_URL, [switch]$RecordUrl)
 
 . "$PSScriptRoot/common.ps1"
 if (-not $Url) { $Url = (Get-Deployment).url }
 if ($Url -notmatch '^https://[^/]+/?$') { throw 'Требуется HTTPS URL API Gateway.' }
 $Url = $Url.TrimEnd('/')
 
-$home = Invoke-WebRequest "$Url/" -TimeoutSec 30
-if ($home.Content -notmatch '/js/core\.js') { throw 'Стартовая страница тренажёра недоступна.' }
+$frontPage = Invoke-WebRequest "$Url/" -TimeoutSec 30
+if ($frontPage.Content -notmatch '/js/core\.js') { throw 'Стартовая страница тренажёра недоступна.' }
 $core = Invoke-WebRequest "$Url/js/core.js" -TimeoutSec 30
 if ($core.Content -notmatch 'MP_FRONT_VERSION = "') { throw 'В статическом фронте отсутствует версия.' }
 $config = Invoke-RestMethod "$Url/api/config" -TimeoutSec 30
@@ -41,4 +41,12 @@ for ($i = 0; $i -lt 12 -and -not $crossed; $i++) {
 }
 if (-not $crossed) { throw 'Не удалось создать и проверить один раунд на разных репликах.' }
 Write-Host "HTTPS, фронт и общий раунд YDB проверены. Реплики a=$($replicas.a), b=$($replicas.b)."
+if ($RecordUrl) {
+    $documentPath = Join-Path $RepoRoot 'docs/yandex-serverless.md'
+    $document = Get-Content -LiteralPath $documentPath -Raw
+    $address = '(?m)^\*\*Публичный HTTPS-адрес:\*\* [^\r\n]*'
+    if ($document -notmatch $address) { throw 'Строка адреса отсутствует в документации.' }
+    $document = $document -replace $address, "**Публичный HTTPS-адрес:** [Открыть MemPalace]($Url)"
+    Set-Content -LiteralPath $documentPath -Encoding utf8NoBOM -Value $document -NoNewline
+}
 Write-Output $Url
