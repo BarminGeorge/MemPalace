@@ -2,7 +2,7 @@
 
 Ветка `eng-yandex`. Задание курса — опубликовать приложение без входа по HTTPS, показывать версии фронтенда и бэкенда, направлять запросы через API Gateway на несколько реплик, хранить данные в Serverless YDB и предоставить проверяющему доступ к стенду и скриптам обновления.
 
-**Публичный HTTPS-адрес:** появится после успешного облачного развёртывания. После проверки `make yandex-launch` запишет ссылку сюда.
+**Публичный HTTPS-адрес:** [Открыть MemPalace](https://d5dq2b6ou70k141d5on2.pzzsjmlr.apigw.yandexcloud.net)
 
 ## Архитектура
 
@@ -19,6 +19,8 @@
 yc resource-manager cloud list
 # Подставьте ID облака, привязанного к платёжному аккаунту с грантом.
 $env:YDX_CLOUD_ID = '<ID облака>'
+# Для существующего каталога без прав уровня облака укажите его ID.
+# $env:YDX_FOLDER_ID = '<ID каталога>'
 # Если нужный профиль не активен, укажите его имя.
 # $env:YDX_PROFILE = 'course'
 make yandex-launch
@@ -26,7 +28,7 @@ make yandex-launch
 
 Команда `make yandex-launch` развёртывает и проверяет стенд, затем сохраняет публичный адрес в этом документе.
 
-Bootstrap создаёт выделенный каталог `mempalace-serverless`, реестр, Serverless YDB, два сервисных аккаунта, функцию, два контейнера и API Gateway. Повторный запуск в том же облаке использует ресурсы с теми же именами и публикует новые версии. Конфигурация ресурсов и URL сохраняются в локальном `deploy/yandex/.state.json`. Файл игнорируется Git и содержит только идентификаторы, DSN и адрес, без ключей и токенов. Скрипт обновления контейнеров настраивает credential helper для `cr.yandex` через `yc`.
+Bootstrap создаёт выделенный каталог `mempalace-serverless`, реестр, Serverless YDB, два сервисных аккаунта, функцию, два контейнера и API Gateway. Если задан `YDX_FOLDER_ID`, используется существующий каталог этого облака; в текущем стенде это каталог `b1gqp41mt7fp7lc919uo`. Повторный запуск в том же облаке использует ресурсы с теми же именами и публикует новые версии. Конфигурация ресурсов и URL сохраняются в локальном `deploy/yandex/.state.json`. Файл игнорируется Git и содержит только идентификаторы, DSN и адрес, без ключей и токенов. Скрипт обновления контейнеров настраивает credential helper для `cr.yandex` через `yc`.
 
 ## Обновление и проверка
 
@@ -46,10 +48,10 @@ Bootstrap создаёт выделенный каталог `mempalace-serverle
 
 | Ресурс | Роли |
 | --- | --- |
-| Каталог `mempalace-serverless` | `viewer`, `functions.editor`, `serverless-containers.editor` |
-| Container Registry `mempalace` | `container-registry.images.pusher` |
-| База YDB `mempalace` | `ydb.editor` |
-| Сервисный аккаунт `mempalace-runtime` | `iam.serviceAccounts.user` |
+| Облако `b1gadmcd2as05cvsh6uh` | `resource-manager.clouds.member` |
+| Каталог `default` (`b1gqp41mt7fp7lc919uo`) | `admin` |
+
+Роль `admin` на каталог даёт доступ к Container Registry `mempalace`, Serverless YDB `mempalace`, функции, контейнерам и сервисному аккаунту `mempalace-runtime` для проверки инфраструктуры и запуска скриптов обновления.
 
 Передайте проверяющему ссылку на стенд, ветку `eng-yandex` и копию `deploy/yandex/.state.json` для запуска скриптов обновления. Для других проверяющих повторите выдачу ролей с их аккаунтами.
 

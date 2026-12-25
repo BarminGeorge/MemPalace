@@ -4,12 +4,7 @@
 $cloudId = $env:YDX_CLOUD_ID
 if (-not $cloudId) { $cloudId = (Invoke-Yc @('config', 'get', 'cloud-id')).Trim() }
 if (-not $cloudId) { throw 'Укажите YDX_CLOUD_ID либо cloud-id в профиле yc.' }
-$null = Get-YcJson @('resource-manager', 'cloud', 'get', $cloudId, '--retry', '0')
-$cloudScope = @('--cloud-id', $cloudId)
-$folder = Find-YcResource @('resource-manager', 'folder') $cloudScope 'mempalace-serverless'
-if (-not $folder) {
-    $folder = Get-YcJson (@('resource-manager', 'folder', 'create', '--name', 'mempalace-serverless') + $cloudScope)
-}
+$folder = Resolve-DeploymentFolder -CloudId $cloudId -FolderId $env:YDX_FOLDER_ID
 $scope = @('--folder-id', $folder.id)
 
 function Get-OrCreate {

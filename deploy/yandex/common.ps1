@@ -19,6 +19,24 @@ function Find-YcResource {
     Get-YcJson ($Resource + 'list' + $Scope) | Where-Object name -eq $Name
 }
 
+function Resolve-DeploymentFolder {
+    param([string]$CloudId, [string]$FolderId)
+    if ($FolderId) {
+        $folder = Get-YcJson @('resource-manager', 'folder', 'get', $FolderId)
+        if ($folder.cloud_id -ne $CloudId) {
+            throw "Каталог $FolderId принадлежит другому облаку."
+        }
+        return $folder
+    }
+    $null = Get-YcJson @('resource-manager', 'cloud', 'get', $CloudId, '--retry', '0')
+    $cloudScope = @('--cloud-id', $CloudId)
+    $folder = Find-YcResource @('resource-manager', 'folder') $cloudScope 'mempalace-serverless'
+    if (-not $folder) {
+        $folder = Get-YcJson (@('resource-manager', 'folder', 'create', '--name', 'mempalace-serverless') + $cloudScope)
+    }
+    return $folder
+}
+
 function Get-Deployment {
     if (-not (Test-Path -LiteralPath $StateFile)) {
         throw 'Сначала выполните make yandex-bootstrap либо получите .state.json у владельца стенда.'
